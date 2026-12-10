@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "react-router"
 import { useMutation } from "@tanstack/react-query"
-import { BellOffIcon, CheckIcon, RadioIcon, SirenIcon } from "lucide-react"
+import { ActivityIcon, BellOffIcon, CheckIcon, RadioIcon, SirenIcon } from "lucide-react"
 import { notifierErreur, notifierSucces } from "@/lib/notifier"
 import { EtatVide } from "@/components/etats"
-import { PageHeader } from "@/components/page-header"
+import { BanniereAccueil } from "@/components/banniere-accueil"
+import { IMAGES } from "@/lib/images"
 import { ProgressionIntervention } from "@/components/journal-intervention"
 import { BadgeNiveau, BadgeWorkflow, LIBELLE_DECISION, libelleAlerte } from "@/components/statut"
 import { Button } from "@/components/ui/button"
@@ -39,9 +40,11 @@ export function PageSurveillance() {
 
   return (
     <>
-      <PageHeader
+      <BanniereAccueil
         titre="Surveillance en direct"
-        description="Constantes vitales des patients à domicile, actualisées chaque seconde. Les situations critiques remontent en tête."
+        image={IMAGES.banniereSurveillance}
+        icone={ActivityIcon}
+        sousTitre="Constantes vitales des patients à domicile, actualisées chaque seconde. Les situations critiques remontent en tête."
       />
 
       <section className="flex flex-col gap-3" aria-labelledby="titre-mur">
@@ -133,7 +136,7 @@ function TuilePatient({ m }: { m: Mesure }) {
       <div className="flex items-start justify-between gap-2">
         <span className="flex min-w-0 flex-col">
           <span className="truncate font-semibold">{m.patient ?? m.patientId}</span>
-          <span className="text-xs text-muted-foreground">Dossier <span className="chiffres">{m.patientId}</span></span>
+          <span className="text-xs text-muted-foreground">Télésurveillance à domicile</span>
         </span>
         {m.niveau !== "NIVEAU_INCONNU" && <BadgeNiveau niveau={m.niveau} />}
       </div>

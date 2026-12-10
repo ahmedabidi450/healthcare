@@ -83,6 +83,17 @@ GROUPES = ["O+", "A+", "B+", "AB+", "O-", "A-"]
 FILIERES = ["PUBLIQUE", "PRIVEE", "REMBOURSEMENT"]
 
 
+def ipp(num):
+    """Identifiant permanent du patient (IPP) : année d'ouverture du dossier + numéro d'ordre, 9 chiffres."""
+    return f"{12 + (num * 5) % 13:02d}{(num * 337897 + 1048213) % 9000000 + 1000000:07d}"
+
+
+def identifiant_connexion(prenom, nom):
+    import unicodedata
+    brut = unicodedata.normalize("NFKD", f"{prenom}.{nom}").encode("ascii", "ignore").decode()
+    return brut.lower().replace(" ", "").replace("'", "")
+
+
 def telephone():
     return f"+216 {random.choice([20, 22, 24, 50, 52, 55, 98, 97])} {random.randint(100, 999)} {random.randint(100, 999)}"
 
@@ -93,7 +104,7 @@ def main():
     medecins_par_service = {s["code"]: [m for m in MEDECINS if m["service"] == s["code"]] for s in SERVICES}
     for i in range(20):
         num = i + 1
-        pid = f"P-{num:04d}"
+        pid = ipp(num)
         service = services_cycle[i]
         profil = PROFILS[service][i % 3]
         sexe = "F" if i % 2 == 0 else "M"
@@ -164,9 +175,9 @@ def main():
     actes.sort(key=lambda a: a["date"], reverse=True)
 
     sejours = [
-        {"patientId": "P-0001", "service": "CARDIOLOGIE", "entree": "2026-03-02", "sortie": "2026-03-09", "motif": "Décompensation cardiaque"},
-        {"patientId": "P-0008", "service": "PNEUMOLOGIE", "entree": "2026-01-14", "sortie": "2026-01-20", "motif": "Exacerbation de BPCO"},
-        {"patientId": "P-0015", "service": "GERIATRIE", "entree": "2026-07-21", "sortie": "2026-07-30", "motif": "Chute avec traumatisme"},
+        {"patientId": ipp(1), "service": "CARDIOLOGIE", "entree": "2026-03-02", "sortie": "2026-03-09", "motif": "Décompensation cardiaque"},
+        {"patientId": ipp(8), "service": "PNEUMOLOGIE", "entree": "2026-01-14", "sortie": "2026-01-20", "motif": "Exacerbation de BPCO"},
+        {"patientId": ipp(15), "service": "GERIATRIE", "entree": "2026-07-21", "sortie": "2026-07-30", "motif": "Chute avec traumatisme"},
     ]
 
     # Comptes d'accès (créés dans Keycloak ; mot de passe commun dans .env)
@@ -175,7 +186,7 @@ def main():
         {"identifiant": "dr.saadaoui", "role": "MEDECIN", "nom": "Dr. Rym Saadaoui", "fonction": "Pneumologue", "medecinId": "M-03"},
         {"identifiant": "admin.facturation", "role": "ADMIN", "nom": "Sonia Belaid", "fonction": "Responsable administrative et facturation"},
         {"identifiant": "ambulancier.nour1", "role": "AMBULANCIER", "nom": "Dr. Karim Haddad", "fonction": "Chef d'équipage — NOUR 1", "ambulanceId": "AMB-01"},
-    ] + [{"identifiant": p["id"].lower(), "role": "PATIENT", "nom": p["nom"], "fonction": "Patient", "patientId": p["id"]} for p in patients[:5]]
+    ] + [{"identifiant": identifiant_connexion(p["prenom"], p["nomFamille"]), "role": "PATIENT", "nom": p["nom"], "fonction": "Patient", "patientId": p["id"]} for p in patients[:5]]
 
     # ------------------------------------------------------------------ historique d'activité (dates relatives)
     # Les dates sont des décalages (« il y a N jours à HH:MM ») : chaque service les convertit au moment du peuplement,

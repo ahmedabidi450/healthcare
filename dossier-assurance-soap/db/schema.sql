@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS nomenclature (
 );
 
 CREATE TABLE IF NOT EXISTS assure (
-  patient_id          TEXT PRIMARY KEY CHECK (patient_id ~ '^P-[0-9]{4}$'),
+  patient_id          TEXT PRIMARY KEY CHECK (patient_id ~ '^[0-9]{9}$'),
   nom                 TEXT NOT NULL,
   date_naissance      DATE NOT NULL,
   sexe                CHAR(1) NOT NULL,

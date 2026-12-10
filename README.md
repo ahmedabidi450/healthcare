@@ -5,7 +5,7 @@
 Quatre services interopérables (**SOAP, REST, GraphQL, gRPC**), un **orchestrateur** de prise en charge d'urgence,
 une **API Gateway**, un **client web** React et **Keycloak**, le tout lancé par une seule commande Docker.
 
-> Toutes les données sont **fictives** (Hôpital Universitaire Nour, patients P-0001 à P-0020). Le score de risque est
+> Toutes les données sont **fictives** (Hôpital Universitaire Nour, patients 172386110 à 218806153). Le score de risque est
 > **inspiré du NEWS2, simplifié, non validé médicalement**.
 
 ---
@@ -38,7 +38,7 @@ L'interface est présentée comme un produit en exploitation : aucun libellé te
 
 | Identifiant | Rôle | Espace |
 |---|---|---|
-| `p-0001` … `p-0005` | PATIENT | Rendez-vous, ordonnances, profil |
+| `najet.belkhiria` … `hayet.guesmi` | PATIENT | Rendez-vous, ordonnances, profil |
 | `dr.chaabane`, `dr.saadaoui` | MEDECIN | Patients, dossier consolidé, surveillance, interventions |
 | `admin.facturation` | ADMIN | Assurance CNAM, scénarios de démo, pannes, état de la plateforme |
 | `ambulancier.nour1` | AMBULANCIER | Missions de l'équipage NOUR 1 |
@@ -147,6 +147,10 @@ smart-healthcare-soc/
 ## Démonstration
 
 Script de soutenance en 5 minutes : [`docs/demo/script-demo.md`](docs/demo/script-demo.md).
+
+**À lire avant la validation** : [`docs/GUIDE-VALIDATION.md`](docs/GUIDE-VALIDATION.md) — architecture, gRPC, SOAP, REST, GraphQL, contrats, sécurité, résilience, questions probables.
+
+**Images de l'interface** : déposez vos visuels dans `client-web/public/images/` (liste des emplacements dans [`client-web/public/images/LISEZMOI.md`](client-web/public/images/LISEZMOI.md)).
 
 ## Limites connues
 

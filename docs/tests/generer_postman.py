@@ -84,17 +84,17 @@ collection = {
         {"name": "0. Gateway", "item": [
             req("Santé consolidée", "GET", "/api/gateway/sante", auth=False, tests=test_statut(200) + ["pm.test('7 composants', () => pm.expect(pm.response.json().services.length).to.be.at.least(6));"]),
             req("Table de routage", "GET", "/api/gateway/routes", auth=False),
-            req("Sans jeton : 401", "GET", "/api/patients/P-0001", auth=False, tests=test_statut(401)),
+            req("Sans jeton : 401", "GET", "/api/patients/172386110", auth=False, tests=test_statut(401)),
         ]},
         {"name": "1. REST — portail patient (rôle PATIENT)", "item": [
-            connexion("Connexion patient p-0001", "p-0001"),
-            req("Mon profil", "GET", "/api/patients/P-0001"),
-            req("Profil d'un autre patient : 403", "GET", "/api/patients/P-0002", tests=test_statut(403)),
-            req("Mettre à jour mes coordonnées (PUT)", "PUT", "/api/patients/P-0001", {
+            connexion("Connexion patient najet.belkhiria", "najet.belkhiria"),
+            req("Mon profil", "GET", "/api/patients/172386110"),
+            req("Profil d'un autre patient : 403", "GET", "/api/patients/222724007", tests=test_statut(403)),
+            req("Mettre à jour mes coordonnées (PUT)", "PUT", "/api/patients/172386110", {
                 "telephone": "+216 98 111 222", "email": "najet.belkhiria@exemple.tn", "adresse": "Rue de Marseille, Tunis",
                 "contactUrgence": {"nom": "Taoufik Belkhiria (époux)", "telephone": "+216 97 869 891"}}),
-            req("Coordonnées invalides : 400", "PUT", "/api/patients/P-0001", {"telephone": "123"}, tests=test_statut(400)),
-            req("Mes ordonnances (paginées)", "GET", "/api/patients/P-0001/ordonnances?page=0&taille=5"),
+            req("Coordonnées invalides : 400", "PUT", "/api/patients/172386110", {"telephone": "123"}, tests=test_statut(400)),
+            req("Mes ordonnances (paginées)", "GET", "/api/patients/172386110/ordonnances?page=0&taille=5"),
             req("Médecins de cardiologie", "GET", "/api/medecins?service=CARDIOLOGIE"),
             req("Créneaux libres du Dr Chaabane", "GET", "/api/creneaux?medecinId=M-01&taille=5", tests=test_statut(200) + [
                 "pm.collectionVariables.set('creneau', pm.response.json().contenu[0].debut);"]),
@@ -108,48 +108,48 @@ collection = {
         ]},
         {"name": "2. REST — urgences et ambulances (rôles MEDECIN, AMBULANCIER)", "item": [
             connexion("Connexion médecin", "dr.chaabane"),
-            req("Rendez-vous d'urgence : 201", "POST", "/api/rendez-vous/urgence", {"patientId": "P-0004", "motif": "TACHYCARDIE", "scoreNews2": 6, "correlationId": "postman"}, tests=test_statut(201)),
-            req("Mission ambulance : 201 (ou 200 si déjà active)", "POST", "/api/ambulances/missions", {"patientId": "P-0005", "motif": "CHUTE", "priorite": "P2"}, tests=test_statut(200, 201) + [
+            req("Rendez-vous d'urgence : 201", "POST", "/api/rendez-vous/urgence", {"patientId": "193399801", "motif": "TACHYCARDIE", "scoreNews2": 6, "correlationId": "postman"}, tests=test_statut(201)),
+            req("Mission ambulance : 201 (ou 200 si déjà active)", "POST", "/api/ambulances/missions", {"patientId": "243737698", "motif": "CHUTE", "priorite": "P2"}, tests=test_statut(200, 201) + [
                 "pm.collectionVariables.set('missionId', pm.response.json().id);"]),
             req("Suivre la mission", "GET", "/api/ambulances/missions/{{missionId}}"),
             connexion("Connexion ambulancier", "ambulancier.nour1"),
             req("Missions actives", "GET", "/api/ambulances/missions?actives=true"),
-            req("Ambulancier : dossier patient refusé (403)", "GET", "/api/patients/P-0001", tests=test_statut(403)),
+            req("Ambulancier : dossier patient refusé (403)", "GET", "/api/patients/172386110", tests=test_statut(403)),
         ]},
         {"name": "3. GraphQL — tableau de bord (rôle MEDECIN)", "item": [
             connexion("Connexion médecin", "dr.chaabane"),
             req("patient(id) consolidé", "POST", "/graphql", gql("""query ($id: ID!) { patient(id: $id) {
   nom age service { nom } pathologies niveauRisque scoreNews2
   traitements { medicament dosage } derniereConstante { frequenceCardiaque spo2 }
-  alertesRecentes(limite: 3) { niveau type valeur } historiqueSoins(limite: 3) { date type libelle } } }""", {"id": "P-0008"}),
+  alertesRecentes(limite: 3) { niveau type valeur } historiqueSoins(limite: 3) { date type libelle } } }""", {"id": "134751389"}),
                 tests=test_statut(200) + ["pm.test('Pas d\\'erreur GraphQL', () => pm.expect(pm.response.json().errors).to.be.undefined);"]),
             req("patients(filtre) : pneumologie, risque", "POST", "/graphql", gql('{ patients(filtre: { service: "PNEUMOLOGIE", pathologie: "BPCO" }) { id nom niveauRisque } }')),
-            req("historiqueSoins(patientId, depuis, limite)", "POST", "/graphql", gql('{ historiqueSoins(patientId: "P-0001", depuis: "2026-01-01", limite: 5) { date type libelle medecin } }')),
+            req("historiqueSoins(patientId, depuis, limite)", "POST", "/graphql", gql('{ historiqueSoins(patientId: "172386110", depuis: "2026-01-01", limite: 5) { date type libelle medecin } }')),
             req("fichesIntervention(statut)", "POST", "/graphql", gql("{ fichesIntervention(statut: CLOTUREE) { id patient { nom } decision numeroFeuilleSoins } }")),
             req("enregistrerConstantes (mutation)", "POST", "/graphql", gql("mutation ($i: ConstantesInput!) { enregistrerConstantes(input: $i) { scoreNews2 niveau source } }",
-                {"i": {"patientId": "P-0019", "frequenceCardiaque": 118, "spo2": 93, "frequenceRespiratoire": 23, "tensionSystolique": 105, "tensionDiastolique": 70, "temperature": 38.4}})),
+                {"i": {"patientId": "168468256", "frequenceCardiaque": 118, "spo2": 93, "frequenceRespiratoire": 23, "tensionSystolique": 105, "tensionDiastolique": 70, "temperature": 38.4}})),
             req("statistiques", "POST", "/graphql", gql("{ statistiques { totalPatients capteursConnectes parNiveau { niveau total } } }")),
         ]},
         {"name": "4. SOAP — dossier et CNAM (rôle ADMIN)", "item": [
             req("WSDL (public)", "GET", "/soap/dossier?wsdl", auth=False),
             connexion("Connexion administration", "admin.facturation"),
-            req("consulterDossier", "POST", "/soap/dossier", brut=soap("consulterDossier", {"identifiantPatient": "P-0002"}), entetes=ENTETES_SOAP),
-            req("verifierDroitsCNAM (vignette fausse : droits non ouverts)", "POST", "/soap/dossier", brut=soap("verifierDroitsCNAM", {"identifiantPatient": "P-0002", "codeVignetteCNAM": "CNAM-00-0000-0000", "codeActe": "CS"}), entetes=ENTETES_SOAP),
-            req("verifierDroitsCNAM : DroitsExpiresFault (P-0007)", "POST", "/soap/dossier", brut=soap("verifierDroitsCNAM", {"identifiantPatient": "P-0007", "codeVignetteCNAM": "x", "codeActe": "C"}), entetes=ENTETES_SOAP,
+            req("consulterDossier", "POST", "/soap/dossier", brut=soap("consulterDossier", {"identifiantPatient": "222724007"}), entetes=ENTETES_SOAP),
+            req("verifierDroitsCNAM (vignette fausse : droits non ouverts)", "POST", "/soap/dossier", brut=soap("verifierDroitsCNAM", {"identifiantPatient": "222724007", "codeVignetteCNAM": "CNAM-00-0000-0000", "codeActe": "CS"}), entetes=ENTETES_SOAP),
+            req("verifierDroitsCNAM : DroitsExpiresFault (214413492)", "POST", "/soap/dossier", brut=soap("verifierDroitsCNAM", {"identifiantPatient": "214413492", "codeVignetteCNAM": "x", "codeActe": "C"}), entetes=ENTETES_SOAP,
                 tests=test_statut(500) + ["pm.test('Faute nommée', () => pm.expect(pm.response.text()).to.include('DroitsExpiresFault'));"]),
-            req("PatientInconnuFault", "POST", "/soap/dossier", brut=soap("consulterDossier", {"identifiantPatient": "P-9999"}), entetes=ENTETES_SOAP,
+            req("PatientInconnuFault", "POST", "/soap/dossier", brut=soap("consulterDossier", {"identifiantPatient": "999999999"}), entetes=ENTETES_SOAP,
                 tests=test_statut(500) + ["pm.test('Faute nommée', () => pm.expect(pm.response.text()).to.include('PatientInconnuFault'));"]),
             req("emettreFeuilleDeSoins", "POST", "/soap/dossier", brut=soap("emettreFeuilleDeSoins", {
-                "identifiantPatient": "P-0003", "matriculeMedecin": "MED-20431",
+                "identifiantPatient": "143061904", "matriculeMedecin": "MED-20431",
                 "actes": "<da:acte><da:lettreCle>CS</da:lettreCle><da:coefficient>1</da:coefficient></da:acte>", "dateSoins": "2026-12-10"}), entetes=ENTETES_SOAP,
                 tests=test_statut(200) + ["pm.test('Feuille certifiée', () => pm.expect(pm.response.text()).to.include('CERTIFIEE'));"]),
-            req("consulterHistorique (période)", "POST", "/soap/dossier", brut=soap("consulterHistorique", {"identifiantPatient": "P-0001", "dateDebut": "2026-01-01", "dateFin": "2026-12-31"}), entetes=ENTETES_SOAP),
+            req("consulterHistorique (période)", "POST", "/soap/dossier", brut=soap("consulterHistorique", {"identifiantPatient": "172386110", "dateDebut": "2026-01-01", "dateFin": "2026-12-31"}), entetes=ENTETES_SOAP),
         ]},
         {"name": "5. Orchestration et démonstration (rôle ADMIN)", "item": [
             connexion("Connexion administration", "admin.facturation"),
             req("Capteurs connectés", "GET", "/api/orchestration/capteurs"),
-            req("Lancer « détresse respiratoire » sur P-0008 : 202", "POST", "/api/demo/scenarios", {"patientId": "P-0008", "scenario": "DETRESSE_RESPIRATOIRE", "dureeSecondes": 40}, tests=test_statut(202)),
-            req("Workflows (attendre ~10 s après le scénario)", "GET", "/api/orchestration/workflows?patientId=P-0008"),
+            req("Lancer « détresse respiratoire » sur 134751389 : 202", "POST", "/api/demo/scenarios", {"patientId": "134751389", "scenario": "DETRESSE_RESPIRATOIRE", "dureeSecondes": 40}, tests=test_statut(202)),
+            req("Workflows (attendre ~10 s après le scénario)", "GET", "/api/orchestration/workflows?patientId=134751389"),
             req("État de la résilience", "GET", "/api/orchestration/resilience"),
             req("Simuler une panne SOAP", "PUT", "/api/orchestration/resilience/pannes/soap", {"active": True}),
             req("Lever la panne SOAP", "PUT", "/api/orchestration/resilience/pannes/soap", {"active": False}),

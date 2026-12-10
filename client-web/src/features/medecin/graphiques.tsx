@@ -8,7 +8,7 @@ import type { FicheResume, PatientResume } from "@/features/medecin/requetes"
 import { jourISO } from "@/lib/format"
 
 const fCourt = new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Tunis", day: "numeric", month: "short" })
-const COULEURS = { ambulance: "#1d5bd6", rdv: "#0e9384", eleve: "#c8202e", moyen: "#c27a0e", faible: "#0e9384", inconnu: "#c3cbd8" }
+const COULEURS = { ambulance: "#0891b2", rdv: "#6d4fd8", eleve: "#c8202e", moyen: "#f59e0b", faible: "#16a34a", inconnu: "#c3d3d8" }
 const styleInfobulle = { borderRadius: 10, border: "1px solid var(--border)", fontSize: 12, boxShadow: "0 8px 24px -12px rgb(19 32 58 / 0.25)" }
 
 /** Interventions par jour sur 30 jours, selon la réponse apportée. */

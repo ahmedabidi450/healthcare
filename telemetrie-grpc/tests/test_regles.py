@@ -73,16 +73,16 @@ def test_bpco_seuil_de_desaturation_adapte():
 
 def test_deduplication_monte_puis_rappel():
     d = Deduplicateur(rappel_s=60, retour_s=20)
-    assert d.doit_emettre("P-0001", ALERTE, 0) is True       # première alerte
-    assert d.doit_emettre("P-0001", ALERTE, 10) is False     # même niveau, trop tôt
-    assert d.doit_emettre("P-0001", CRITIQUE, 12) is True    # aggravation : immédiat
-    assert d.doit_emettre("P-0001", CRITIQUE, 50) is False
-    assert d.doit_emettre("P-0001", CRITIQUE, 80) is True    # rappel après 60 s
+    assert d.doit_emettre("172386110", ALERTE, 0) is True       # première alerte
+    assert d.doit_emettre("172386110", ALERTE, 10) is False     # même niveau, trop tôt
+    assert d.doit_emettre("172386110", CRITIQUE, 12) is True    # aggravation : immédiat
+    assert d.doit_emettre("172386110", CRITIQUE, 50) is False
+    assert d.doit_emettre("172386110", CRITIQUE, 80) is True    # rappel après 60 s
 
 
 def test_deduplication_retour_au_calme():
     d = Deduplicateur(rappel_s=60, retour_s=20)
-    assert d.doit_emettre("P-0002", CRITIQUE, 0)
-    assert not d.doit_emettre("P-0002", 0, 5)
-    assert not d.doit_emettre("P-0002", 0, 30)               # 25 s de calme : réinitialisé
-    assert d.doit_emettre("P-0002", CRITIQUE, 31)            # nouvel épisode : nouvelle alerte
+    assert d.doit_emettre("222724007", CRITIQUE, 0)
+    assert not d.doit_emettre("222724007", 0, 5)
+    assert not d.doit_emettre("222724007", 0, 30)               # 25 s de calme : réinitialisé
+    assert d.doit_emettre("222724007", CRITIQUE, 31)            # nouvel épisode : nouvelle alerte

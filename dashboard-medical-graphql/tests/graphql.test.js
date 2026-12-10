@@ -25,9 +25,9 @@ describe('service GraphQL tableau de bord', { skip: !disponible && 'service Grap
     const { data, errors } = await gql(`query ($id: ID!) { patient(id: $id) {
       id nom age service { code nom } medecinTraitant { nom } traitements { medicament dosage }
       derniereConstante { frequenceCardiaque spo2 } dernieresConstantes(limite: 5) { horodatage }
-      niveauRisque alertesRecentes(limite: 3) { id } historiqueSoins(limite: 2) { type libelle } } }`, { id: 'P-0001' });
+      niveauRisque alertesRecentes(limite: 3) { id } historiqueSoins(limite: 2) { type libelle } } }`, { id: '172386110' });
     assert.equal(errors, undefined);
-    assert.equal(data.patient.id, 'P-0001');
+    assert.equal(data.patient.id, '172386110');
     assert.equal(data.patient.service.code, 'CARDIOLOGIE');
     assert.ok(data.patient.traitements.length >= 1);
     assert.ok(data.patient.historiqueSoins.length >= 1);
@@ -42,7 +42,7 @@ describe('service GraphQL tableau de bord', { skip: !disponible && 'service Grap
   });
 
   test('historiqueSoins(patientId, depuis, limite)', async () => {
-    const { data } = await gql('{ historiqueSoins(patientId: "P-0001", depuis: "2026-01-01", limite: 3) { date type } }');
+    const { data } = await gql('{ historiqueSoins(patientId: "172386110", depuis: "2026-01-01", limite: 3) { date type } }');
     assert.ok(data.historiqueSoins.length <= 3);
     assert.ok(data.historiqueSoins.every((s) => s.date >= '2026-01-01'));
   });
@@ -50,7 +50,7 @@ describe('service GraphQL tableau de bord', { skip: !disponible && 'service Grap
   test('fiche d\'intervention : création, mise à jour de statut, clôture', async () => {
     const { data: c, errors } = await gql(`mutation ($input: FicheInput!) { creerFicheIntervention(input: $input) { id statut decision couverture { statut } timeline { etape } patient { nom } } }`, {
       input: {
-        correlationId: 'corr-test-gql', patientId: 'P-0008', niveauAlerte: 'CRITIQUE', typeAlerte: 'DESATURATION', scoreNews2: 8, decision: 'AMBULANCE',
+        correlationId: 'corr-test-gql', patientId: '134751389', niveauAlerte: 'CRITIQUE', typeAlerte: 'DESATURATION', scoreNews2: 8, decision: 'AMBULANCE',
         couverture: { statut: 'A_REGULARISER', motif: 'SOAP indisponible' },
         mission: { id: 'MIS-TEST', ambulance: 'NOUR 1', etaMinutes: 9, statut: 'ENGAGEE' },
         conduiteATenir: ['Oxygénothérapie'],
@@ -69,12 +69,12 @@ describe('service GraphQL tableau de bord', { skip: !disponible && 'service Grap
     const { errors: e2 } = await gql('mutation ($id: ID!) { mettreAJourStatutFiche(id: $id, statut: EN_COURS) { id } }', { id });
     assert.equal(e2[0].extensions.code, 'BAD_USER_INPUT');
 
-    const { data: h } = await gql('{ historiqueSoins(patientId: "P-0008", limite: 1) { type } }');
+    const { data: h } = await gql('{ historiqueSoins(patientId: "134751389", limite: 1) { type } }');
     assert.equal(h.historiqueSoins[0].type, 'INTERVENTION_URGENCE');
   });
 
   test('enregistrerConstantes calcule le NEWS2 ; réservé au personnel', async () => {
-    const input = { patientId: 'P-0019', frequenceCardiaque: 118, spo2: 93, frequenceRespiratoire: 23, tensionSystolique: 105, tensionDiastolique: 70, temperature: 38.4 };
+    const input = { patientId: '168468256', frequenceCardiaque: 118, spo2: 93, frequenceRespiratoire: 23, tensionSystolique: 105, tensionDiastolique: 70, temperature: 38.4 };
     const { data } = await gql('mutation ($input: ConstantesInput!) { enregistrerConstantes(input: $input) { scoreNews2 niveau source } }', { input });
     assert.equal(data.enregistrerConstantes.source, 'SAISIE');
     assert.equal(data.enregistrerConstantes.scoreNews2, 2 + 2 + 1 + 2 + 0 + 1);
@@ -100,10 +100,10 @@ describe('service GraphQL tableau de bord', { skip: !disponible && 'service Grap
     });
     await new Promise((r) => setTimeout(r, 300));
     await gql('mutation ($input: FicheInput!) { creerFicheIntervention(input: $input) { id } }', {
-      input: { correlationId: 'corr-sub', patientId: 'P-0003', niveauAlerte: 'ALERTE', typeAlerte: 'TACHYCARDIE', scoreNews2: 5, decision: 'RDV_URGENCE', couverture: { statut: 'OUVERTE', tauxRemboursement: 0.5 } },
+      input: { correlationId: 'corr-sub', patientId: '143061904', niveauAlerte: 'ALERTE', typeAlerte: 'TACHYCARDIE', scoreNews2: 5, decision: 'RDV_URGENCE', couverture: { statut: 'OUVERTE', tauxRemboursement: 0.5 } },
     });
     const fiche = await Promise.race([recue, new Promise((_, ko) => setTimeout(() => ko(new Error('aucun événement reçu')), 4000))]);
-    assert.equal(fiche.patientId, 'P-0003');
+    assert.equal(fiche.patientId, '143061904');
     await client.dispose();
   });
 });

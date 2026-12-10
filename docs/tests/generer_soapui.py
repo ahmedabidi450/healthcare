@@ -31,22 +31,22 @@ def enveloppe(operation, corps):
 
 APPELS = {
     "verifierDroitsCNAM": [
-        ("Droits ouverts (P-0002, 80 %)", "         <da:identifiantPatient>P-0002</da:identifiantPatient>\n         <da:codeVignetteCNAM>?</da:codeVignetteCNAM>\n         <da:codeActe>CS</da:codeActe>"),
-        ("Faute DroitsExpiresFault (P-0007)", "         <da:identifiantPatient>P-0007</da:identifiantPatient>\n         <da:codeVignetteCNAM>x</da:codeVignetteCNAM>\n         <da:codeActe>C</da:codeActe>"),
-        ("Faute PatientInconnuFault", "         <da:identifiantPatient>P-9999</da:identifiantPatient>\n         <da:codeVignetteCNAM>x</da:codeVignetteCNAM>\n         <da:codeActe>C</da:codeActe>"),
+        ("Droits ouverts (222724007, 80 %)", "         <da:identifiantPatient>222724007</da:identifiantPatient>\n         <da:codeVignetteCNAM>?</da:codeVignetteCNAM>\n         <da:codeActe>CS</da:codeActe>"),
+        ("Faute DroitsExpiresFault (214413492)", "         <da:identifiantPatient>214413492</da:identifiantPatient>\n         <da:codeVignetteCNAM>x</da:codeVignetteCNAM>\n         <da:codeActe>C</da:codeActe>"),
+        ("Faute PatientInconnuFault", "         <da:identifiantPatient>999999999</da:identifiantPatient>\n         <da:codeVignetteCNAM>x</da:codeVignetteCNAM>\n         <da:codeActe>C</da:codeActe>"),
     ],
     "emettreFeuilleDeSoins": [
-        ("Feuille CS + K 20", "         <da:identifiantPatient>P-0002</da:identifiantPatient>\n         <da:matriculeMedecin>MED-20431</da:matriculeMedecin>\n         <da:actes>\n            <da:acte><da:lettreCle>CS</da:lettreCle><da:coefficient>1</da:coefficient></da:acte>\n            <da:acte><da:lettreCle>K</da:lettreCle><da:coefficient>20</da:coefficient></da:acte>\n         </da:actes>\n         <da:dateSoins>2026-12-10</da:dateSoins>"),
-        ("Faute RequeteInvalideFault (matricule)", "         <da:identifiantPatient>P-0002</da:identifiantPatient>\n         <da:matriculeMedecin>inconnu</da:matriculeMedecin>\n         <da:actes><da:acte><da:lettreCle>C</da:lettreCle><da:coefficient>1</da:coefficient></da:acte></da:actes>\n         <da:dateSoins>2026-12-10</da:dateSoins>"),
+        ("Feuille CS + K 20", "         <da:identifiantPatient>222724007</da:identifiantPatient>\n         <da:matriculeMedecin>MED-20431</da:matriculeMedecin>\n         <da:actes>\n            <da:acte><da:lettreCle>CS</da:lettreCle><da:coefficient>1</da:coefficient></da:acte>\n            <da:acte><da:lettreCle>K</da:lettreCle><da:coefficient>20</da:coefficient></da:acte>\n         </da:actes>\n         <da:dateSoins>2026-12-10</da:dateSoins>"),
+        ("Faute RequeteInvalideFault (matricule)", "         <da:identifiantPatient>222724007</da:identifiantPatient>\n         <da:matriculeMedecin>inconnu</da:matriculeMedecin>\n         <da:actes><da:acte><da:lettreCle>C</da:lettreCle><da:coefficient>1</da:coefficient></da:acte></da:actes>\n         <da:dateSoins>2026-12-10</da:dateSoins>"),
     ],
     "consulterHistorique": [
-        ("Historique 2026 (P-0001)", "         <da:identifiantPatient>P-0001</da:identifiantPatient>\n         <da:dateDebut>2026-01-01</da:dateDebut>\n         <da:dateFin>2026-12-31</da:dateFin>"),
+        ("Historique 2026 (172386110)", "         <da:identifiantPatient>172386110</da:identifiantPatient>\n         <da:dateDebut>2026-01-01</da:dateDebut>\n         <da:dateFin>2026-12-31</da:dateFin>"),
     ],
     "comparerPrisesEnCharge": [
-        ("Comparer deux feuilles (renseigner les numéros)", "         <da:identifiantPatient>P-0001</da:identifiantPatient>\n         <da:idPriseEnCharge1>?</da:idPriseEnCharge1>\n         <da:idPriseEnCharge2>?</da:idPriseEnCharge2>"),
+        ("Comparer deux feuilles (renseigner les numéros)", "         <da:identifiantPatient>172386110</da:identifiantPatient>\n         <da:idPriseEnCharge1>?</da:idPriseEnCharge1>\n         <da:idPriseEnCharge2>?</da:idPriseEnCharge2>"),
     ],
     "consulterDossier": [
-        ("Dossier P-0002 (donne le code de vignette)", "         <da:identifiantPatient>P-0002</da:identifiantPatient>"),
+        ("Dossier 222724007 (donne le code de vignette)", "         <da:identifiantPatient>222724007</da:identifiantPatient>"),
     ],
     "verifierFeuilleDeSoins": [
         ("Vérifier une signature (renseigner)", "         <da:numeroFeuille>?</da:numeroFeuille>\n         <da:signature>?</da:signature>"),

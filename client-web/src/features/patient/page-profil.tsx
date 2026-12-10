@@ -151,7 +151,6 @@ export function PageProfil() {
           </CardHeader>
           <CardContent>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-              <dt className="text-muted-foreground">Identifiant</dt><dd className="chiffres font-medium">{p.id}</dd>
               <dt className="text-muted-foreground">Nom</dt><dd className="font-medium">{p.nom}</dd>
               <dt className="text-muted-foreground">Naissance</dt><dd>{date(p.dateNaissance)} ({age(p.dateNaissance)} ans)</dd>
               <dt className="text-muted-foreground">Service</dt><dd>{LIBELLE_SERVICE[p.service]}</dd>

@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS medecin (
 );
 
 CREATE TABLE IF NOT EXISTS patient (
-  id                  TEXT PRIMARY KEY CHECK (id ~ '^P-[0-9]{4}$'),
+  id                  TEXT PRIMARY KEY CHECK (id ~ '^[0-9]{9}$'),
   nom                 TEXT NOT NULL,
   date_naissance      DATE NOT NULL,
   sexe                CHAR(1) NOT NULL CHECK (sexe IN ('F', 'M')),

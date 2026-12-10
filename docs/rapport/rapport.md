@@ -32,7 +32,7 @@ Hors périmètre : vraie CNAM, vrais capteurs, paiement, application mobile. Don
 Voir [`docs/diagrammes/architecture.md`](../diagrammes/architecture.md). Principes :
 
 - **Point d'entrée unique** : le navigateur n'appelle que la Gateway ; les services ne sont pas publiés.
-- **Une base par service**, aucun accès croisé ; l'identifiant patient (P-0001…) est le seul lien entre services.
+- **Une base par service**, aucun accès croisé ; l'identifiant patient (172386110…) est le seul lien entre services.
 - **Contract-first** : les quatre contrats ont été écrits avant le code ; ils sont la seule dépendance entre services.
 - **Polyglotte** : Node.js (SOAP, REST, GraphQL, orchestrateur, Gateway) et Python (gRPC).
 - **Sécurité** : Keycloak (OpenID Connect), jetons RS256 vérifiés par la Gateway, rôles propagés aux services par en-têtes

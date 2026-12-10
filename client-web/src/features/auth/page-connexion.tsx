@@ -5,6 +5,8 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
 import { ActivityIcon, CircleAlertIcon, EyeIcon, EyeOffIcon, LockKeyholeIcon, ReceiptTextIcon, SirenIcon } from "lucide-react"
 import { z } from "zod"
+import { ImageMedicale } from "@/components/image-medicale"
+import { IMAGES } from "@/lib/images"
 import { Logo } from "@/components/layout/app-shell"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -59,7 +61,9 @@ export function PageConnexion() {
 
   return (
     <div className="grid min-h-svh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-      <section className="relative hidden flex-col justify-between overflow-hidden bg-sidebar p-12 text-white lg:flex">
+      <section className="relative isolate hidden flex-col justify-between overflow-hidden bg-sidebar p-12 text-white lg:flex">
+        <ImageMedicale src={IMAGES.connexion} alt="" icone={null} className="absolute inset-0 -z-20" />
+        <div className="absolute inset-0 -z-10 bg-linear-to-br from-[#073640]/95 via-[#0a4553]/85 to-[#0e7490]/70" aria-hidden />
         <div className="flex items-center gap-3">
           <Logo className="size-9" />
           <div className="flex flex-col leading-tight">
@@ -75,7 +79,7 @@ export function PageConnexion() {
           <ul className="flex flex-col gap-5">
             {ATOUTS.map((a) => (
               <li key={a.titre} className="flex gap-4">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/8 text-[#8fb4ff] ring-1 ring-white/10"><a.icone className="size-5" aria-hidden /></span>
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[#67e8f9] ring-1 ring-white/15 backdrop-blur-sm"><a.icone className="size-5" aria-hidden /></span>
                 <span className="flex flex-col">
                   <span className="font-semibold">{a.titre}</span>
                   <span className="text-sm text-sidebar-foreground/85">{a.texte}</span>
@@ -84,7 +88,7 @@ export function PageConnexion() {
             ))}
           </ul>
         </div>
-        <svg viewBox="0 0 600 70" className="w-full text-[#23406f]" aria-hidden>
+        <svg viewBox="0 0 600 70" className="w-full text-[#22c3d6]/40" aria-hidden>
           <path d="M0 44 H150 l12-28 18 46 14-36 10 18 H330 l12-28 18 46 14-36 10 18 H600" fill="none" stroke="currentColor" strokeWidth="2" />
         </svg>
       </section>

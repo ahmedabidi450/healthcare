@@ -12,8 +12,8 @@
 
   <!-- ===================================================== types simples -->
   <xsd:simpleType name="IdentifiantPatient">
-    <xsd:annotation><xsd:documentation>Identifiant unique du patient sur la plateforme (P-0001).</xsd:documentation></xsd:annotation>
-    <xsd:restriction base="xsd:string"><xsd:pattern value="P-[0-9]{4}"/></xsd:restriction>
+    <xsd:annotation><xsd:documentation>Identifiant unique du patient sur la plateforme (172386110).</xsd:documentation></xsd:annotation>
+    <xsd:restriction base="xsd:string"><xsd:pattern value="[0-9]{9}"/></xsd:restriction>
   </xsd:simpleType>
 
   <xsd:simpleType name="LettreCle">

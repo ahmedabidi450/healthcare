@@ -2,7 +2,7 @@
  * Flux Server-Sent Events vers le navigateur (via la Gateway).
  * Le navigateur ne parle pas gRPC : l'orchestrateur est client des flux gRPC et les relaie ici.
  *   /flux/alertes                     : alertes, workflows, bandeau d'urgence, état de la résilience
- *   /flux/constantes?patientId=P-0001 : constantes vitales en direct (tous les patients si absent)
+ *   /flux/constantes?patientId=172386110 : constantes vitales en direct (tous les patients si absent)
  */
 export class FluxSSE {
   #clients = new Set();

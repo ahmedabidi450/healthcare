@@ -59,7 +59,7 @@ export function PageDossier() {
           <div className="flex min-w-0 flex-col gap-1.5">
             <h1 className="text-2xl font-semibold tracking-tight">{p.nom}</h1>
             <p className="text-sm text-muted-foreground">
-              {p.age} ans · {p.sexe === "F" ? "Femme" : "Homme"} · Groupe {p.groupeSanguin} · {p.service.nom} · Dossier <span className="chiffres">{p.id}</span>
+              {p.age} ans · {p.sexe === "F" ? "Femme" : "Homme"} · Groupe {p.groupeSanguin} · {p.service.nom}
             </p>
             <div className="flex flex-wrap gap-2">
               <BadgeRisque niveau={p.niveauRisque} score={p.scoreNews2} />

@@ -9,44 +9,45 @@ export interface Indicateur {
   valeur: ReactNode
   detail?: ReactNode
   icone: LucideIcon
-  ton?: "neutre" | "critique" | "alerte" | "stable" | "info"
+  ton?: "neutre" | "critique" | "alerte" | "stable" | "info" | "violet"
   lien?: string
 }
 
+/** Chaque indicateur porte sa couleur : pastille pleine, liseré et halo assortis. */
 const TON = {
-  neutre: "bg-muted text-muted-foreground",
-  critique: "bg-critique-soft text-critique",
-  alerte: "bg-alerte-soft text-alerte",
-  stable: "bg-stable-soft text-stable",
-  info: "bg-info-soft text-info",
+  neutre: { pastille: "bg-linear-to-br from-[#22c3d6] to-[#0e7490]", lisere: "before:bg-[#0e7490]", halo: "bg-[#0891b2]/8" },
+  info: { pastille: "bg-linear-to-br from-[#38bdf8] to-[#0369a1]", lisere: "before:bg-info", halo: "bg-info/8" },
+  stable: { pastille: "bg-linear-to-br from-[#4ade80] to-[#15803d]", lisere: "before:bg-stable", halo: "bg-stable/8" },
+  alerte: { pastille: "bg-linear-to-br from-[#fbbf24] to-[#b45309]", lisere: "before:bg-[#f59e0b]", halo: "bg-[#f59e0b]/10" },
+  critique: { pastille: "bg-linear-to-br from-[#fb7185] to-[#c8202e]", lisere: "before:bg-critique", halo: "bg-critique/8" },
+  violet: { pastille: "bg-linear-to-br from-[#a78bfa] to-[#6d4fd8]", lisere: "before:bg-violet", halo: "bg-violet/8" },
 }
 
-/** Bandeau d'indicateurs clés, d'un seul tenant (séparateurs plutôt que cartes isolées). */
+/** Indicateurs clés sous forme de cartes colorées. */
 export function BandeauIndicateurs({ indicateurs, chargement = false }: { indicateurs: Indicateur[]; chargement?: boolean }) {
   return (
-    <section aria-label="Indicateurs clés" className="grid overflow-hidden rounded-xl border bg-card sm:grid-cols-2 xl:grid-cols-4">
-      {indicateurs.map((x, i) => {
+    <section aria-label="Indicateurs clés" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {indicateurs.map((x) => {
+        const t = TON[x.ton ?? "neutre"]
         const contenu = (
           <>
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-sm text-muted-foreground">{x.libelle}</span>
-              <span className={cn("flex size-8 items-center justify-center rounded-lg", TON[x.ton ?? "neutre"])}>
-                <x.icone className="size-4" aria-hidden />
+            <span className={cn("pointer-events-none absolute -top-8 -right-8 size-28 rounded-full", t.halo)} aria-hidden />
+            <div className="relative flex items-start justify-between gap-3">
+              <span className="text-sm font-medium text-muted-foreground">{x.libelle}</span>
+              <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm", t.pastille)}>
+                <x.icone className="size-5" aria-hidden />
               </span>
             </div>
-            {chargement ? <Skeleton className="h-8 w-20" /> : <span className="chiffres text-[1.75rem] leading-none font-semibold tracking-tight">{x.valeur}</span>}
-            {x.detail && <span className="text-xs text-muted-foreground">{x.detail}</span>}
+            {chargement ? <Skeleton className="h-8 w-20" /> : <span className="chiffres relative text-[1.9rem] leading-none font-bold tracking-tight">{x.valeur}</span>}
+            {x.detail && <span className="relative text-xs text-muted-foreground">{x.detail}</span>}
           </>
         )
         const classes = cn(
-          "flex flex-col gap-2.5 p-5",
-          i > 0 && "border-t sm:border-t-0",
-          i % 2 === 1 && "sm:border-l",
-          i >= 2 && "sm:border-t xl:border-t-0",
-          i > 0 && "xl:border-l",
+          "relative flex flex-col gap-2.5 overflow-hidden rounded-xl border bg-card p-5 shadow-[0_1px_2px_rgb(15_47_54/0.04)]",
+          "before:absolute before:inset-y-0 before:left-0 before:w-1", t.lisere,
         )
         return x.lien ? (
-          <Link key={x.libelle} to={x.lien} className={cn(classes, "outline-none transition-colors hover:bg-muted/40 focus-visible:bg-muted/60")}>{contenu}</Link>
+          <Link key={x.libelle} to={x.lien} className={cn(classes, "outline-none transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:hover:translate-y-0")}>{contenu}</Link>
         ) : (
           <div key={x.libelle} className={classes}>{contenu}</div>
         )

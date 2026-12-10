@@ -29,7 +29,7 @@ renvoyée par `POST /api/auth/login` (compte `admin.facturation`). Pour une autr
 ## Bout en bout — [`scenario-bout-en-bout.mjs`](scenario-bout-en-bout.mjs)
 
 ```bash
-node docs/tests/scenario-bout-en-bout.mjs http://localhost:8080 P-0011
+node docs/tests/scenario-bout-en-bout.mjs http://localhost:8080 155765080
 ```
 
 Lance « détresse respiratoire » sur un capteur, attend le workflow automatique, vérifie l'enchaînement des 4 protocoles,
