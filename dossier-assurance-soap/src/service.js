@@ -7,6 +7,7 @@ import { calculerFeuille, comparer, droitsExpires, plafondRestant, signatureVali
 import { CLE_SIGNATURE, pool, transaction } from './db.js';
 
 const NS = 'http://sahalink.tn/dossier-assurance/v1';
+const LIBELLES_FILIERE = { PUBLIQUE: 'filière publique', PRIVEE: 'filière privée', REMBOURSEMENT: 'système de remboursement' };
 const ETABLISSEMENT = process.env.ETABLISSEMENT || 'Hôpital Universitaire Nour (fictif) — HUN-TUN';
 
 export const journal = (message, donnees = {}) => {
@@ -57,7 +58,7 @@ export const operations = {
       plafondAnnuelRestant: plafondRestant(versGarantie(a)),
       motif: !vignetteOk ? 'Code de vignette CNAM non reconnu'
         : a.ald ? `Prise en charge intégrale (${a.code_ald}) pour l'acte ${codeActe}`
-          : `Prise en charge à ${Math.round(taux * 100)} % (filière ${a.filiere.toLowerCase()}) pour l'acte ${codeActe}`,
+          : `Prise en charge à ${Math.round(taux * 100)} % (${LIBELLES_FILIERE[a.filiere]}) pour l'acte ${codeActe}`,
     };
   },
 

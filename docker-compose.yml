@@ -1,0 +1,260 @@
+# =============================================================================
+#  SahaLink — plateforme Smart Healthcare (SOAP, REST, GraphQL, gRPC + orchestrateur + Gateway + client web)
+#
+#  Lancement :   cp .env.example .env   (facultatif : toutes les valeurs ont un défaut)
+#                docker compose up --build
+#  Puis :        client web  http://localhost:4200      API Gateway  http://localhost:8080
+#                MailHog     http://localhost:8025      (e-mails simulés)
+#  Observabilité (priorité 2) :  docker compose --profile observabilite up --build
+#                Prometheus http://localhost:9090 · Grafana http://localhost:3000
+#
+#  Seuls le client web et la Gateway sont publiés : tous les services vivent sur le réseau privé « sahalink ».
+#  Chaque service a sa propre base (aucun service ne lit la base d'un autre).
+# =============================================================================
+name: sahalink
+
+x-service: &service
+  restart: unless-stopped
+  networks: [sahalink]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  # ------------------------------------------------------------------ bases de données (une par service)
+  postgres-soap:
+    <<: *service
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_SOAP_DB:-dossier_assurance}
+      POSTGRES_USER: ${POSTGRES_SOAP_USER:-soap}
+      POSTGRES_PASSWORD: ${POSTGRES_SOAP_PASSWORD:-soap-demo-2026}
+    volumes: [donnees-soap:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  postgres-rest:
+    <<: *service
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_REST_DB:-portail_patient}
+      POSTGRES_USER: ${POSTGRES_REST_USER:-rest}
+      POSTGRES_PASSWORD: ${POSTGRES_REST_PASSWORD:-rest-demo-2026}
+    volumes: [donnees-rest:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mongo:
+    <<: *service
+    image: mongo:8
+    volumes: [donnees-mongo:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # ------------------------------------------------------------------ identités et rôles
+  keycloak:
+    <<: *service
+    image: quay.io/keycloak/keycloak:26.4
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-keycloak-admin-2026}
+      KC_HEALTH_ENABLED: "true"
+      KC_HTTP_ENABLED: "true"
+      JAVA_OPTS_KC_HEAP: "-Xms256m -Xmx512m"
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-Demo2026!}     # lu par le realm importé (mot de passe des comptes de démo)
+    volumes: ["./keycloak/realm-sahalink.json:/opt/keycloak/data/import/realm-sahalink.json:ro"]
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 10s
+      timeout: 5s
+      start_period: 40s
+      retries: 30
+
+  # ------------------------------------------------------------------ service 4 : télémétrie gRPC (Python) + capteur IoT simulé
+  telemetrie-grpc:
+    <<: *service
+    build: { context: ., dockerfile: telemetrie-grpc/Dockerfile }
+    image: sahalink/telemetrie-grpc
+    environment:
+      GRPC_PORT: ${GRPC_PORT:-50051}
+
+  capteur-simule:
+    <<: *service
+    image: sahalink/telemetrie-grpc
+    command: ["python", "capteur_simule.py"]
+    environment:
+      GRPC_SERVER: telemetrie-grpc:${GRPC_PORT:-50051}
+      CAPTEUR_PERIODE_MS: ${CAPTEUR_PERIODE_MS:-1000}
+      CAPTEUR_PATIENTS: ${CAPTEUR_PATIENTS:-}
+    healthcheck: { disable: true }
+    depends_on:
+      telemetrie-grpc: { condition: service_healthy }
+
+  # ------------------------------------------------------------------ service 1 : dossier patient & CNAM (SOAP)
+  dossier-assurance-soap:
+    <<: *service
+    build: { context: ., dockerfile: dossier-assurance-soap/Dockerfile }
+    image: sahalink/dossier-assurance-soap
+    environment:
+      PORT: ${SOAP_PORT:-8081}
+      DATABASE_URL: postgres://${POSTGRES_SOAP_USER:-soap}:${POSTGRES_SOAP_PASSWORD:-soap-demo-2026}@postgres-soap:5432/${POSTGRES_SOAP_DB:-dossier_assurance}
+      SOAP_WS_USER: ${SOAP_WS_USER:-sahalink-orchestrateur}
+      SOAP_WS_PASSWORD: ${SOAP_WS_PASSWORD:-ws-demo-2026}
+      SOAP_SIGNING_KEY: ${SOAP_SIGNING_KEY:-cle-signature-feuilles-demo}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:${SOAP_PORT:-8081}/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      retries: 10
+    depends_on:
+      postgres-soap: { condition: service_healthy }
+
+  # ------------------------------------------------------------------ service 2 : portail patient (REST)
+  portail-patient-rest:
+    <<: *service
+    build: { context: ., dockerfile: portail-patient-rest/Dockerfile }
+    image: sahalink/portail-patient-rest
+    environment:
+      PORT: ${REST_PORT:-8082}
+      DATABASE_URL: postgres://${POSTGRES_REST_USER:-rest}:${POSTGRES_REST_PASSWORD:-rest-demo-2026}@postgres-rest:5432/${POSTGRES_REST_DB:-portail_patient}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:${REST_PORT:-8082}/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      retries: 10
+    depends_on:
+      postgres-rest: { condition: service_healthy }
+
+  # ------------------------------------------------------------------ service 3 : tableau de bord médical (GraphQL)
+  dashboard-medical-graphql:
+    <<: *service
+    build: { context: ., dockerfile: dashboard-medical-graphql/Dockerfile }
+    image: sahalink/dashboard-medical-graphql
+    environment:
+      PORT: ${GRAPHQL_PORT:-4000}
+      MONGO_URL: mongodb://mongo:27017/${MONGO_DB:-dashboard_medical}
+      GRPC_TELEMETRIE: telemetrie-grpc:${GRPC_PORT:-50051}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:${GRAPHQL_PORT:-4000}/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      retries: 10
+    depends_on:
+      mongo: { condition: service_healthy }
+      telemetrie-grpc: { condition: service_healthy }
+
+  # ------------------------------------------------------------------ orchestrateur du workflow d'urgence (Partie A)
+  orchestrateur-urgence:
+    <<: *service
+    build: { context: ., dockerfile: orchestrateur-urgence/Dockerfile }
+    image: sahalink/orchestrateur-urgence
+    environment:
+      PORT: ${ORCHESTRATEUR_PORT:-8085}
+      SOAP_URL: http://dossier-assurance-soap:${SOAP_PORT:-8081}
+      REST_URL: http://portail-patient-rest:${REST_PORT:-8082}
+      GRAPHQL_URL: http://dashboard-medical-graphql:${GRAPHQL_PORT:-4000}/graphql
+      GRPC_TELEMETRIE: telemetrie-grpc:${GRPC_PORT:-50051}
+      SOAP_WS_USER: ${SOAP_WS_USER:-sahalink-orchestrateur}
+      SOAP_WS_PASSWORD: ${SOAP_WS_PASSWORD:-ws-demo-2026}
+      CIRCUIT_SEUIL_ECHECS: ${CIRCUIT_SEUIL_ECHECS:-3}
+      CIRCUIT_DELAI_REOUVERTURE_MS: ${CIRCUIT_DELAI_REOUVERTURE_MS:-15000}
+      RETRY_TENTATIVES: ${RETRY_TENTATIVES:-2}
+      APPEL_TIMEOUT_MS: ${APPEL_TIMEOUT_MS:-2500}
+      MAIL_HOST: mailhog
+      MAIL_PORT: "1025"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:${ORCHESTRATEUR_PORT:-8085}/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      start_period: 15s
+      retries: 10
+    depends_on:
+      telemetrie-grpc: { condition: service_healthy }
+      dossier-assurance-soap: { condition: service_healthy }
+      portail-patient-rest: { condition: service_healthy }
+      dashboard-medical-graphql: { condition: service_healthy }
+      mailhog: { condition: service_started }
+
+  # ------------------------------------------------------------------ API Gateway (Partie B) — publiée
+  api-gateway:
+    <<: *service
+    build: { context: ., dockerfile: api-gateway/Dockerfile }
+    image: sahalink/api-gateway
+    ports: ["${GATEWAY_PORT:-8080}:8080"]
+    environment:
+      PORT: "8080"
+      REST_URL: http://portail-patient-rest:${REST_PORT:-8082}
+      SOAP_URL: http://dossier-assurance-soap:${SOAP_PORT:-8081}
+      GRAPHQL_URL: http://dashboard-medical-graphql:${GRAPHQL_PORT:-4000}
+      ORCHESTRATEUR_URL: http://orchestrateur-urgence:${ORCHESTRATEUR_PORT:-8085}
+      AUTH_MODE: ${AUTH_MODE:-keycloak}
+      KEYCLOAK_URL: http://keycloak:8080
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM:-sahalink}
+      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID:-sahalink-web}
+      JWT_SECRET: ${JWT_SECRET:-change-me-local-jwt-secret-2026}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-Demo2026!}
+      CORS_ORIGINS: http://localhost:${CLIENT_WEB_PORT:-4200},http://127.0.0.1:${CLIENT_WEB_PORT:-4200},http://localhost:5173
+    depends_on:
+      orchestrateur-urgence: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
+
+  # ------------------------------------------------------------------ client web React (nginx) — publié
+  client-web:
+    <<: *service
+    build:
+      context: .
+      dockerfile: client-web/Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:${GATEWAY_PORT:-8080}}
+    image: sahalink/client-web
+    ports: ["${CLIENT_WEB_PORT:-4200}:80"]
+    depends_on:
+      api-gateway: { condition: service_healthy }
+
+  # ------------------------------------------------------------------ priorité 2 : e-mails simulés et observabilité
+  mailhog:
+    <<: *service
+    image: mailhog/mailhog:v1.0.1
+    ports: ["${MAILHOG_PORT:-8025}:8025"]
+
+  prometheus:
+    <<: *service
+    image: prom/prometheus:v3.5.0
+    profiles: [observabilite]
+    volumes: ["./observabilite/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["${PROMETHEUS_PORT:-9090}:9090"]
+
+  grafana:
+    <<: *service
+    image: grafana/grafana:12.1.1
+    profiles: [observabilite]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-grafana-demo-2026}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes: ["./observabilite/grafana:/etc/grafana/provisioning:ro"]
+    ports: ["${GRAFANA_PORT:-3000}:3000"]
+    depends_on: [prometheus]
+
+networks:
+  sahalink:
+    driver: bridge
+
+volumes:
+  donnees-soap:
+  donnees-rest:
+  donnees-mongo:
