@@ -1,0 +1,228 @@
+{
+  "realm": "sahalink",
+  "displayName": "SahaLink — Hôpital Universitaire Nour (fictif)",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": false,
+  "bruteForceProtected": true,
+  "failureFactor": 10,
+  "accessTokenLifespan": 3600,
+  "ssoSessionIdleTimeout": 28800,
+  "ssoSessionMaxLifespan": 36000,
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "fr"
+  ],
+  "defaultLocale": "fr",
+  "roles": {
+    "realm": [
+      {
+        "name": "PATIENT",
+        "description": "Rôle patient SahaLink"
+      },
+      {
+        "name": "MEDECIN",
+        "description": "Rôle medecin SahaLink"
+      },
+      {
+        "name": "ADMIN",
+        "description": "Rôle admin SahaLink"
+      },
+      {
+        "name": "AMBULANCIER",
+        "description": "Rôle ambulancier SahaLink"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "sahalink-web",
+      "name": "SahaLink — client web (via la Gateway)",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect",
+      "fullScopeAllowed": true,
+      "attributes": {
+        "access.token.lifespan": "3600"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "dr.chaabane",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Ines",
+      "lastName": "Chaabane",
+      "email": "dr.chaabane@hopital-nour.exemple.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "MEDECIN"
+      ],
+      "requiredActions": []
+    },
+    {
+      "username": "dr.saadaoui",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Rym",
+      "lastName": "Saadaoui",
+      "email": "dr.saadaoui@hopital-nour.exemple.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "MEDECIN"
+      ],
+      "requiredActions": []
+    },
+    {
+      "username": "admin.facturation",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Sonia",
+      "lastName": "Belaid",
+      "email": "admin.facturation@hopital-nour.exemple.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN"
+      ],
+      "requiredActions": []
+    },
+    {
+      "username": "ambulancier.nour1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Karim",
+      "lastName": "Haddad",
+      "email": "ambulancier.nour1@hopital-nour.exemple.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "AMBULANCIER"
+      ],
+      "requiredActions": []
+    },
+    {
+      "username": "p-0001",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Najet",
+      "lastName": "Belkhiria",
+      "email": "p-0001@hopital-nour.exemple.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "PATIENT"
+      ],
+      "requiredActions": []
+    },
+    {
+      "username": "p-0002",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Slim",
+      "lastName": "Ouertani",
+      "email": "p-0002@hopital-nour.exemple.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "PATIENT"
+      ],
+      "requiredActions": []
+    },
+    {
+      "username": "p-0003",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Saloua",
+      "lastName": "Mabrouk",
+      "email": "p-0003@hopital-nour.exemple.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "PATIENT"
+      ],
+      "requiredActions": []
+    },
+    {
+      "username": "p-0004",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Hatem",
+      "lastName": "Zitouni",
+      "email": "p-0004@hopital-nour.exemple.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "PATIENT"
+      ],
+      "requiredActions": []
+    },
+    {
+      "username": "p-0005",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Hayet",
+      "lastName": "Guesmi",
+      "email": "p-0005@hopital-nour.exemple.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "PATIENT"
+      ],
+      "requiredActions": []
+    }
+  ]
+}
