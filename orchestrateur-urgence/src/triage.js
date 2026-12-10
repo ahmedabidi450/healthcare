@@ -61,10 +61,20 @@ export function trier(alerte, mesures = [], { echelle2 = false } = {}) {
   if (!conduiteATenir.length) conduiteATenir.push('Surveillance rapprochée, réévaluation des constantes à 15 minutes');
 
   const justification = majeur && score < 7
-    ? `Événement majeur (${alerte.type}) : ambulance malgré un NEWS2 de ${score}`
-    : `NEWS2 ${score} (pire des ${recentes.length || 1} dernières mesures) : risque ${niveauRisque.toLowerCase()}`;
+    ? `Événement majeur (${libelleAlerte(alerte.type).toLowerCase()}) : ambulance malgré un NEWS2 de ${score}`
+    : `NEWS2 ${score} (pire des ${recentes.length || 1} dernières mesures) : risque ${LIBELLE_RISQUE[niveauRisque]}`;
   return { score, niveauRisque, decision, priorite, conduiteATenir, justification };
 }
+
+const LIBELLE_RISQUE = { ELEVE: 'élevé', MOYEN: 'moyen', FAIBLE: 'faible' };
+
+const LIBELLE_ALERTE = {
+  ARRET_CARDIAQUE: 'Arrêt cardiaque', TACHYCARDIE: 'Tachycardie', BRADYCARDIE: 'Bradycardie', DESATURATION: 'Désaturation',
+  DETRESSE_RESPIRATOIRE: 'Détresse respiratoire', TACHYPNEE: 'Respiration rapide', CHUTE: 'Chute', HYPOTENSION: 'Hypotension',
+  HYPERTENSION_SEVERE: 'Poussée hypertensive', HYPERTHERMIE: 'Fièvre élevée', HYPOTHERMIE: 'Hypothermie', TROUBLE_CONSCIENCE: 'Trouble de conscience',
+  CONFUSION: 'Confusion', DETERIORATION_NEWS2: 'Dégradation du score', DECLENCHEMENT_MANUEL: 'Prise en charge manuelle',
+};
+export const libelleAlerte = (type) => LIBELLE_ALERTE[type] ?? type;
 
 /** Actes facturés à la clôture selon la décision (lettres-clés). */
 export function actesFactures(decision) {

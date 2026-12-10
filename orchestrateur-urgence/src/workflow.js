@@ -18,7 +18,7 @@ import { appelGraphql, appelGrpc, appelRest, appelSoap } from './clients.js';
 import { journal } from './journal.js';
 import { notifierParEmail } from './notification.js';
 import { CircuitOuvertErreur, Disjoncteur } from './resilience.js';
-import { actesFactures, trier } from './triage.js';
+import { actesFactures, libelleAlerte, trier } from './triage.js';
 
 const MUTATION_FICHE = `mutation CreerFiche($input: FicheInput!) {
   creerFicheIntervention(input: $input) { id statut creeLe }
@@ -146,8 +146,8 @@ export class Orchestrateur {
           : { operation: 'Déclenchement manuel', reponse: { par: wf.declenchePar } },
         { operation: 'DernieresMesures (unaire)', requete: { patientId: wf.patientId, limite: 20 }, reponse: indisponible ? { erreur: indisponible } : { mesures: mesures.length, derniere } },
       );
-      if (indisponible) return { statut: 'DEGRADE', detail: `${wf.alerte.type} — ${wf.alerte.valeur} ; télémétrie injoignable, triage sur la seule alerte` };
-      return { detail: `${wf.alerte.type} — ${wf.alerte.valeur} (${mesures.length} mesures récentes)` };
+      if (indisponible) return { statut: 'DEGRADE', detail: `${libelleAlerte(wf.alerte.type)} — ${wf.alerte.valeur} ; télémétrie injoignable, triage sur la seule alerte` };
+      return { detail: `${libelleAlerte(wf.alerte.type)} — ${wf.alerte.valeur} (${mesures.length} mesures récentes)` };
     });
 
     // 2. Triage NEWS2
@@ -197,7 +197,7 @@ export class Orchestrateur {
     // 4. REST — rendez-vous d'urgence ou ambulance
     await this.etape(wf, { etape: wf.triage.decision === 'AMBULANCE' ? 'Envoi de l\'ambulance' : wf.triage.decision === 'RDV_URGENCE' ? 'Réservation du créneau d\'urgence' : 'Orientation', protocole: 'REST' }, async (e) => {
       if (wf.triage.decision === 'SURVEILLANCE') return { statut: 'IGNORE', detail: 'Risque faible : ni rendez-vous ni ambulance, surveillance à domicile' };
-      const motif = `${wf.alerte.type} — NEWS2 ${wf.triage.score}`;
+      const motif = `${wf.alerte.type} — NEWS2 ${wf.triage.score}`; // code brut : le client web le traduit
       try {
         if (wf.triage.decision === 'AMBULANCE') {
           const corps = { patientId: wf.patientId, motif, priorite: wf.triage.priorite, correlationId: c };

@@ -36,7 +36,7 @@ const fluxAlertes = fluxPermanent('SAbonnerAlertes', { abonne: 'orchestrateur-ur
   if (wf) metriques.workflows.inc({ declencheur: 'AUTOMATIQUE' });
 }, 'SAbonnerAlertes');
 const fluxConstantes = fluxPermanent('SurveillerConstantes', { abonne: 'orchestrateur-relais-sse' }, (m) => {
-  sse.diffuser('constantes', 'mesure', m);
+  sse.diffuser('constantes', 'mesure', { ...m, patient: orchestrateur.patients.get(m.patientId)?.nom });
 }, 'SurveillerConstantes');
 journal('info', `abonné aux flux gRPC SAbonnerAlertes et SurveillerConstantes (${CONFIG.grpcAdresse})`);
 setInterval(() => orchestrateur.rejouer().catch(() => {}), 20000).unref();

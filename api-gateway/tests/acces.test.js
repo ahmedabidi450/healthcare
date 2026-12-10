@@ -35,6 +35,7 @@ test('l\'ambulancier voit les missions et le flux d\'alertes, pas les dossiers',
   assert.equal(controlerAcces(ambulancier, 'GET', '/api/ambulances/missions'), null);
   assert.equal(controlerAcces(ambulancier, 'PATCH', '/api/ambulances/missions/MIS-0001/statut'), null);
   assert.equal(controlerAcces(ambulancier, 'GET', '/flux/alertes'), null);
+  assert.equal(controlerAcces(ambulancier, 'GET', '/flux/constantes'), null);
   assert.equal(controlerAcces(ambulancier, 'GET', '/api/orchestration/workflows'), null);
   assert.ok(controlerAcces(ambulancier, 'POST', '/api/orchestration/workflows'));
   assert.ok(controlerAcces(ambulancier, 'GET', '/api/patients/P-0001'));

@@ -26,7 +26,7 @@ export function controlerAcces(u, methode, chemin) {
     case 'AMBULANCIER': {
       if (/^\/api\/ambulances(\/|$)/.test(chemin)) return null;
       if (/^\/api\/orchestration\/(workflows|alertes)(\/|$)/.test(chemin) && !ecriture) return null;
-      if (/^\/flux\/alertes$/.test(chemin)) return null;
+      if (/^\/flux\/(alertes|constantes)$/.test(chemin)) return null; // l'équipage suit les constantes en route
       if (/^\/api\/(medecins)(\/|$)/.test(chemin) && !ecriture) return null;
       if (/^\/api\/auth\//.test(chemin)) return null;
       return 'Accès réservé aux équipes médicales et administratives';

@@ -11,3 +11,5 @@
 **/*.log
 **/.env
 docs/rapport
+**/.env.local
+**/.env.*.local

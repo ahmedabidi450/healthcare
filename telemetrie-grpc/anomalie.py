@@ -21,8 +21,8 @@ except ImportError:  # pragma: no cover - dépend de l'environnement
     DISPONIBLE = False
 
 TAILLE_APPRENTISSAGE = 60     # mesures normales nécessaires pour entraîner le modèle d'un patient
-SEUIL_SCORE = 0.62            # au-delà : mesure jugée anormale
-MESURES_CONSECUTIVES = 4      # nombre de mesures anormales d'affilée pour signaler une dérive
+SEUIL_SCORE = 0.68            # au-delà : mesure jugée anormale
+MESURES_CONSECUTIVES = 6      # nombre de mesures anormales d'affilée pour signaler une dérive
 
 
 class DetecteurAnomalies:
