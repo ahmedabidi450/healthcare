@@ -1,62 +1,84 @@
-import { Link } from "react-router"
-import { RadioIcon, UsersRoundIcon } from "lucide-react"
-import { EtatChargement, EtatErreur, EtatVide } from "@/components/etats"
+import type { ReactNode } from "react"
+import { Link, useNavigate } from "react-router"
+import type { UseQueryResult } from "@tanstack/react-query"
+import { ChevronRightIcon, RadioIcon, UsersRoundIcon } from "lucide-react"
+import { EtatChargement, EtatErreur } from "@/components/etats"
 import { BadgeRisque } from "@/components/statut"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { TableauDonnees } from "@/components/tableau-donnees"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
 import { etatFc, etatSpo2 } from "@/components/vitals"
 import type { PatientResume } from "@/features/medecin/requetes"
-import { ilYA } from "@/lib/format"
+import { ilYA, initiales } from "@/lib/format"
 import { cn } from "@/lib/utils"
-import type { UseQueryResult } from "@tanstack/react-query"
 
 const COULEUR = { normal: "", alerte: "text-alerte font-semibold", critique: "text-critique font-semibold" }
 
-/** Tableau des patients trié par risque (le service GraphQL renvoie déjà l'ordre clinique). */
-export function TableauPatients({ q, limite }: { q: UseQueryResult<PatientResume[]>; limite?: number }) {
-  if (q.isPending) return <EtatChargement lignes={6} />
-  if (q.isError) return <EtatErreur erreur={q.error} reessayer={() => void q.refetch()} />
-  const liste = limite ? q.data.slice(0, limite) : q.data
-  if (!liste.length) return <EtatVide icone={UsersRoundIcon} titre="Aucun patient ne correspond" description="Élargissez les filtres : service, pathologie ou niveau de risque." />
+function Identite({ p }: { p: PatientResume }) {
   return (
-    <div className="overflow-x-auto rounded-lg border bg-card">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Patient</TableHead>
-            <TableHead>Service</TableHead>
-            <TableHead className="hidden lg:table-cell">Pathologies</TableHead>
-            <TableHead className="text-right">FC</TableHead>
-            <TableHead className="text-right">SpO₂</TableHead>
-            <TableHead>Risque (NEWS2)</TableHead>
-            <TableHead className="hidden md:table-cell">Capteur</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {liste.map((p) => {
-            const c = p.derniereConstante
-            return (
-              <TableRow key={p.id} className={cn(p.niveauRisque === "ELEVE" && "bg-critique-soft/60 hover:bg-critique-soft")}>
-                <TableCell>
-                  <Link to={`/medecin/patients/${p.id}`} className="flex flex-col rounded-sm font-semibold text-foreground outline-none hover:text-primary hover:underline focus-visible:ring-3 focus-visible:ring-ring/50">
-                    {p.nom}
-                    <span className="chiffres text-xs font-normal text-muted-foreground">{p.id} · {p.age} ans</span>
-                  </Link>
-                </TableCell>
-                <TableCell>{p.service.nom}</TableCell>
-                <TableCell className="hidden max-w-xs truncate lg:table-cell" title={p.pathologies.join(", ")}>{p.pathologies.join(", ")}</TableCell>
-                <TableCell className={cn("chiffres text-right", c && COULEUR[etatFc(c.frequenceCardiaque)])}>{c ? c.frequenceCardiaque : "—"}</TableCell>
-                <TableCell className={cn("chiffres text-right", c && COULEUR[etatSpo2(c.spo2)])}>{c ? `${c.spo2} %` : "—"}</TableCell>
-                <TableCell><BadgeRisque niveau={p.niveauRisque} score={p.scoreNews2} /></TableCell>
-                <TableCell className="hidden text-sm text-muted-foreground md:table-cell">
-                  {p.capteurConnecte ? (
-                    <span className="flex items-center gap-1.5 text-stable"><RadioIcon className="size-3.5" aria-hidden />En ligne{c ? ` · ${ilYA(c.horodatage)}` : ""}</span>
-                  ) : "Hors ligne"}
-                </TableCell>
-              </TableRow>
-            )
-          })}
-        </TableBody>
-      </Table>
-    </div>
+    <span className="flex items-center gap-3">
+      <Avatar className="size-9">
+        <AvatarFallback className="bg-secondary text-xs font-semibold text-secondary-foreground">{initiales(p.nom)}</AvatarFallback>
+      </Avatar>
+      <span className="flex min-w-0 flex-col">
+        <Link to={`/medecin/patients/${p.id}`} className="truncate font-semibold text-foreground outline-none hover:text-primary hover:underline focus-visible:underline">{p.nom}</Link>
+        <span className="text-xs text-muted-foreground">{p.age} ans · {p.sexe === "F" ? "Femme" : "Homme"}</span>
+      </span>
+    </span>
+  )
+}
+
+const Constante = ({ valeur, etat, unite = "" }: { valeur?: number; etat: keyof typeof COULEUR; unite?: string }) =>
+  <span className={cn("chiffres", COULEUR[etat])}>{valeur == null ? "—" : `${valeur}${unite}`}</span>
+
+/** Tableau des patients suivis, trié par risque (ordre clinique renvoyé par le serveur). */
+export function TableauPatients({ q, limite, recherche = false, filtres }: { q: UseQueryResult<PatientResume[]>; limite?: number; recherche?: boolean; filtres?: ReactNode }) {
+  const naviguer = useNavigate()
+  if (q.isPending) return <EtatChargement lignes={limite ?? 8} />
+  if (q.isError) return <EtatErreur erreur={q.error} reessayer={() => void q.refetch()} />
+  const lignes = limite ? q.data.slice(0, limite) : q.data
+  return (
+    <TableauDonnees
+      libelle="Patients suivis"
+      lignes={lignes}
+      cle={(p) => p.id}
+      parPage={limite ?? 12}
+      recherche={recherche ? (p) => `${p.nom} ${p.id} ${p.pathologies.join(" ")} ${p.service.nom}` : undefined}
+      placeholderRecherche="Rechercher un patient, une pathologie…"
+      filtres={filtres}
+      surLigne={(p) => naviguer(`/medecin/patients/${p.id}`)}
+      accentuer={(p) => p.niveauRisque === "ELEVE" && "bg-critique-soft/50 hover:bg-critique-soft/80"}
+      vide={{ icone: UsersRoundIcon, titre: "Aucun patient ne correspond", description: "Modifiez les filtres pour élargir la recherche." }}
+      colonnes={[
+        { entete: "Patient", cellule: (p) => <Identite p={p} /> },
+        { entete: "Service", cellule: (p) => p.service.nom, masquer: "md" },
+        { entete: "Pathologies", cellule: (p) => <span className="line-clamp-1 max-w-56" title={p.pathologies.join(", ")}>{p.pathologies.join(", ")}</span>, masquer: "xl" },
+        { entete: "FC", className: "text-right", cellule: (p) => <Constante valeur={p.derniereConstante?.frequenceCardiaque} etat={p.derniereConstante ? etatFc(p.derniereConstante.frequenceCardiaque) : "normal"} /> },
+        { entete: "SpO₂", className: "text-right", cellule: (p) => <Constante valeur={p.derniereConstante?.spo2} unite=" %" etat={p.derniereConstante ? etatSpo2(p.derniereConstante.spo2) : "normal"} /> },
+        { entete: "Risque", cellule: (p) => <BadgeRisque niveau={p.niveauRisque} score={p.scoreNews2} /> },
+        {
+          entete: "Dispositif", masquer: "lg",
+          cellule: (p) => p.capteurConnecte
+            ? <span className="flex items-center gap-1.5 text-sm text-stable"><RadioIcon className="size-3.5" aria-hidden />Connecté{p.derniereConstante ? ` · ${ilYA(p.derniereConstante.horodatage)}` : ""}</span>
+            : <span className="text-sm text-muted-foreground">Hors ligne</span>,
+        },
+      ]}
+      actions={(p) => (
+        <Button variant="ghost" size="icon-sm" asChild>
+          <Link to={`/medecin/patients/${p.id}`} aria-label={`Ouvrir le dossier de ${p.nom}`}><ChevronRightIcon /></Link>
+        </Button>
+      )}
+      carte={(p) => (
+        <div className="flex flex-col gap-2">
+          <Identite p={p} />
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+            <span className="text-muted-foreground">{p.service.nom}</span>
+            <span>FC <Constante valeur={p.derniereConstante?.frequenceCardiaque} etat={p.derniereConstante ? etatFc(p.derniereConstante.frequenceCardiaque) : "normal"} /></span>
+            <span>SpO₂ <Constante valeur={p.derniereConstante?.spo2} unite=" %" etat={p.derniereConstante ? etatSpo2(p.derniereConstante.spo2) : "normal"} /></span>
+          </div>
+          <BadgeRisque niveau={p.niveauRisque} score={p.scoreNews2} />
+        </div>
+      )}
+    />
   )
 }

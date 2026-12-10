@@ -102,3 +102,11 @@ export const useFiches = (statut?: StatutFiche) =>
     queryKey: ["fiches", statut ?? "toutes"],
     queryFn: () => gql<{ fichesIntervention: FicheResume[] }>(`query Fiches($s: StatutFiche) { fichesIntervention(statut: $s, limite: 100) { ${CHAMPS_FICHE} } }`, { s: statut }).then((d) => d.fichesIntervention),
   })
+
+/** Toutes les fiches (historique de 30 jours et plus) pour les indicateurs et graphiques. */
+export const useToutesFiches = () =>
+  useQuery({
+    queryKey: ["fiches", "toutes", 200],
+    queryFn: () => gql<{ fichesIntervention: FicheResume[] }>(`{ fichesIntervention(limite: 200) { ${CHAMPS_FICHE} } }`).then((d) => d.fichesIntervention),
+    refetchInterval: 30_000,
+  })

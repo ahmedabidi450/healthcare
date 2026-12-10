@@ -1,14 +1,17 @@
 import {
-  ActivityIcon, AmbulanceIcon, CalendarCheckIcon, CalendarPlusIcon, FileHeartIcon, FlaskConicalIcon, HeartPulseIcon, HouseIcon,
-  LayoutDashboardIcon, ReceiptTextIcon, ServerCogIcon, ShieldAlertIcon, SirenIcon, UserRoundIcon, UsersRoundIcon, type LucideIcon,
+  AmbulanceIcon, CalendarCheckIcon, CalendarDaysIcon, CalendarPlusIcon, FileHeartIcon, HeartPulseIcon, HouseIcon, LayoutDashboardIcon,
+  LifeBuoyIcon, ReceiptTextIcon, SirenIcon, SquareActivityIcon, UserRoundIcon, UsersRoundIcon, type LucideIcon,
 } from "lucide-react"
 import type { Role } from "@/lib/types"
+
+export type Compteur = "alertes" | "interventions"
 
 export interface LienNav {
   libelle: string
   vers: string
   icone: LucideIcon
   exact?: boolean
+  compteur?: Compteur
 }
 
 export interface GroupeNav {
@@ -31,11 +34,18 @@ export const NAVIGATION: Record<Role, GroupeNav[]> = {
   ],
   MEDECIN: [
     {
+      titre: "Activité",
       liens: [
-        { libelle: "Vue d'ensemble", vers: "/medecin", icone: LayoutDashboardIcon, exact: true },
-        { libelle: "Patients", vers: "/medecin/patients", icone: UsersRoundIcon },
-        { libelle: "Surveillance en direct", vers: "/surveillance", icone: HeartPulseIcon },
-        { libelle: "Interventions", vers: "/interventions", icone: SirenIcon },
+        { libelle: "Tableau de bord", vers: "/medecin", icone: LayoutDashboardIcon, exact: true },
+        { libelle: "Surveillance en direct", vers: "/surveillance", icone: HeartPulseIcon, compteur: "alertes" },
+        { libelle: "Interventions", vers: "/interventions", icone: SirenIcon, compteur: "interventions" },
+      ],
+    },
+    {
+      titre: "Patients",
+      liens: [
+        { libelle: "Patients suivis", vers: "/medecin/patients", icone: UsersRoundIcon },
+        { libelle: "Mon agenda", vers: "/medecin/agenda", icone: CalendarDaysIcon },
       ],
     },
   ],
@@ -43,7 +53,7 @@ export const NAVIGATION: Record<Role, GroupeNav[]> = {
     {
       liens: [
         { libelle: "Mes missions", vers: "/ambulancier", icone: AmbulanceIcon, exact: true },
-        { libelle: "Surveillance en direct", vers: "/surveillance", icone: HeartPulseIcon },
+        { libelle: "Surveillance en direct", vers: "/surveillance", icone: HeartPulseIcon, compteur: "alertes" },
       ],
     },
   ],
@@ -51,9 +61,9 @@ export const NAVIGATION: Record<Role, GroupeNav[]> = {
     {
       titre: "Pilotage",
       liens: [
-        { libelle: "État de la plateforme", vers: "/admin", icone: ServerCogIcon, exact: true },
-        { libelle: "Surveillance en direct", vers: "/surveillance", icone: ActivityIcon },
-        { libelle: "Interventions", vers: "/interventions", icone: SirenIcon },
+        { libelle: "Tableau de bord", vers: "/admin", icone: LayoutDashboardIcon, exact: true },
+        { libelle: "Interventions", vers: "/interventions", icone: SirenIcon, compteur: "interventions" },
+        { libelle: "Surveillance en direct", vers: "/surveillance", icone: HeartPulseIcon, compteur: "alertes" },
       ],
     },
     {
@@ -61,11 +71,23 @@ export const NAVIGATION: Record<Role, GroupeNav[]> = {
       liens: [{ libelle: "Assurance CNAM", vers: "/admin/facturation", icone: ReceiptTextIcon }],
     },
     {
-      titre: "Démonstration",
+      titre: "Exploitation",
       liens: [
-        { libelle: "Scénarios patients", vers: "/admin/scenarios", icone: FlaskConicalIcon },
-        { libelle: "Pannes et résilience", vers: "/admin/resilience", icone: ShieldAlertIcon },
+        { libelle: "Exercices d'urgence", vers: "/admin/exercices", icone: SquareActivityIcon },
+        { libelle: "Continuité de service", vers: "/admin/continuite", icone: LifeBuoyIcon },
       ],
     },
   ],
+}
+
+/** Titre de la section courante (barre supérieure). */
+export function titreSection(role: Role, chemin: string) {
+  const liens = NAVIGATION[role].flatMap((g) => g.liens)
+  const exact = liens.find((l) => l.vers === chemin)
+  if (exact) return exact.libelle
+  const parent = liens.filter((l) => !l.exact && chemin.startsWith(`${l.vers}/`)).sort((a, b) => b.vers.length - a.vers.length)[0]
+  if (parent) return parent.libelle
+  if (chemin.startsWith("/medecin/patients")) return "Dossier patient"
+  if (chemin.startsWith("/interventions/")) return "Intervention"
+  return ""
 }

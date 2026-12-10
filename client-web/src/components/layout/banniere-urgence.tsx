@@ -20,7 +20,7 @@ export function BanniereUrgence() {
           <p className="min-w-0 flex-1 text-sm">
             <strong className="font-semibold">Urgence {heure(w.debut)} — {w.patient}</strong>
             {" : "}
-            {libelleAlerte(w.alerte?.type ?? "")} ({w.alerte?.valeur}), NEWS2 {w.triage?.score ?? "?"}.{" "}
+            {libelleAlerte(w.alerte?.type ?? "")} ({w.alerte?.valeur}), score de risque {w.triage?.score ?? "—"}.{" "}
             {w.triage && LIBELLE_DECISION[w.triage.decision]}
             {w.mission && ` — ${w.mission.ambulance}, arrivée estimée ${w.mission.etaMinutes} min`}
             {w.couverture?.statut === "A_REGULARISER" && " — couverture à régulariser"}

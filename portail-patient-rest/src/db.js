@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
-import { plages } from './domaine.js';
+import { jourTunis, plages } from './domaine.js';
 import { journal } from './journal.js';
 
 const ici = path.dirname(fileURLToPath(import.meta.url));
@@ -81,9 +81,12 @@ async function peupler(seed) {
           `ORD-${p.id.slice(2)}-${++n}`, p.id, t.debut, medecins[p.medecinTraitantId].nom, t.medicament, t.dosage, t.frequence, n === 1, 'ACTIVE',
         ]);
       }
-      await c.query('INSERT INTO ordonnance VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)', [
-        `ORD-${p.id.slice(2)}-${++n}`, p.id, '2025-10-02', medecins[p.medecinTraitantId].nom, 'Paracétamol', '1 g', "jusqu'à 3 fois par jour pendant 5 jours", false, 'TERMINEE',
-      ]);
+      // Anciennes prescriptions terminées
+      for (const o of seed.ordonnancesHistorique.filter((x) => x.patientId === p.id)) {
+        await c.query('INSERT INTO ordonnance VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)', [
+          `ORD-${p.id.slice(2)}-${++n}`, p.id, jourTunis(o.decalageJours), medecins[p.medecinTraitantId].nom, o.medicament, o.dosage, o.posologie, false, 'TERMINEE',
+        ]);
+      }
     }
     for (const a of seed.ambulances) {
       await c.query('INSERT INTO ambulance (id, indicatif, type, equipage, base, lat, lng) VALUES ($1,$2,$3,$4,$5,$6,$7)',
@@ -91,26 +94,77 @@ async function peupler(seed) {
     }
     await completerCreneaux(seed, c);
 
-    // Quelques rendez-vous à venir pour les patients de démonstration
-    const { rows: libres } = await c.query(
-      `SELECT cr.medecin_id, cr.debut, cr.fin, p.id AS patient_id FROM patient p
-         JOIN LATERAL (SELECT * FROM creneau cr WHERE cr.medecin_id = p.medecin_traitant_id AND cr.debut > now() + interval '1 day'
-                       ORDER BY cr.debut OFFSET (substring(p.id, 3)::int * 3) LIMIT 1) cr ON TRUE
-        WHERE p.id IN ('P-0001','P-0002','P-0003','P-0004','P-0005','P-0008','P-0015')`,
-    );
-    const motifs = ['Consultation de suivi', 'Contrôle du traitement', 'Bilan trimestriel', "Renouvellement d'ordonnance"];
-    for (const [i, r] of libres.entries()) {
-      await c.query('INSERT INTO rendez_vous (patient_id, medecin_id, debut, fin, motif) VALUES ($1,$2,$3,$4,$5)',
-        [r.patient_id, r.medecin_id, r.debut, r.fin, motifs[i % motifs.length]]);
+    // Rendez-vous : passés (honorés ou annulés) sur des plages d'archive, à venir sur les créneaux libres
+    let aVenir = 0;
+    for (const r of seed.rendezVous) {
+      if (r.decalageJours < 0) {
+        const debut = dateRelative(r.decalageJours, r.heure);
+        const fin = new Date(debut.getTime() + 30 * 60e3);
+        await c.query('INSERT INTO creneau (medecin_id, debut, fin) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [r.medecinId, debut, fin]);
+        await c.query('INSERT INTO rendez_vous (patient_id, medecin_id, debut, fin, motif, statut, cree_le) VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING',
+          [r.patientId, r.medecinId, debut, fin, r.motif, r.statut, new Date(debut.getTime() - 9 * 86400e3)]);
+      } else {
+        const { rows: [cr] } = await c.query(
+          `SELECT cr.* FROM creneau cr WHERE cr.medecin_id = $1 AND cr.type = 'STANDARD' AND cr.debut >= now() + ($2 || ' days')::interval
+              AND NOT EXISTS (SELECT 1 FROM rendez_vous x WHERE x.medecin_id = cr.medecin_id AND x.debut = cr.debut AND x.statut <> 'ANNULE')
+            ORDER BY cr.debut OFFSET $3 LIMIT 1`,
+          [r.medecinId, String(r.decalageJours), aVenir % 4],
+        );
+        if (!cr) continue;
+        await c.query(`INSERT INTO rendez_vous (patient_id, medecin_id, debut, fin, motif, cree_le) VALUES ($1,$2,$3,$4,$5, now() - interval '3 days')`,
+          [r.patientId, cr.medecin_id, cr.debut, cr.fin, r.motif]);
+        aVenir++;
+      }
     }
-    // Un rendez-vous passé, honoré, pour l'historique (heure ronde : pas de perte de précision)
-    const passe = new Date(Date.now() - 20 * 86400e3);
-    passe.setUTCHours(8, 0, 0, 0);
-    const fin = new Date(passe.getTime() + 30 * 60e3);
-    await c.query('INSERT INTO creneau (medecin_id, debut, fin) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', ['M-01', passe, fin]);
-    await c.query("INSERT INTO rendez_vous (patient_id, medecin_id, debut, fin, motif, statut) VALUES ('P-0001', 'M-01', $1, $2, 'Échographie cardiaque', 'HONORE')", [passe, fin]);
-    journal.info('base peuplée depuis le seed', { patients: seed.patients.length, medecins: seed.medecins.length, rendezVous: libres.length + 1 });
+
+    // Interventions passées : missions clôturées (avec leur journal) ou consultations d'urgence honorées
+    const patients = Object.fromEntries(seed.patients.map((p) => [p.id, p]));
+    let nMissions = 0;
+    for (const it of seed.interventions) {
+      const p = patients[it.patientId];
+      const t0 = dateRelative(it.decalageJours, it.heure, false);
+      if (it.decision === 'AMBULANCE') {
+        const id = `MIS-${String(++nMissions).padStart(4, '0')}`;
+        await c.query(
+          `INSERT INTO mission (id, patient_id, adresse, dest_lat, dest_lng, motif, priorite, ambulance_id, distance_km, eta_minutes, statut, correlation_id, cree_le)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'CLOTUREE',$11,$12)`,
+          [id, p.id, p.adresse, p.gps.lat, p.gps.lng, `${it.typeAlerte} — NEWS2 ${it.scoreNews2}`, it.priorite, it.ambulanceId, it.distanceKm, it.etaMinutes, it.correlationId, t0],
+        );
+        const etapes = [['ENGAGEE', 0, `${it.ambulance} engagée`], ['SUR_PLACE', it.etaMinutes, null], ['TRANSPORT', it.etaMinutes + 14, null],
+          ['ARRIVEE_HOPITAL', it.etaMinutes + 30, null], ['CLOTUREE', it.etaMinutes + 42, null]];
+        for (const [statut, minutes, commentaire] of etapes) {
+          await c.query('INSERT INTO mission_journal (mission_id, statut, le, commentaire) VALUES ($1,$2,$3,$4)', [id, statut, new Date(t0.getTime() + minutes * 60e3), commentaire]);
+        }
+      } else {
+        const debut = new Date(Math.ceil((t0.getTime() + 2 * 3600e3) / 1800e3) * 1800e3);
+        const fin = new Date(debut.getTime() + 30 * 60e3);
+        await c.query("INSERT INTO creneau (medecin_id, debut, fin, type) VALUES ($1,$2,$3,'URGENCE') ON CONFLICT DO NOTHING", [it.medecinId, debut, fin]);
+        await c.query(
+          `INSERT INTO rendez_vous (patient_id, medecin_id, debut, fin, motif, statut, urgence, correlation_id, cree_le)
+           VALUES ($1,$2,$3,$4,$5,'HONORE',TRUE,$6,$7) ON CONFLICT DO NOTHING`,
+          [p.id, it.medecinId, debut, fin, `URGENCE — ${it.typeAlerte} (NEWS2 ${it.scoreNews2})`, it.correlationId, t0],
+        );
+      }
+    }
+    await c.query("SELECT setval('mission_seq', $1)", [Math.max(nMissions, 1)]);
+    journal.info('base peuplée depuis le seed', { patients: seed.patients.length, medecins: seed.medecins.length, rendezVous: seed.rendezVous.length, interventions: seed.interventions.length });
   });
+}
+
+/**
+ * Date d'un événement passé ou futur : jour de Tunis décalé, à l'heure donnée (UTC+1).
+ * Les rendez-vous ordinaires tombent un jour ouvré (reculés au vendredi si besoin) ; les urgences peuvent arriver le week-end.
+ */
+export function dateRelative(decalageJours, heure, joursOuvres = true) {
+  let d = decalageJours;
+  if (joursOuvres) {
+    for (let k = 0; k < 3; k++) {
+      const dow = new Date(`${jourTunis(d)}T12:00:00Z`).getUTCDay();
+      if (dow !== 0 && dow !== 6) break;
+      d += decalageJours < 0 ? -1 : 1;
+    }
+  }
+  return new Date(`${jourTunis(d)}T${heure}:00+01:00`);
 }
 
 /** Garantit des plages de consultation sur les 2 prochaines semaines (idempotent). */

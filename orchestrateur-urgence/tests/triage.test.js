@@ -36,7 +36,7 @@ test('événement majeur (chute) : ambulance même avec un NEWS2 faible', () => 
   const t = trier({ niveau: 'CRITIQUE', type: 'CHUTE', scoreNews2: 0 }, [mesure()]);
   assert.equal(t.decision, 'AMBULANCE');
   assert.equal(t.priorite, 'P2');
-  assert.match(t.justification, /Événement majeur/);
+  assert.match(t.justification, /quel que soit le score/);
 });
 
 test('le pire score récent l\'emporte sur une dernière mesure rassurante', () => {

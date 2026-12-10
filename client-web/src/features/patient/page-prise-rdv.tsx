@@ -15,7 +15,8 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useUtilisateur } from "@/features/auth/auth"
 import { useMedecins, usePatient } from "@/features/patient/requetes"
 import { SelecteurCreneau } from "@/features/patient/selecteur-creneau"
-import { ApiError, messageErreur, requete } from "@/lib/api"
+import { ApiError, requete } from "@/lib/api"
+import { notifierErreur } from "@/lib/notifier"
 import { heure, initiales, jour } from "@/lib/format"
 import type { RendezVous } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -48,13 +49,14 @@ export function PagePriseRdv() {
         toast.error("Ce créneau vient d'être pris", { description: "Un autre patient l'a réservé entre-temps. Choisissez un autre horaire." })
         setCreneau(null)
         void client.invalidateQueries({ queryKey: ["creneaux"] })
-      } else toast.error("Réservation impossible", { description: messageErreur(e) })
+      } else notifierErreur(e, "Réservation impossible")
     },
   })
 
   return (
     <>
-      <PageHeader titre="Prendre rendez-vous" description="Choisissez un service, un médecin puis un créneau libre sur les deux prochaines semaines." />
+      <PageHeader titre="Prendre rendez-vous" description="Choisissez un médecin, puis un créneau libre sur les deux prochaines semaines." />
+      <Etapes courante={creneau ? 3 : medecinId ? 2 : 1} />
 
       <section className="flex flex-col gap-4">
         <TitreSection titre="Médecin" description="Votre service de suivi est présélectionné." />
@@ -113,5 +115,29 @@ export function PagePriseRdv() {
         </Card>
       )}
     </>
+  )
+}
+
+const ETAPES = ["Médecin", "Créneau", "Confirmation"]
+
+/** Indicateur d'avancement de la réservation (séquence réelle en trois étapes). */
+function Etapes({ courante }: { courante: number }) {
+  return (
+    <ol className="flex items-center gap-2 text-sm" aria-label="Étapes de la réservation">
+      {ETAPES.map((e, i) => {
+        const n = i + 1
+        const etat = n < courante ? "fait" : n === courante ? "courant" : "avenir"
+        return (
+          <li key={e} className="flex items-center gap-2" aria-current={etat === "courant" ? "step" : undefined}>
+            <span className={cn("flex size-6 items-center justify-center rounded-full text-xs font-semibold",
+              etat === "fait" && "bg-stable text-white", etat === "courant" && "bg-primary text-primary-foreground", etat === "avenir" && "bg-muted text-muted-foreground")}>
+              {etat === "fait" ? <CheckIcon className="size-3.5" aria-hidden /> : n}
+            </span>
+            <span className={cn(etat === "avenir" ? "text-muted-foreground" : "font-medium")}>{e}</span>
+            {n < ETAPES.length && <span className="mx-1 h-px w-6 bg-border sm:w-10" aria-hidden />}
+          </li>
+        )
+      })}
+    </ol>
   )
 }

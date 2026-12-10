@@ -78,6 +78,24 @@ async function peupler(seed) {
         [f.numero, a.lettreCle, a.coefficient, a.libelle, calc.lignes[0].montant]);
       if (!assure.ald) assure.plafondConsomme += calc.partCNAM;
     }
+    // Feuilles de soins des interventions d'urgence passées (même numéro et même correlationId que les autres services)
+    for (const it of seed.interventions.filter((x) => x.numeroFeuille)) {
+      const assure = assures[it.patientId];
+      const calc = calculerFeuille(assure, it.actes);
+      const t0 = new Date(Date.now() + it.decalageJours * 86400e3);
+      const dateSoins = new Date(t0.getTime() + 3600e3).toISOString().slice(0, 10);
+      const f = { numero: it.numeroFeuille, patientId: it.patientId, matriculeMedecin: it.matriculeMedecin, dateSoins, ...calc };
+      await c.query(
+        `INSERT INTO feuille_soins (numero, patient_id, matricule_medecin, date_soins, diagnostic, montant_total, taux, part_cnam, part_patient, statut, date_emission, signature, reference_externe)
+         VALUES ($1,$2,$3,$4,'Prise en charge d''urgence',$5,$6,$7,$8,'CERTIFIEE',$9,$10,$11)`,
+        [f.numero, f.patientId, f.matriculeMedecin, dateSoins, calc.montantTotal, calc.tauxRemboursement, calc.partCNAM, calc.partPatient,
+          new Date(t0.getTime() + it.dureeClotureMinutes * 60e3), signer(CLE_SIGNATURE, f), it.correlationId],
+      );
+      for (const l of calc.lignes) {
+        await c.query('INSERT INTO ligne_feuille (numero, lettre_cle, coefficient, libelle, montant) VALUES ($1,$2,$3,$4,$5)', [f.numero, l.lettreCle, l.coefficient, l.libelle, l.montant]);
+      }
+      if (!assure.ald) assure.plafondConsomme += calc.partCNAM;
+    }
     for (const [id, a] of Object.entries(assures)) {
       if (a.plafondConsomme) await c.query('UPDATE assure SET plafond_consomme = $2 WHERE patient_id = $1', [id, a.plafondConsomme]);
     }

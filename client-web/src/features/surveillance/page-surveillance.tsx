@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "react-router"
 import { useMutation } from "@tanstack/react-query"
 import { BellOffIcon, CheckIcon, RadioIcon, SirenIcon } from "lucide-react"
-import { toast } from "sonner"
+import { notifierErreur, notifierSucces } from "@/lib/notifier"
 import { EtatVide } from "@/components/etats"
 import { PageHeader } from "@/components/page-header"
-import { RailCompact } from "@/components/protocol-rail"
+import { ProgressionIntervention } from "@/components/journal-intervention"
 import { BadgeNiveau, BadgeWorkflow, LIBELLE_DECISION, libelleAlerte } from "@/components/statut"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -14,7 +14,6 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { etatFc, etatSpo2 } from "@/components/vitals"
 import { useUtilisateur } from "@/features/auth/auth"
 import { useLive } from "@/features/live/live"
-import { messageErreur } from "@/lib/api"
 import { useFlux } from "@/lib/flux"
 import { heure, ilYA } from "@/lib/format"
 import { gql } from "@/lib/graphql"
@@ -42,16 +41,16 @@ export function PageSurveillance() {
     <>
       <PageHeader
         titre="Surveillance en direct"
-        description="Constantes transmises chaque seconde par les capteurs à domicile. Les patients en état critique remontent en tête du mur."
+        description="Constantes vitales des patients à domicile, actualisées chaque seconde. Les situations critiques remontent en tête."
       />
 
       <section className="flex flex-col gap-3" aria-labelledby="titre-mur">
         <div className="flex items-end justify-between gap-3">
           <h2 id="titre-mur" className="text-lg font-semibold">Patients connectés</h2>
-          <span className="text-sm text-muted-foreground" role="status">{mesures.length} capteur{mesures.length > 1 ? "s" : ""} actif{mesures.length > 1 ? "s" : ""}</span>
+          <span className="text-sm text-muted-foreground" role="status">{mesures.length} dispositif{mesures.length > 1 ? "s" : ""} connecté{mesures.length > 1 ? "s" : ""}</span>
         </div>
         {!mesures.length ? (
-          <EtatVide icone={RadioIcon} titre="En attente des capteurs" description="Les premières mesures arrivent dès qu'un capteur se connecte à la centrale de télémétrie." />
+          <EtatVide icone={RadioIcon} titre="En attente des premières mesures" description="Les constantes s'afficheront dès qu'un dispositif de télésurveillance transmet." />
         ) : (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
             {mesures.map((m) => <TuilePatient key={m.patientId} m={m} />)}
@@ -82,10 +81,10 @@ export function PageSurveillance() {
         <Card>
           <CardHeader>
             <CardTitle>Interventions en cours</CardTitle>
-            <CardDescription>Mises à jour à chaque étape du workflow d'urgence.</CardDescription>
+            <CardDescription>Mises à jour à chaque étape de la prise en charge.</CardDescription>
           </CardHeader>
           <CardContent>
-            {!enCours.length ? <EtatVide icone={SirenIcon} titre="Aucune intervention en cours" description="Une alerte critique déclenche automatiquement une prise en charge." /> : (
+            {!enCours.length ? <EtatVide icone={SirenIcon} titre="Aucune intervention en cours" description="Toute alerte critique déclenche automatiquement une prise en charge." /> : (
               <ul className="flex flex-col divide-y">
                 {enCours.map((w) => (
                   <li key={w.id} className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0">
@@ -97,7 +96,7 @@ export function PageSurveillance() {
                       {heure(w.debut)} · {libelleAlerte(w.alerte?.type ?? "")}{w.triage ? ` · ${LIBELLE_DECISION[w.triage.decision]}` : ""}
                       {w.mission ? ` · ${w.mission.ambulance}, ${w.mission.etaMinutes} min` : ""}
                     </span>
-                    <RailCompact etapes={w.etapes} />
+                    <ProgressionIntervention etapes={w.etapes} />
                   </li>
                 ))}
               </ul>
@@ -134,7 +133,7 @@ function TuilePatient({ m }: { m: Mesure }) {
       <div className="flex items-start justify-between gap-2">
         <span className="flex min-w-0 flex-col">
           <span className="truncate font-semibold">{m.patient ?? m.patientId}</span>
-          <span className="chiffres text-xs text-muted-foreground">{m.patientId}</span>
+          <span className="text-xs text-muted-foreground">Dossier <span className="chiffres">{m.patientId}</span></span>
         </span>
         {m.niveau !== "NIVEAU_INCONNU" && <BadgeNiveau niveau={m.niveau} />}
       </div>
@@ -172,8 +171,8 @@ function LigneAlerte({ a }: { a: ReturnType<typeof useLive>["alertes"][number] }
   const { marquerAcquittee } = useLive()
   const acquitter = useMutation({
     mutationFn: () => gql(`mutation ($id: ID!) { acquitterAlerte(id: $id) { id } }`, { id: a.id }),
-    onSuccess: () => { marquerAcquittee(a.id); toast.success(`Alerte de ${a.patient ?? a.patientId} acquittée`) },
-    onError: (e) => toast.error("Acquittement impossible", { description: messageErreur(e) }),
+    onSuccess: () => { marquerAcquittee(a.id); notifierSucces(`Alerte de ${a.patient ?? "ce patient"} acquittée`) },
+    onError: (e) => notifierErreur(e, "Acquittement d'alerte"),
   })
   return (
     <li className={cn("flex flex-wrap items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0", a.acquittee && "opacity-60")}>

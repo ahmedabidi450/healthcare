@@ -1,4 +1,4 @@
-import { createBrowserRouter, Outlet } from "react-router"
+import { createBrowserRouter, Navigate, Outlet } from "react-router"
 import { MapPinOffIcon } from "lucide-react"
 import { EtatVide } from "@/components/etats"
 import { AppShell } from "@/components/layout/app-shell"
@@ -10,7 +10,7 @@ import { LiveProvider } from "@/features/live/live"
 function Introuvable() {
   return (
     <div className="mx-auto max-w-xl py-10">
-      <EtatVide icone={MapPinOffIcon} titre="Cette page n'existe pas" description="Le lien est peut-être incomplet. Revenez à votre espace pour continuer." action={<Button asChild><a href="/">Revenir à mon espace</a></Button>} />
+      <EtatVide icone={MapPinOffIcon} titre="Page introuvable" description="Cette adresse ne correspond à aucune page. Revenez à votre espace pour continuer." action={<Button asChild><a href="/">Revenir à mon espace</a></Button>} />
     </div>
   )
 }
@@ -48,7 +48,10 @@ export const routeur = createBrowserRouter([
               },
               {
                 element: <RequireAuth roles={["MEDECIN"]} />,
-                children: [{ path: "/medecin", lazy: () => import("@/features/medecin/page-vue-ensemble").then((m) => ({ Component: m.PageVueEnsemble })) }],
+                children: [
+                  { path: "/medecin", lazy: () => import("@/features/medecin/page-vue-ensemble").then((m) => ({ Component: m.PageVueEnsemble })) },
+                  { path: "/medecin/agenda", lazy: () => import("@/features/medecin/page-agenda").then((m) => ({ Component: m.PageAgenda })) },
+                ],
               },
               {
                 element: <RequireAuth roles={["MEDECIN", "ADMIN"]} />,
@@ -70,10 +73,12 @@ export const routeur = createBrowserRouter([
               {
                 element: <RequireAuth roles={["ADMIN"]} />,
                 children: [
-                  { path: "/admin", lazy: () => import("@/features/admin/page-plateforme").then((m) => ({ Component: m.PagePlateforme })) },
+                  { path: "/admin", lazy: () => import("@/features/admin/page-tableau-admin").then((m) => ({ Component: m.PageTableauAdmin })) },
                   { path: "/admin/facturation", lazy: () => import("@/features/admin/page-facturation").then((m) => ({ Component: m.PageFacturation })) },
-                  { path: "/admin/scenarios", lazy: () => import("@/features/admin/page-scenarios").then((m) => ({ Component: m.PageScenarios })) },
-                  { path: "/admin/resilience", lazy: () => import("@/features/admin/page-resilience").then((m) => ({ Component: m.PageResilience })) },
+                  { path: "/admin/exercices", lazy: () => import("@/features/admin/page-exercices").then((m) => ({ Component: m.PageExercices })) },
+                  { path: "/admin/scenarios", element: <Navigate to="/admin/exercices" replace /> },
+                  { path: "/admin/continuite", lazy: () => import("@/features/admin/page-continuite").then((m) => ({ Component: m.PageContinuite })) },
+                  { path: "/admin/resilience", element: <Navigate to="/admin/continuite" replace /> },
                 ],
               },
               { path: "*", element: <Introuvable /> },

@@ -111,4 +111,3 @@ async function erreurDe(r: Response): Promise<ApiError> {
   return new ApiError(r.status, e?.code ?? `HTTP_${r.status}`, message, e?.details, e?.correlationId ?? r.headers.get("x-correlation-id") ?? undefined)
 }
 
-export const messageErreur = (e: unknown) => (e instanceof Error ? e.message : "Une erreur inattendue est survenue.")

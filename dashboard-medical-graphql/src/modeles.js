@@ -131,5 +131,71 @@ async function peupler() {
       libelle: `Hospitalisation du ${s.entree} au ${s.sortie}`, service: s.service, notes: s.motif,
     })),
   ]);
-  console.log(JSON.stringify({ niveau: 'info', service: 'dashboard-medical-graphql', message: 'base MongoDB peuplée depuis le seed', patients: seed.patients.length }));
+  await peuplerInterventions(seed);
+  console.log(JSON.stringify({ niveau: 'info', service: 'dashboard-medical-graphql', message: 'base MongoDB peuplée depuis le seed', patients: seed.patients.length, interventions: seed.interventions.length }));
+}
+
+const LIBELLE_DECISION = { AMBULANCE: 'Ambulance engagée', RDV_URGENCE: 'Consultation d\'urgence réservée' };
+const LIBELLE_ALERTE = { DESATURATION: 'Désaturation', DETRESSE_RESPIRATOIRE: 'Détresse respiratoire', TACHYCARDIE: 'Tachycardie', CHUTE: 'Chute', HYPOTENSION: 'Hypotension' };
+
+/** Fiches d'intervention clôturées des 30 derniers jours, avec leur timeline (mêmes étapes que l'orchestrateur). */
+async function peuplerInterventions(seed) {
+  const patients = Object.fromEntries(seed.patients.map((p) => [p.id, p]));
+  const iso = (t) => new Date(t).toISOString();
+  const fiches = [];
+  const soins = [];
+  for (const [i, it] of seed.interventions.entries()) {
+    const p = patients[it.patientId];
+    const [h, mn] = it.heure.split(':').map(Number);
+    const jour = new Date(Date.now() + 3600e3 + it.decalageJours * 86400e3).toISOString().slice(0, 10);
+    const t0 = Date.parse(`${jour}T${String(h).padStart(2, '0')}:${String(mn).padStart(2, '0')}:00+01:00`);
+    const tFin = t0 + it.dureeClotureMinutes * 60e3;
+    const couvertureOk = it.couverture.statut === 'OUVERTE';
+    const debutRdv = new Date(Math.ceil((t0 + 2 * 3600e3) / 1800e3) * 1800e3);
+    const timeline = [
+      { etape: 'Alerte reçue', protocole: 'gRPC', statut: 'SUCCES', horodatage: iso(t0), dureeMs: 4 + (i % 7), detail: `${LIBELLE_ALERTE[it.typeAlerte]} — ${it.valeur}` },
+      { etape: 'Évaluation du risque', protocole: 'Interne', statut: 'SUCCES', horodatage: iso(t0 + 9), dureeMs: 1, detail: `Score NEWS2 ${it.scoreNews2} : ${it.decision === 'AMBULANCE' ? 'envoi d\'une ambulance' : 'consultation d\'urgence'}.` },
+      couvertureOk
+        ? { etape: 'Couverture vérifiée', protocole: 'SOAP', statut: 'SUCCES', horodatage: iso(t0 + 12), dureeMs: 60 + (i * 13) % 90, detail: `Prise en charge à ${Math.round(it.couverture.tauxRemboursement * 100)} %.` }
+        : { etape: 'Couverture vérifiée', protocole: 'SOAP', statut: 'AVERTISSEMENT', horodatage: iso(t0 + 12), dureeMs: 70, detail: 'Droits CNAM expirés : couverture à régulariser, la prise en charge continue.' },
+      it.decision === 'AMBULANCE'
+        ? { etape: 'Ambulance engagée', protocole: 'REST', statut: 'SUCCES', horodatage: iso(t0 + 150), dureeMs: 40 + (i * 7) % 60, detail: `${it.ambulance} en route (${String(it.distanceKm).replace('.', ',')} km), arrivée estimée dans ${it.etaMinutes} min.` }
+        : { etape: 'Consultation d\'urgence réservée', protocole: 'REST', statut: 'SUCCES', horodatage: iso(t0 + 150), dureeMs: 45, detail: `Consultation réservée à ${debutRdv.toLocaleTimeString('fr-FR', { timeZone: 'Africa/Tunis', hour: '2-digit', minute: '2-digit' })}.` },
+      { etape: 'Fiche d\'intervention créée', protocole: 'GraphQL', statut: 'SUCCES', horodatage: iso(t0 + 210), dureeMs: 18 + (i % 9), detail: 'Fiche disponible sur le tableau de bord des médecins.' },
+      { etape: 'Équipes notifiées', protocole: 'SSE', statut: 'SUCCES', horodatage: iso(t0 + 240), dureeMs: 30 + (i % 40), detail: 'Alerte affichée sur les postes de l\'équipe médicale, médecin traitant et proche prévenus par e-mail.' },
+      couvertureOk
+        ? { etape: 'Validation médicale', protocole: 'SOAP', statut: 'SUCCES', horodatage: iso(tFin), dureeMs: 45, detail: `Feuille de soins ${it.numeroFeuille} certifiée.` }
+        : { etape: 'Validation médicale', protocole: 'SOAP', statut: 'AVERTISSEMENT', horodatage: iso(tFin), dureeMs: 1, detail: 'Feuille de soins non émise : dossier transmis au service de facturation pour régularisation.' },
+      { etape: 'Intervention clôturée', protocole: 'GraphQL', statut: 'SUCCES', horodatage: iso(tFin + 80), dureeMs: 0, detail: `Validée par ${it.valideePar}.` },
+    ];
+    const missionNum = seed.interventions.slice(0, i + 1).filter((x) => x.decision === 'AMBULANCE').length;
+    fiches.push({
+      _id: `FI-${String(i + 1).padStart(4, '0')}`,
+      correlationId: it.correlationId,
+      patientId: p.id,
+      statut: 'CLOTUREE',
+      creeLe: iso(t0 + 210),
+      misAJourLe: iso(tFin + 80),
+      niveauAlerte: it.niveauAlerte,
+      typeAlerte: it.typeAlerte,
+      scoreNews2: it.scoreNews2,
+      decision: it.decision,
+      couverture: couvertureOk ? { statut: 'OUVERTE', filiere: it.couverture.filiere, tauxRemboursement: it.couverture.tauxRemboursement, motif: null } : { statut: 'A_REGULARISER', motif: it.couverture.motif },
+      mission: it.decision === 'AMBULANCE' ? { id: `MIS-${String(missionNum).padStart(4, '0')}`, ambulance: it.ambulance, etaMinutes: it.etaMinutes, statut: 'CLOTUREE' } : null,
+      rendezVous: it.decision === 'RDV_URGENCE' ? { id: `URG-${it.reference}`, debut: debutRdv.toISOString(), medecin: it.valideePar } : null,
+      conduiteATenir: it.conduiteATenir,
+      timeline,
+      valideePar: it.valideePar,
+      numeroFeuilleSoins: it.numeroFeuille,
+      commentaire: it.commentaire,
+    });
+    soins.push({
+      _id: `SOIN-FI-${String(i + 1).padStart(4, '0')}`, patientId: p.id, date: jour, type: 'INTERVENTION_URGENCE', service: p.service,
+      libelle: `Intervention d'urgence — ${LIBELLE_ALERTE[it.typeAlerte].toLowerCase()}`, medecin: it.valideePar,
+      notes: [LIBELLE_DECISION[it.decision], it.commentaire].join(' — '),
+    });
+  }
+  await Fiche.insertMany(fiches);
+  await Soin.insertMany(soins);
+  await Compteur.updateOne({ _id: 'fiche' }, { $set: { valeur: fiches.length } }, { upsert: true });
 }

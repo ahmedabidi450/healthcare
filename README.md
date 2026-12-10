@@ -34,6 +34,8 @@ et Grafana http://localhost:3000 (tableau de bord « SahaLink — plateforme »)
 
 ### Comptes de démonstration (mot de passe `Demo2026!`)
 
+L'interface est présentée comme un produit en exploitation : aucun libellé technique (protocoles, services, identifiants internes) ni mention de démonstration. Pour afficher la liste des comptes sur l'écran de connexion, construire le client avec `VITE_ACCES_RAPIDE=true` (variable `.env`, transmise au build).
+
 | Identifiant | Rôle | Espace |
 |---|---|---|
 | `p-0001` … `p-0005` | PATIENT | Rendez-vous, ordonnances, profil |
@@ -84,14 +86,14 @@ Toutes les valeurs (ports, URL, secrets) ont un défaut ; pour les changer : `cp
 
 | Réf. | Ajout | Où le voir |
 |---|---|---|
-| 7.1 | Triage par score inspiré du NEWS2 (échelle SpO2 n° 2 pour les BPCO) | Fiche d'intervention, carte « Triage » |
+| 7.1 | Triage par score inspiré du NEWS2 (échelle SpO2 n° 2 pour les BPCO) | Détail d'une intervention, carte « Évaluation clinique » |
 | 7.2 | Tableau de bord live : mur des constantes, graphe temps réel, alertes triées, bandeau rouge + son | Médecin → Surveillance en direct, dossier patient |
 | 7.3 | Keycloak + JWT, 4 rôles, un patient ne voit que son dossier | Connexion ; navigation propre à chaque rôle |
-| 7.4 | Disjoncteurs, nouvelles tentatives, mode dégradé, file de rejeu, injection de pannes | Admin → Pannes et résilience |
-| 7.5 | Scénarios pilotables depuis le navigateur | Admin → Scénarios patients |
-| 7.6 | Timeline de l'intervention avec durée de chaque étape et messages échangés | Interventions → détail |
+| 7.4 | Disjoncteurs, nouvelles tentatives, mode dégradé, file de rejeu, injection de pannes | Admin → Continuité de service (« Mettre hors ligne », « Synchroniser maintenant ») |
+| 7.5 | Scénarios pilotables depuis le navigateur | Admin → Exercices d'urgence |
+| 7.6 | Déroulé horodaté de chaque intervention (étapes métier) ; détail technique par étape dans les journaux, reliés par `correlationId` | Interventions → détail ; `docker compose logs orchestrateur-urgence` |
 | 7.7 | E-mail au médecin traitant et au proche (MailHog) | http://localhost:8025 |
-| 7.8 | Détection d'anomalie par IA (Isolation Forest par patient) | Alertes « Dérive détectée (IA) » |
+| 7.8 | Détection d'anomalie par IA (Isolation Forest par patient) | Alertes « Tendance inhabituelle » |
 | 7.9 | Prometheus + Grafana | profil `observabilite` |
 
 ---

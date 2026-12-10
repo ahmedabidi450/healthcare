@@ -111,11 +111,12 @@ export class Orchestrateur {
       Object.assign(e, { statut: 'SUCCES' }, await fn(e));
     } catch (err) {
       e.statut = 'ECHEC';
-      e.detail = err.message;
+      e.detail = 'Étape interrompue : l\'équipe technique a été informée.';
+      e.technique = err.message;
     }
     e.dureeMs = Math.round(performance.now() - t0);
     if (e.statut === 'DEGRADE') wf.modeDegrade = true;
-    journal(e.statut === 'ECHEC' ? 'error' : 'info', `étape ${etape} : ${e.statut}`, { correlationId: wf.correlationId, workflowId: wf.id, protocole, dureeMs: e.dureeMs });
+    journal(e.statut === 'ECHEC' ? 'error' : 'info', `étape ${etape} : ${e.statut}`, { correlationId: wf.correlationId, workflowId: wf.id, protocole, dureeMs: e.dureeMs, technique: e.technique });
     this.diffuser('workflow', this.resume(wf));
     return e;
   }
@@ -128,7 +129,7 @@ export class Orchestrateur {
 
     // 1. gRPC — alerte + dernières constantes
     let mesures = [];
-    await this.etape(wf, { etape: 'Alerte reçue et constantes récentes', protocole: 'gRPC' }, async (e) => {
+    await this.etape(wf, { etape: 'Alerte reçue', protocole: 'gRPC' }, async (e) => {
       let indisponible = null;
       try {
         mesures = (await appelGrpc('DernieresMesures', { patientId: wf.patientId, limite: 20 }, c)).mesures;
@@ -146,20 +147,20 @@ export class Orchestrateur {
           : { operation: 'Déclenchement manuel', reponse: { par: wf.declenchePar } },
         { operation: 'DernieresMesures (unaire)', requete: { patientId: wf.patientId, limite: 20 }, reponse: indisponible ? { erreur: indisponible } : { mesures: mesures.length, derniere } },
       );
-      if (indisponible) return { statut: 'DEGRADE', detail: `${libelleAlerte(wf.alerte.type)} — ${wf.alerte.valeur} ; télémétrie injoignable, triage sur la seule alerte` };
-      return { detail: `${libelleAlerte(wf.alerte.type)} — ${wf.alerte.valeur} (${mesures.length} mesures récentes)` };
+      if (indisponible) return { statut: 'DEGRADE', detail: `${libelleAlerte(wf.alerte.type)} — ${wf.alerte.valeur}. Historique des constantes momentanément indisponible : évaluation fondée sur l'alerte seule.`, technique: indisponible };
+      return { detail: `${libelleAlerte(wf.alerte.type)} — ${wf.alerte.valeur}` };
     });
 
     // 2. Triage NEWS2
-    await this.etape(wf, { etape: 'Triage (score inspiré du NEWS2)', protocole: 'Interne' }, async () => {
+    await this.etape(wf, { etape: 'Évaluation du risque', protocole: 'Interne' }, async () => {
       const echelle2 = p.pathologies.some((x) => /BPCO/i.test(x));
       wf.triage = trier(wf.alerte, mesures, { echelle2 });
       const libelle = { AMBULANCE: 'envoi d\'une ambulance', RDV_URGENCE: 'consultation d\'urgence', SURVEILLANCE: 'surveillance rapprochée' }[wf.triage.decision];
-      return { detail: `${wf.triage.justification} → ${libelle} (${wf.triage.priorite})` };
+      return { detail: `Score NEWS2 ${wf.triage.score}, risque ${wf.triage.niveauRisque === 'ELEVE' ? 'élevé' : wf.triage.niveauRisque === 'MOYEN' ? 'moyen' : 'faible'} : ${libelle}${wf.triage.decision === 'AMBULANCE' ? ` (priorité ${wf.triage.priorite.slice(1)})` : ''}.` };
     });
 
     // 3. SOAP — dossier, historique, droits CNAM
-    await this.etape(wf, { etape: 'Dossier patient et droits CNAM', protocole: 'SOAP' }, async (e) => {
+    await this.etape(wf, { etape: 'Couverture vérifiée', protocole: 'SOAP' }, async (e) => {
       const codeActe = wf.triage.decision === 'AMBULANCE' ? 'FU' : 'CS';
       const soapProtege = (op, args) => this.disjoncteurs.soap.executer(() => appelSoap(op, args, c));
       try {
@@ -176,27 +177,26 @@ export class Orchestrateur {
           ? { statut: 'OUVERTE', filiere: r.filiere, tauxRemboursement: Number(r.tauxRemboursement), motif: r.motif }
           : { statut: 'A_REGULARISER', filiere: r.filiere, tauxRemboursement: 0, motif: r.motif };
         const nbActes = [].concat(histo.resultat.actes?.acte ?? []).length;
-        return { detail: `${r.motif} · ${nbActes} acte(s) certifié(s) sur 12 mois · antécédents : ${dossier.resultat.antecedents}` };
+        return { detail: r.droitsOuverts ? `${r.motif}. ${nbActes} acte${nbActes > 1 ? 's' : ''} pris en charge sur les 12 derniers mois.` : `${r.motif} : couverture à régulariser, la prise en charge continue.` };
       } catch (err) {
         if (err.metier) {
           // Faute métier (ex. DroitsExpiresFault) : l'urgence passe avant la facturation
           e.echanges.push({ operation: err.faute, requete: err.xmlRequete, reponse: err.xmlReponse });
           wf.couverture = { statut: 'A_REGULARISER', motif: err.message };
-          return { statut: 'AVERTISSEMENT', detail: `${err.faute} : ${err.message} — couverture à régulariser, la prise en charge continue` };
+          return { statut: 'AVERTISSEMENT', detail: err.faute === 'DroitsExpiresFault' ? 'Droits CNAM expirés : couverture à régulariser, la prise en charge continue.' : 'Couverture non confirmée par la caisse : à régulariser, la prise en charge continue.', technique: `${err.faute} : ${err.message}` };
         }
         wf.couverture = { statut: 'A_REGULARISER', motif: 'Service CNAM indisponible' };
         return {
           statut: 'DEGRADE',
-          detail: err instanceof CircuitOuvertErreur
-            ? 'Circuit SOAP ouvert : CNAM non sollicitée, couverture à régulariser'
-            : `CNAM injoignable (${err.message}) : couverture à régulariser, la prise en charge continue`,
+          detail: 'Caisse d\'assurance momentanément injoignable : couverture à régulariser, la prise en charge continue.',
+          technique: err instanceof CircuitOuvertErreur ? 'circuit SOAP ouvert' : err.message,
         };
       }
     });
 
     // 4. REST — rendez-vous d'urgence ou ambulance
-    await this.etape(wf, { etape: wf.triage.decision === 'AMBULANCE' ? 'Envoi de l\'ambulance' : wf.triage.decision === 'RDV_URGENCE' ? 'Réservation du créneau d\'urgence' : 'Orientation', protocole: 'REST' }, async (e) => {
-      if (wf.triage.decision === 'SURVEILLANCE') return { statut: 'IGNORE', detail: 'Risque faible : ni rendez-vous ni ambulance, surveillance à domicile' };
+    await this.etape(wf, { etape: wf.triage.decision === 'AMBULANCE' ? 'Ambulance engagée' : wf.triage.decision === 'RDV_URGENCE' ? 'Consultation d\'urgence réservée' : 'Orientation', protocole: 'REST' }, async (e) => {
+      if (wf.triage.decision === 'SURVEILLANCE') return { statut: 'IGNORE', detail: 'Risque faible : surveillance à domicile, sans déplacement.' };
       const motif = `${wf.alerte.type} — NEWS2 ${wf.triage.score}`; // code brut : le client web le traduit
       try {
         if (wf.triage.decision === 'AMBULANCE') {
@@ -205,43 +205,43 @@ export class Orchestrateur {
           e.echanges.push({ operation: 'POST /api/ambulances/missions', requete: corps, status: r.status, reponse: r.reponse });
           const m = r.reponse;
           wf.mission = { id: m.id, ambulance: m.ambulance, etaMinutes: m.etaMinutes, statut: m.statut, distanceKm: m.distanceKm, equipage: m.equipage };
-          return { detail: `${m.ambulance} engagée à ${m.distanceKm} km, arrivée estimée ${m.etaMinutes} min (${m.id})` };
+          return { detail: `${m.ambulance} en route (${String(m.distanceKm).replace('.', ',')} km), arrivée estimée dans ${m.etaMinutes} min.` };
         }
         const corps = { patientId: wf.patientId, motif, scoreNews2: wf.triage.score, correlationId: c };
         const r = await this.disjoncteurs.rest.executer(() => appelRest('POST', '/api/rendez-vous/urgence', corps, c));
         e.echanges.push({ operation: 'POST /api/rendez-vous/urgence', requete: corps, status: r.status, reponse: r.reponse });
         const rdv = r.reponse;
         wf.rendezVous = { id: rdv.id, debut: rdv.debut, medecin: rdv.medecin };
-        return { detail: `Consultation d'urgence le ${formatTunis(rdv.debut)} avec ${rdv.medecin} (${rdv.id})` };
+        return { detail: `Consultation le ${formatTunis(rdv.debut)} avec ${rdv.medecin}.` };
       } catch (err) {
         if (err.code === 'AUCUNE_AMBULANCE') {
-          return { statut: 'AVERTISSEMENT', detail: 'Aucune ambulance de l\'hôpital disponible : transfert de l\'appel au SAMU (190)' };
+          return { statut: 'AVERTISSEMENT', detail: 'Aucune ambulance de l\'hôpital disponible : appel transféré au SAMU (190).' };
         }
-        if (err.metier) return { statut: 'AVERTISSEMENT', detail: `Demande refusée par le portail : ${err.message}` };
-        return { statut: 'DEGRADE', detail: `Portail indisponible (${err.message}) : régulation manuelle requise, appeler le SAMU (190)` };
+        if (err.metier) return { statut: 'AVERTISSEMENT', detail: 'Réservation automatique impossible : orientation à confirmer par la régulation.', technique: err.message };
+        return { statut: 'DEGRADE', detail: 'Réservation automatique indisponible : régulation manuelle, appeler le SAMU (190).', technique: err.message };
       }
     });
 
     // 5. GraphQL — fiche d'intervention
-    await this.etape(wf, { etape: 'Fiche d\'intervention sur le tableau de bord', protocole: 'GraphQL' }, async (e) => {
+    await this.etape(wf, { etape: 'Fiche d\'intervention créée', protocole: 'GraphQL' }, async (e) => {
       const input = this.entreeFiche(wf);
       e.echanges.push({ operation: 'mutation creerFicheIntervention', requete: MUTATION_FICHE });
       try {
         const d = await this.disjoncteurs.graphql.executer(() => appelGraphql(MUTATION_FICHE, { input }, c));
         wf.ficheId = d.creerFicheIntervention.id;
         e.echanges.push({ operation: 'réponse', reponse: d });
-        return { detail: `Fiche ${wf.ficheId} publiée sur le tableau de bord` };
+        return { detail: 'Fiche disponible sur le tableau de bord des médecins.' };
       } catch (err) {
         this.ajouterRejeu(wf, 'fiche', 'Publication de la fiche d\'intervention');
-        return { statut: 'DEGRADE', detail: `Tableau de bord injoignable (${err.message}) : fiche placée en file de rejeu` };
+        return { statut: 'DEGRADE', detail: 'Publication différée : la fiche sera transmise automatiquement dès que possible.', technique: err.message };
       }
     });
 
     // 6. Notification temps réel (SSE) + e-mail simulé
-    await this.etape(wf, { etape: 'Notification temps réel', protocole: 'SSE' }, async () => {
+    await this.etape(wf, { etape: 'Équipes notifiées', protocole: 'SSE' }, async () => {
       this.diffuser('urgence', this.resume(wf));
       const mail = await notifierParEmail(wf, p, this.medecins.get(p.medecinTraitantId)).catch((err) => ({ envoye: false, raison: err.message }));
-      return { detail: `Bandeau d'urgence poussé aux tableaux de bord${mail.envoye ? ` · e-mail envoyé à ${mail.destinataires}` : mail.raison ? ` · e-mail non envoyé (${mail.raison})` : ''}` };
+      return { detail: `Alerte affichée sur les postes de l'équipe médicale${mail.envoye ? `, ${mail.destinataires} prévenus par e-mail` : ''}.`, technique: mail.raison };
     });
 
     wf.statut = wf.etapes.some((x) => x.statut === 'ECHEC') ? 'ECHEC' : 'EN_ATTENTE_VALIDATION';
@@ -260,40 +260,40 @@ export class Orchestrateur {
     }
     const p = this.patients.get(wf.patientId);
     const medecin = this.medecins.get(medecinId) ?? this.medecins.get(p.medecinTraitantId);
-    wf.valideePar = `${medecin.nom} (${utilisateur ?? medecin.id})`;
+    wf.valideePar = medecin.nom;
     wf.commentaire = commentaire || null;
     wf.matriculeMedecin = medecin.matricule;
     const c = wf.correlationId;
 
-    const feuille = await this.etape(wf, { etape: 'Validation médicale et feuille de soins', protocole: 'SOAP' }, async (e) => {
+    const feuille = await this.etape(wf, { etape: 'Validation médicale', protocole: 'SOAP' }, async (e) => {
       if (wf.couverture?.statut === 'A_REGULARISER' && wf.couverture.motif !== 'Service CNAM indisponible') {
-        return { statut: 'AVERTISSEMENT', detail: `Feuille non émise : ${wf.couverture.motif} — dossier transmis au service de facturation pour régularisation` };
+        return { statut: 'AVERTISSEMENT', detail: 'Feuille de soins non émise : dossier transmis au service de facturation pour régularisation.', technique: wf.couverture.motif };
       }
       try {
         const f = await this.emettreFeuille(wf);
         e.echanges.push(echangeSoap(f));
-        return { detail: `Feuille ${wf.feuille.numero} certifiée : ${wf.feuille.montantTotal} DT, part CNAM ${wf.feuille.partCNAM} DT, part patient ${wf.feuille.partPatient} DT` };
+        return { detail: `Feuille de soins ${wf.feuille.numero} certifiée.` };
       } catch (err) {
         if (err.metier) {
           e.echanges.push({ operation: err.faute, requete: err.xmlRequete, reponse: err.xmlReponse });
-          return { statut: 'AVERTISSEMENT', detail: `${err.faute ?? 'Refus CNAM'} : ${err.message} — feuille à régulariser` };
+          return { statut: 'AVERTISSEMENT', detail: 'La caisse n\'a pas certifié la feuille de soins : dossier transmis au service de facturation.', technique: `${err.faute} : ${err.message}` };
         }
         this.ajouterRejeu(wf, 'feuille', 'Émission de la feuille de soins');
-        return { statut: 'DEGRADE', detail: `CNAM injoignable (${err.message}) : feuille placée en file de rejeu` };
+        return { statut: 'DEGRADE', detail: 'Caisse d\'assurance momentanément injoignable : la feuille de soins sera émise automatiquement.', technique: err.message };
       }
     });
 
     if (feuille.statut === 'DEGRADE') {
       wf.statut = 'EN_ATTENTE_CNAM';
-      await this.majFiche(wf, 'A_VALIDER', 'En attente de la CNAM pour la feuille de soins').catch(() => {});
+      await this.majFiche(wf, 'A_VALIDER', "Feuille de soins en attente de la caisse d'assurance").catch(() => {});
     } else {
-      await this.etape(wf, { etape: 'Clôture de la fiche d\'intervention', protocole: 'GraphQL' }, async () => {
+      await this.etape(wf, { etape: 'Intervention clôturée', protocole: 'GraphQL' }, async () => {
         try {
           await this.majFiche(wf, 'CLOTUREE', wf.commentaire);
-          return { detail: `Fiche ${wf.ficheId} clôturée par ${wf.valideePar}` };
+          return { detail: `Validée par ${wf.valideePar.replace(/ \(.*\)$/, '')}.` };
         } catch (err) {
           this.ajouterRejeu(wf, 'cloture', 'Clôture de la fiche');
-          return { statut: 'DEGRADE', detail: `Tableau de bord injoignable (${err.message}) : clôture placée en file de rejeu` };
+          return { statut: 'DEGRADE', detail: 'Clôture enregistrée : la fiche sera mise à jour automatiquement.', technique: err.message };
         }
       });
       wf.statut = 'CLOTURE';
@@ -326,7 +326,7 @@ export class Orchestrateur {
     const terminees = wf.etapes.slice(wf.etapesPubliees ?? 0).filter((e) => e.statut !== 'EN_COURS');
     const etapes = terminees.map(versEtapeFiche);
     if (statut === 'CLOTUREE') {
-      etapes.push({ etape: 'Fiche clôturée', protocole: 'GraphQL', statut: 'SUCCES', horodatage: new Date().toISOString(), dureeMs: 0, detail: `Validée par ${wf.valideePar}` });
+      etapes.push({ etape: 'Intervention clôturée', protocole: 'GraphQL', statut: 'SUCCES', horodatage: new Date().toISOString(), dureeMs: 0, detail: `Validée par ${wf.valideePar.replace(/ \(.*\)$/, '')}.` });
     }
     await this.disjoncteurs.graphql.executer(() => appelGraphql(MUTATION_STATUT, {
       id: wf.ficheId,
@@ -388,7 +388,7 @@ export class Orchestrateur {
             wf.ficheId = d.creerFicheIntervention.id;
           } else if (item.type === 'feuille') {
             await this.emettreFeuille(wf);
-            wf.etapes.push({ etape: 'Feuille de soins émise (rejeu)', protocole: 'SOAP', statut: 'SUCCES', horodatage: new Date().toISOString(), dureeMs: 0, detail: `Feuille ${wf.feuille.numero} certifiée après rétablissement de la CNAM`, echanges: [] });
+            wf.etapes.push({ etape: 'Feuille de soins émise', protocole: 'SOAP', statut: 'SUCCES', horodatage: new Date().toISOString(), dureeMs: 0, detail: `Feuille de soins ${wf.feuille.numero} certifiée après le rétablissement de la caisse.`, echanges: [] });
             await this.majFiche(wf, 'CLOTUREE', wf.commentaire);
             wf.statut = 'CLOTURE';
             wf.fin = new Date().toISOString();

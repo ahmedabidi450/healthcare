@@ -39,6 +39,8 @@ SCENARIOS = {
     "DETRESSE_RESPIRATOIRE": {"spo2": 84, "fr": 33, "fc": 122, "temp": 37.9},
     "CHUTE": {"chute": True, "fc": 112, "conscience": "V"},
     "ARRET_CARDIAQUE": {"fc": 0, "spo2": 72, "fr": 4, "sys": 55, "dia": 30, "conscience": "U"},
+    # Épisode modéré (niveau ALERTE, jamais CRITIQUE) utilisé par l'activité de fond
+    "EPISODE_MODERE": {"fc": 117, "fr": 22},
 }
 RAMPE_S = 8.0
 
@@ -123,6 +125,16 @@ async def piloter(stub, patient: Patient, periode: float, scenario_initial: str 
         await asyncio.sleep(3)
 
 
+async def activite_de_fond(patients: list, intervalle_min: float, intervalle_max: float):
+    """Activité clinique réaliste : de temps en temps, un patient présente un épisode modéré et passager
+    (tachycardie légère), qui produit une alerte de niveau ALERTE sans déclencher d'urgence."""
+    while True:
+        await asyncio.sleep(random.uniform(intervalle_min, intervalle_max))
+        p = random.choice(patients)
+        if p.episode is None:
+            p.demarrer("EPISODE_MODERE", random.randint(20, 35))
+
+
 async def envoyer_lot(stub, patient: Patient, scenario: str, nombre: int):
     # En lot, le scénario est déjà à son pic : les mesures sont envoyées d'un coup
     patient.episode = (scenario, time.monotonic() - RAMPE_S, nombre + RAMPE_S + 5) if scenario != "STABLE" else None
@@ -163,9 +175,13 @@ async def principal():
             return
         log.info("%d capteur(s) en flux bidirectionnel vers %s (une mesure toutes les %.1f s)", len(ids), args.serveur, args.periode)
         taches = []
+        capteurs = []
         for i, pid in enumerate(ids):
             await asyncio.sleep(0.05 * (i > 0))
-            taches.append(asyncio.create_task(piloter(stub, Patient(tous[pid]), args.periode, args.scenario, args.duree)))
+            capteurs.append(Patient(tous[pid]))
+            taches.append(asyncio.create_task(piloter(stub, capteurs[-1], args.periode, args.scenario, args.duree)))
+        if os.getenv("CAPTEUR_ACTIVITE", "on").lower() != "off" and len(capteurs) > 3:
+            taches.append(asyncio.create_task(activite_de_fond(capteurs, 150, 360)))
         await asyncio.gather(*taches)
 
 
