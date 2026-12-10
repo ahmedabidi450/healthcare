@@ -116,6 +116,9 @@
   }
   html {
     @apply font-sans;
+    /* Les listes en direct se réordonnent chaque seconde : l'ancrage de défilement du navigateur
+       suivrait l'élément déplacé et ferait sauter la page. */
+    overflow-anchor: none;
     font-feature-settings: "kern";
     -webkit-font-smoothing: antialiased;
   }
