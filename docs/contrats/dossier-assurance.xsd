@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SahaLink — Service 1 : Dossier patient & facturation assurance CNAM (SOAP 1.1, document/literal).
+  Modèle de données inspiré des nomenclatures (identifiant unique du patient, code de vignette CNAM,
+  actes cotés en lettres-clés, taux de remboursement 80 % / 50 %, prise en charge intégrale ALD).
+  Les valeurs des lettres-clés sont FICTIVES (démonstration).
+-->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:tns="http://sahalink.tn/dossier-assurance/v1"
+            targetNamespace="http://sahalink.tn/dossier-assurance/v1"
+            elementFormDefault="qualified">
+
+  <!-- ===================================================== types simples -->
+  <xsd:simpleType name="IdentifiantPatient">
+    <xsd:annotation><xsd:documentation>Identifiant unique du patient sur la plateforme (P-0001).</xsd:documentation></xsd:annotation>
+    <xsd:restriction base="xsd:string"><xsd:pattern value="P-[0-9]{4}"/></xsd:restriction>
+  </xsd:simpleType>
+
+  <xsd:simpleType name="LettreCle">
+    <xsd:annotation><xsd:documentation>C consultation, CS spécialiste, K acte technique, B biologie, Z radiologie, AMI soins infirmiers, FU forfait urgence.</xsd:documentation></xsd:annotation>
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="C"/><xsd:enumeration value="CS"/><xsd:enumeration value="K"/>
+      <xsd:enumeration value="B"/><xsd:enumeration value="Z"/><xsd:enumeration value="AMI"/>
+      <xsd:enumeration value="FU"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+
+  <xsd:simpleType name="Filiere">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="PUBLIQUE"/><xsd:enumeration value="PRIVEE"/><xsd:enumeration value="REMBOURSEMENT"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+
+  <xsd:simpleType name="StatutFeuille">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="CERTIFIEE"/><xsd:enumeration value="A_REGULARISER"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+
+  <!-- ===================================================== types complexes -->
+  <xsd:complexType name="Acte">
+    <xsd:sequence>
+      <xsd:element name="lettreCle" type="tns:LettreCle"/>
+      <xsd:element name="coefficient" type="xsd:decimal"/>
+    </xsd:sequence>
+  </xsd:complexType>
+
+  <xsd:complexType name="ListeActes">
+    <xsd:sequence><xsd:element name="acte" type="tns:Acte" maxOccurs="20"/></xsd:sequence>
+  </xsd:complexType>
+
+  <xsd:complexType name="LigneFeuille">
+    <xsd:sequence>
+      <xsd:element name="cotation" type="xsd:string"/>
+      <xsd:element name="libelle" type="xsd:string"/>
+      <xsd:element name="montant" type="xsd:decimal"/>
+    </xsd:sequence>
+  </xsd:complexType>
+
+  <xsd:complexType name="ActeCertifie">
+    <xsd:sequence>
+      <xsd:element name="numeroFeuille" type="xsd:string"/>
+      <xsd:element name="date" type="xsd:date"/>
+      <xsd:element name="cotation" type="xsd:string"/>
+      <xsd:element name="libelle" type="xsd:string"/>
+      <xsd:element name="diagnostic" type="xsd:string"/>
+      <xsd:element name="matriculeMedecin" type="xsd:string"/>
+      <xsd:element name="montant" type="xsd:decimal"/>
+      <xsd:element name="partCNAM" type="xsd:decimal"/>
+      <xsd:element name="statut" type="tns:StatutFeuille"/>
+    </xsd:sequence>
+  </xsd:complexType>
+
+  <xsd:complexType name="Sejour">
+    <xsd:sequence>
+      <xsd:element name="service" type="xsd:string"/>
+      <xsd:element name="dateEntree" type="xsd:date"/>
+      <xsd:element name="dateSortie" type="xsd:date"/>
+      <xsd:element name="motif" type="xsd:string"/>
+    </xsd:sequence>
+  </xsd:complexType>
+
+  <xsd:complexType name="PriseEnCharge">
+    <xsd:sequence>
+      <xsd:element name="numeroFeuille" type="xsd:string"/>
+      <xsd:element name="date" type="xsd:date"/>
+      <xsd:element name="cotation" type="xsd:string"/>
+      <xsd:element name="montant" type="xsd:decimal"/>
+      <xsd:element name="tauxRemboursement" type="xsd:decimal"/>
+      <xsd:element name="partCNAM" type="xsd:decimal"/>
+      <xsd:element name="partPatient" type="xsd:decimal"/>
+    </xsd:sequence>
+  </xsd:complexType>
+
+  <!-- ===================================================== verifierDroitsCNAM -->
+  <xsd:element name="verifierDroitsCNAMRequest">
+    <xsd:complexType><xsd:sequence>
+      <xsd:element name="identifiantPatient" type="tns:IdentifiantPatient"/>
+      <xsd:element name="codeVignetteCNAM" type="xsd:string"/>
+      <xsd:element name="codeActe" type="tns:LettreCle"/>
+    </xsd:sequence></xsd:complexType>
+  </xsd:element>
+  <xsd:element name="verifierDroitsCNAMResponse">
+    <xsd:complexType><xsd:sequence>
+      <xsd:element name="droitsOuverts" type="xsd:boolean"/>
+      <xsd:element name="filiere" type="tns:Filiere"/>
+      <xsd:element name="affectionLongueDuree" type="xsd:boolean"/>
+      <xsd:element name="tauxRemboursement" type="xsd:decimal"/>
+      <xsd:element name="dateFinValidite" type="xsd:date"/>
+      <xsd:element name="plafondAnnuelRestant" type="xsd:decimal"/>
+      <xsd:element name="motif" type="xsd:string"/>
+    </xsd:sequence></xsd:complexType>
+  </xsd:element>
+
+  <!-- ===================================================== emettreFeuilleDeSoins -->
+  <xsd:element name="emettreFeuilleDeSoinsRequest">
+    <xsd:complexType><xsd:sequence>
+      <xsd:element name="identifiantPatient" type="tns:IdentifiantPatient"/>
+      <xsd:element name="matriculeMedecin" type="xsd:string"/>
+      <xsd:element name="actes" type="tns:ListeActes"/>
+      <xsd:element name="dateSoins" type="xsd:date"/>
+      <xsd:element name="referenceExterne" type="xsd:string" minOccurs="0"/>
+    </xsd:sequence></xsd:complexType>
+  </xsd:element>
+  <xsd:element name="emettreFeuilleDeSoinsResponse">
+    <xsd:complexType><xsd:sequence>
+      <xsd:element name="numeroFeuille" type="xsd:string"/>
+      <xsd:element name="lignes"><xsd:complexType><xsd:sequence>
+        <xsd:element name="ligne" type="tns:LigneFeuille" maxOccurs="20"/>
+      </xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="montantTotal" type="xsd:decimal"/>
+      <xsd:element name="tauxRemboursement" type="xsd:decimal"/>
+      <xsd:element name="partCNAM" type="xsd:decimal"/>
+      <xsd:element name="partPatient" type="xsd:decimal"/>
+      <xsd:element name="statut" type="tns:StatutFeuille"/>
+      <xsd:element name="dateEmission" type="xsd:dateTime"/>
+      <xsd:element name="signature" type="xsd:string"/>
+    </xsd:sequence></xsd:complexType>
+  </xsd:element>
+
+  <!-- ===================================================== consulterHistorique -->
+  <xsd:element name="consulterHistoriqueRequest">
+    <xsd:complexType><xsd:sequence>
+      <xsd:element name="identifiantPatient" type="tns:IdentifiantPatient"/>
+      <xsd:element name="dateDebut" type="xsd:date" minOccurs="0"/>
+      <xsd:element name="dateFin" type="xsd:date" minOccurs="0"/>
+    </xsd:sequence></xsd:complexType>
+  </xsd:element>
+  <xsd:element name="consulterHistoriqueResponse">
+    <xsd:complexType><xsd:sequence>
+      <xsd:element name="identifiantPatient" type="tns:IdentifiantPatient"/>
+      <xsd:element name="nomPatient" type="xsd:string"/>
+      <xsd:element name="actes"><xsd:complexType><xsd:sequence>
+        <xsd:element name="acte" type="tns:ActeCertifie" minOccurs="0" maxOccurs="unbounded"/>
+      </xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="diagnostics"><xsd:complexType><xsd:sequence>
+        <xsd:element name="diagnostic" type="xsd:string" minOccurs="0" maxOccurs="unbounded"/>
+      </xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="sejours"><xsd:complexType><xsd:sequence>
+        <xsd:element name="sejour" type="tns:Sejour" minOccurs="0" maxOccurs="unbounded"/>
+      </xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="totalPartCNAM" type="xsd:decimal"/>
+    </xsd:sequence></xsd:complexType>
+  </xsd:element>
+
+  <!-- ===================================================== comparerPrisesEnCharge -->
+  <xsd:element name="comparerPrisesEnChargeRequest">
+    <xsd:complexType><xsd:sequence>
+      <xsd:element name="identifiantPatient" type="tns:IdentifiantPatient"/>
+      <xsd:element name="idPriseEnCharge1" type="xsd:string"/>
+      <xsd:element name="idPriseEnCharge2" type="xsd:string"/>
+    </xsd:sequence></xsd:complexType>
+  </xsd:element>
+  <xsd:element name="comparerPrisesEnChargeResponse">
+    <xsd:complexType><xsd:sequence>
+      <xsd:element name="priseEnCharge1" type="tns:PriseEnCharge"/>
+      <xsd:element name="priseEnCharge2" type="tns:PriseEnCharge"/>
+      <xsd:element name="ecartPartCNAM" type="xsd:decimal"/>
+      <xsd:element name="ecartPartPatient" type="xsd:decimal"/>
+      <xsd:element name="plusAvantageuse" type="xsd:string"/>
+    </xsd:sequence></xsd:complexType>
+  </xsd:element>
+
+  <!-- ===================================================== extras : consulterDossier, verifierFeuilleDeSoins -->
+  <xsd:element name="consulterDossierRequest">
+    <xsd:complexType><xsd:sequence>
+      <xsd:element name="identifiantPatient" type="tns:IdentifiantPatient"/>
+    </xsd:sequence></xsd:complexType>
+  </xsd:element>
+  <xsd:element name="consulterDossierResponse">
+    <xsd:complexType><xsd:sequence>
+      <xsd:element name="identifiantPatient" type="tns:IdentifiantPatient"/>
+      <xsd:element name="nom" type="xsd:string"/>
+      <xsd:element name="dateNaissance" type="xsd:date"/>
+      <xsd:element name="sexe" type="xsd:string"/>
+      <xsd:element name="groupeSanguin" type="xsd:string"/>
+      <xsd:element name="identifiantUniqueCNAM" type="xsd:string"/>
+      <xsd:element name="codeVignetteCNAM" type="xsd:string"/>
+      <xsd:element name="filiere" type="tns:Filiere"/>
+      <xsd:element name="affectionLongueDuree" type="xsd:boolean"/>
+      <xsd:element name="codeALD" type="xsd:string" minOccurs="0"/>
+      <xsd:element name="dateFinValidite" type="xsd:date"/>
+      <xsd:element name="antecedents" type="xsd:string"/>
+      <xsd:element name="etablissement" type="xsd:string"/>
+    </xsd:sequence></xsd:complexType>
+  </xsd:element>
+
+  <xsd:element name="verifierFeuilleDeSoinsRequest">
+    <xsd:complexType><xsd:sequence>
+      <xsd:element name="numeroFeuille" type="xsd:string"/>
+      <xsd:element name="signature" type="xsd:string"/>
+    </xsd:sequence></xsd:complexType>
+  </xsd:element>
+  <xsd:element name="verifierFeuilleDeSoinsResponse">
+    <xsd:complexType><xsd:sequence>
+      <xsd:element name="numeroFeuille" type="xsd:string"/>
+      <xsd:element name="signatureValide" type="xsd:boolean"/>
+      <xsd:element name="algorithme" type="xsd:string"/>
+    </xsd:sequence></xsd:complexType>
+  </xsd:element>
+
+  <!-- ===================================================== fautes SOAP métier -->
+  <xsd:element name="PatientInconnuFault">
+    <xsd:complexType><xsd:sequence>
+      <xsd:element name="identifiantPatient" type="xsd:string"/>
+      <xsd:element name="message" type="xsd:string"/>
+    </xsd:sequence></xsd:complexType>
+  </xsd:element>
+  <xsd:element name="DroitsExpiresFault">
+    <xsd:complexType><xsd:sequence>
+      <xsd:element name="identifiantPatient" type="xsd:string"/>
+      <xsd:element name="dateFinValidite" type="xsd:date"/>
+      <xsd:element name="message" type="xsd:string"/>
+    </xsd:sequence></xsd:complexType>
+  </xsd:element>
+  <xsd:element name="RequeteInvalideFault">
+    <xsd:complexType><xsd:sequence>
+      <xsd:element name="champ" type="xsd:string"/>
+      <xsd:element name="message" type="xsd:string"/>
+    </xsd:sequence></xsd:complexType>
+  </xsd:element>
+</xsd:schema>

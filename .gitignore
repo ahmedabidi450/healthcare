@@ -1,0 +1,25 @@
+node_modules/
+dist/
+build/
+coverage/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+*_pb2.py
+*_pb2_grpc.py
+*_pb2.pyi
+.env
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+playwright-report/
+test-results/
+
+# certificats locaux (antivirus / proxy)
+.certs/*.crt
+.certs/*.pem
+

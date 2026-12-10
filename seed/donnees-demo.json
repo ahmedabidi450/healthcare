@@ -1,0 +1,1956 @@
+{
+  "_avertissement": "Données entièrement fictives, générées par seed/generer_seed.py. Aucune donnée de santé réelle.",
+  "hopital": {
+    "nom": "Hôpital Universitaire Nour (fictif)",
+    "code": "HUN-TUN",
+    "ville": "Tunis",
+    "adresse": "Boulevard du 9 Avril, Tunis (adresse fictive)",
+    "gps": {
+      "lat": 36.8065,
+      "lng": 10.1815
+    }
+  },
+  "services": [
+    {
+      "code": "CARDIOLOGIE",
+      "nom": "Cardiologie",
+      "etage": "Bâtiment A, 2e étage",
+      "lits": 24,
+      "telephone": "+216 71 100 201"
+    },
+    {
+      "code": "PNEUMOLOGIE",
+      "nom": "Pneumologie",
+      "etage": "Bâtiment B, 1er étage",
+      "lits": 18,
+      "telephone": "+216 71 100 202"
+    },
+    {
+      "code": "GERIATRIE",
+      "nom": "Gériatrie",
+      "etage": "Bâtiment C, rez-de-chaussée",
+      "lits": 30,
+      "telephone": "+216 71 100 203"
+    }
+  ],
+  "medecins": [
+    {
+      "id": "M-01",
+      "matricule": "MED-20431",
+      "nom": "Dr. Ines Chaabane",
+      "specialite": "Cardiologie",
+      "service": "CARDIOLOGIE"
+    },
+    {
+      "id": "M-02",
+      "matricule": "MED-20577",
+      "nom": "Dr. Walid Ferchichi",
+      "specialite": "Cardiologie",
+      "service": "CARDIOLOGIE"
+    },
+    {
+      "id": "M-03",
+      "matricule": "MED-31108",
+      "nom": "Dr. Rym Saadaoui",
+      "specialite": "Pneumologie",
+      "service": "PNEUMOLOGIE"
+    },
+    {
+      "id": "M-04",
+      "matricule": "MED-31264",
+      "nom": "Dr. Bilel Mejri",
+      "specialite": "Pneumologie",
+      "service": "PNEUMOLOGIE"
+    },
+    {
+      "id": "M-05",
+      "matricule": "MED-40912",
+      "nom": "Dr. Asma Dridi",
+      "specialite": "Gériatrie",
+      "service": "GERIATRIE"
+    }
+  ],
+  "ambulances": [
+    {
+      "id": "AMB-01",
+      "indicatif": "NOUR 1",
+      "type": "Unité mobile de réanimation",
+      "equipage": "Dr. Karim Haddad, Inf. Salma Rezgui",
+      "base": "Tunis Centre",
+      "position": {
+        "lat": 36.8008,
+        "lng": 10.18
+      }
+    },
+    {
+      "id": "AMB-02",
+      "indicatif": "NOUR 2",
+      "type": "Unité mobile de réanimation",
+      "equipage": "Dr. Nour Elhouda Gabsi, Amb. Seif Ayari",
+      "base": "El Menzah",
+      "position": {
+        "lat": 36.841,
+        "lng": 10.168
+      }
+    },
+    {
+      "id": "AMB-03",
+      "indicatif": "NOUR 3",
+      "type": "Ambulance de secours",
+      "equipage": "Inf. Mehdi Kooli, Amb. Hana Sassi",
+      "base": "Le Bardo",
+      "position": {
+        "lat": 36.8092,
+        "lng": 10.134
+      }
+    },
+    {
+      "id": "AMB-04",
+      "indicatif": "NOUR 4",
+      "type": "Ambulance de secours",
+      "equipage": "Inf. Yasmine Toumi, Amb. Aymen Jaziri",
+      "base": "La Goulette",
+      "position": {
+        "lat": 36.8183,
+        "lng": 10.305
+      }
+    }
+  ],
+  "patients": [
+    {
+      "id": "P-0001",
+      "nom": "Najet Belkhiria",
+      "prenom": "Najet",
+      "nomFamille": "Belkhiria",
+      "dateNaissance": "1985-06-17",
+      "sexe": "F",
+      "groupeSanguin": "O+",
+      "service": "CARDIOLOGIE",
+      "pathologies": [
+        "Insuffisance cardiaque chronique"
+      ],
+      "codesCIM10": [
+        "I50.9"
+      ],
+      "antecedents": "Infarctus du myocarde (2022)",
+      "medecinTraitantId": "M-01",
+      "adresse": "Rue de Marseille, Tunis",
+      "gps": {
+        "lat": 36.80216,
+        "lng": 10.18297
+      },
+      "telephone": "+216 98 902 686",
+      "email": "najet.belkhiria@exemple.tn",
+      "contactUrgence": {
+        "nom": "Taoufik Belkhiria (époux)",
+        "telephone": "+216 97 869 891"
+      },
+      "cnam": {
+        "identifiantUnique": "85061700001",
+        "codeVignette": "CNAM-26-0001-8226",
+        "filiere": "PUBLIQUE",
+        "ald": true,
+        "codeALD": "APCI-08",
+        "dateFinValidite": "2027-06-30",
+        "plafondAnnuel": 1500
+      },
+      "traitements": [
+        {
+          "medicament": "Bisoprolol",
+          "dosage": "2,5 mg",
+          "frequence": "1 cp le matin",
+          "debut": "2026-01-05"
+        },
+        {
+          "medicament": "Furosémide",
+          "dosage": "40 mg",
+          "frequence": "1 cp le matin",
+          "debut": "2026-02-04"
+        }
+      ],
+      "capteur": "PATCH-ECG-1001",
+      "constantesBase": {
+        "bpm": 75,
+        "spo2": 96,
+        "fr": 16,
+        "sys": 123,
+        "dia": 80,
+        "temp": 36.8
+      }
+    },
+    {
+      "id": "P-0002",
+      "nom": "Slim Ouertani",
+      "prenom": "Slim",
+      "nomFamille": "Ouertani",
+      "dateNaissance": "1992-10-03",
+      "sexe": "M",
+      "groupeSanguin": "A+",
+      "service": "CARDIOLOGIE",
+      "pathologies": [
+        "Hypertension artérielle",
+        "Fibrillation atriale"
+      ],
+      "codesCIM10": [
+        "I10",
+        "I48.9"
+      ],
+      "antecedents": "AVC transitoire (2020)",
+      "medecinTraitantId": "M-02",
+      "adresse": "Avenue de Carthage, Tunis",
+      "gps": {
+        "lat": 36.79209,
+        "lng": 10.18213
+      },
+      "telephone": "+216 97 795 421",
+      "email": "slim.ouertani@exemple.tn",
+      "contactUrgence": {
+        "nom": "Monia Ouertani (sœur)",
+        "telephone": "+216 52 456 465"
+      },
+      "cnam": {
+        "identifiantUnique": "92100300002",
+        "codeVignette": "CNAM-26-0002-7166",
+        "filiere": "PRIVEE",
+        "ald": false,
+        "codeALD": null,
+        "dateFinValidite": "2027-06-30",
+        "plafondAnnuel": 650
+      },
+      "traitements": [
+        {
+          "medicament": "Amlodipine",
+          "dosage": "5 mg",
+          "frequence": "1 cp le soir",
+          "debut": "2026-01-06"
+        },
+        {
+          "medicament": "Apixaban",
+          "dosage": "5 mg",
+          "frequence": "1 cp matin et soir",
+          "debut": "2026-02-05"
+        }
+      ],
+      "capteur": "PATCH-ECG-1002",
+      "constantesBase": {
+        "bpm": 79,
+        "spo2": 97,
+        "fr": 15,
+        "sys": 143,
+        "dia": 88,
+        "temp": 36.7
+      }
+    },
+    {
+      "id": "P-0003",
+      "nom": "Saloua Mabrouk",
+      "prenom": "Saloua",
+      "nomFamille": "Mabrouk",
+      "dateNaissance": "1960-11-03",
+      "sexe": "F",
+      "groupeSanguin": "B+",
+      "service": "CARDIOLOGIE",
+      "pathologies": [
+        "Angor stable"
+      ],
+      "codesCIM10": [
+        "I20.8"
+      ],
+      "antecedents": "Tabagisme sevré (2019)",
+      "medecinTraitantId": "M-01",
+      "adresse": "Cité El Khadra, Tunis",
+      "gps": {
+        "lat": 36.8303,
+        "lng": 10.1873
+      },
+      "telephone": "+216 24 997 760",
+      "email": "saloua.mabrouk@exemple.tn",
+      "contactUrgence": {
+        "nom": "Kamel Mabrouk (frère)",
+        "telephone": "+216 20 968 827"
+      },
+      "cnam": {
+        "identifiantUnique": "60110300003",
+        "codeVignette": "CNAM-26-0003-7043",
+        "filiere": "REMBOURSEMENT",
+        "ald": false,
+        "codeALD": null,
+        "dateFinValidite": "2027-06-30",
+        "plafondAnnuel": 650
+      },
+      "traitements": [
+        {
+          "medicament": "Trinitrine",
+          "dosage": "0,4 mg",
+          "frequence": "si douleur thoracique",
+          "debut": "2026-01-07"
+        },
+        {
+          "medicament": "Atorvastatine",
+          "dosage": "40 mg",
+          "frequence": "1 cp le soir",
+          "debut": "2026-02-06"
+        }
+      ],
+      "capteur": "PATCH-ECG-1003",
+      "constantesBase": {
+        "bpm": 69,
+        "spo2": 97,
+        "fr": 15,
+        "sys": 130,
+        "dia": 79,
+        "temp": 36.8
+      }
+    },
+    {
+      "id": "P-0004",
+      "nom": "Hatem Zitouni",
+      "prenom": "Hatem",
+      "nomFamille": "Zitouni",
+      "dateNaissance": "1969-08-14",
+      "sexe": "M",
+      "groupeSanguin": "AB+",
+      "service": "CARDIOLOGIE",
+      "pathologies": [
+        "Insuffisance cardiaque chronique"
+      ],
+      "codesCIM10": [
+        "I50.9"
+      ],
+      "antecedents": "Infarctus du myocarde (2022)",
+      "medecinTraitantId": "M-02",
+      "adresse": "Rue Ibn Khaldoun, El Menzah 6",
+      "gps": {
+        "lat": 36.85044,
+        "lng": 10.1754
+      },
+      "telephone": "+216 97 507 637",
+      "email": "hatem.zitouni@exemple.tn",
+      "contactUrgence": {
+        "nom": "Samia Zitouni (sœur)",
+        "telephone": "+216 97 625 630"
+      },
+      "cnam": {
+        "identifiantUnique": "69081400004",
+        "codeVignette": "CNAM-26-0004-1415",
+        "filiere": "PUBLIQUE",
+        "ald": true,
+        "codeALD": "APCI-19",
+        "dateFinValidite": "2027-06-30",
+        "plafondAnnuel": 1500
+      },
+      "traitements": [
+        {
+          "medicament": "Bisoprolol",
+          "dosage": "2,5 mg",
+          "frequence": "1 cp le matin",
+          "debut": "2026-01-08"
+        },
+        {
+          "medicament": "Furosémide",
+          "dosage": "40 mg",
+          "frequence": "1 cp le matin",
+          "debut": "2026-02-07"
+        }
+      ],
+      "capteur": "PATCH-ECG-1004",
+      "constantesBase": {
+        "bpm": 82,
+        "spo2": 96,
+        "fr": 16,
+        "sys": 127,
+        "dia": 80,
+        "temp": 36.8
+      }
+    },
+    {
+      "id": "P-0005",
+      "nom": "Hayet Guesmi",
+      "prenom": "Hayet",
+      "nomFamille": "Guesmi",
+      "dateNaissance": "1978-03-27",
+      "sexe": "F",
+      "groupeSanguin": "O-",
+      "service": "CARDIOLOGIE",
+      "pathologies": [
+        "Hypertension artérielle",
+        "Fibrillation atriale"
+      ],
+      "codesCIM10": [
+        "I10",
+        "I48.9"
+      ],
+      "antecedents": "AVC transitoire (2020)",
+      "medecinTraitantId": "M-01",
+      "adresse": "Avenue Habib Bourguiba, Le Bardo",
+      "gps": {
+        "lat": 36.80582,
+        "lng": 10.14098
+      },
+      "telephone": "+216 97 245 593",
+      "email": "hayet.guesmi@exemple.tn",
+      "contactUrgence": {
+        "nom": "Monia Guesmi (fille)",
+        "telephone": "+216 97 790 580"
+      },
+      "cnam": {
+        "identifiantUnique": "78032700005",
+        "codeVignette": "CNAM-26-0005-9939",
+        "filiere": "PRIVEE",
+        "ald": false,
+        "codeALD": null,
+        "dateFinValidite": "2027-06-30",
+        "plafondAnnuel": 650
+      },
+      "traitements": [
+        {
+          "medicament": "Amlodipine",
+          "dosage": "5 mg",
+          "frequence": "1 cp le soir",
+          "debut": "2026-01-09"
+        },
+        {
+          "medicament": "Apixaban",
+          "dosage": "5 mg",
+          "frequence": "1 cp matin et soir",
+          "debut": "2026-02-08"
+        }
+      ],
+      "capteur": "PATCH-ECG-1005",
+      "constantesBase": {
+        "bpm": 86,
+        "spo2": 97,
+        "fr": 15,
+        "sys": 146,
+        "dia": 88,
+        "temp": 36.7
+      }
+    },
+    {
+      "id": "P-0006",
+      "nom": "Nabil Hamdi",
+      "prenom": "Nabil",
+      "nomFamille": "Hamdi",
+      "dateNaissance": "1976-09-13",
+      "sexe": "M",
+      "groupeSanguin": "A-",
+      "service": "CARDIOLOGIE",
+      "pathologies": [
+        "Angor stable"
+      ],
+      "codesCIM10": [
+        "I20.8"
+      ],
+      "antecedents": "Tabagisme sevré (2019)",
+      "medecinTraitantId": "M-02",
+      "adresse": "Cité Ettadhamen, Ariana",
+      "gps": {
+        "lat": 36.8404,
+        "lng": 10.10502
+      },
+      "telephone": "+216 97 924 511",
+      "email": "nabil.hamdi@exemple.tn",
+      "contactUrgence": {
+        "nom": "Sami Hamdi (fils)",
+        "telephone": "+216 52 951 375"
+      },
+      "cnam": {
+        "identifiantUnique": "76091300006",
+        "codeVignette": "CNAM-26-0006-1151",
+        "filiere": "REMBOURSEMENT",
+        "ald": false,
+        "codeALD": null,
+        "dateFinValidite": "2027-06-30",
+        "plafondAnnuel": 650
+      },
+      "traitements": [
+        {
+          "medicament": "Trinitrine",
+          "dosage": "0,4 mg",
+          "frequence": "si douleur thoracique",
+          "debut": "2026-01-10"
+        },
+        {
+          "medicament": "Atorvastatine",
+          "dosage": "40 mg",
+          "frequence": "1 cp le soir",
+          "debut": "2026-02-09"
+        }
+      ],
+      "capteur": "PATCH-ECG-1006",
+      "constantesBase": {
+        "bpm": 72,
+        "spo2": 97,
+        "fr": 15,
+        "sys": 130,
+        "dia": 79,
+        "temp": 36.8
+      }
+    },
+    {
+      "id": "P-0007",
+      "nom": "Monia Boukadida",
+      "prenom": "Monia",
+      "nomFamille": "Boukadida",
+      "dateNaissance": "1990-03-21",
+      "sexe": "F",
+      "groupeSanguin": "O+",
+      "service": "CARDIOLOGIE",
+      "pathologies": [
+        "Insuffisance cardiaque chronique"
+      ],
+      "codesCIM10": [
+        "I50.9"
+      ],
+      "antecedents": "Infarctus du myocarde (2022)",
+      "medecinTraitantId": "M-01",
+      "adresse": "Rue du Lac Biwa, Les Berges du Lac",
+      "gps": {
+        "lat": 36.83318,
+        "lng": 10.23292
+      },
+      "telephone": "+216 50 366 809",
+      "email": "monia.boukadida@exemple.tn",
+      "contactUrgence": {
+        "nom": "Moncef Boukadida (frère)",
+        "telephone": "+216 97 927 544"
+      },
+      "cnam": {
+        "identifiantUnique": "90032100007",
+        "codeVignette": "CNAM-26-0007-1550",
+        "filiere": "PUBLIQUE",
+        "ald": true,
+        "codeALD": "APCI-10",
+        "dateFinValidite": "2026-06-30",
+        "plafondAnnuel": 1500
+      },
+      "traitements": [
+        {
+          "medicament": "Bisoprolol",
+          "dosage": "2,5 mg",
+          "frequence": "1 cp le matin",
+          "debut": "2026-01-11"
+        },
+        {
+          "medicament": "Furosémide",
+          "dosage": "40 mg",
+          "frequence": "1 cp le matin",
+          "debut": "2026-02-10"
+        }
+      ],
+      "capteur": "PATCH-ECG-1007",
+      "constantesBase": {
+        "bpm": 81,
+        "spo2": 96,
+        "fr": 16,
+        "sys": 132,
+        "dia": 80,
+        "temp": 36.8
+      }
+    },
+    {
+      "id": "P-0008",
+      "nom": "Ridha Sfaxi",
+      "prenom": "Ridha",
+      "nomFamille": "Sfaxi",
+      "dateNaissance": "1972-08-26",
+      "sexe": "M",
+      "groupeSanguin": "A+",
+      "service": "PNEUMOLOGIE",
+      "pathologies": [
+        "Asthme persistant sévère"
+      ],
+      "codesCIM10": [
+        "J45.5"
+      ],
+      "antecedents": "Allergie à la pénicilline",
+      "medecinTraitantId": "M-04",
+      "adresse": "Avenue Farhat Hached, La Goulette",
+      "gps": {
+        "lat": 36.81762,
+        "lng": 10.30872
+      },
+      "telephone": "+216 98 962 845",
+      "email": "ridha.sfaxi@exemple.tn",
+      "contactUrgence": {
+        "nom": "Rafika Sfaxi (fille)",
+        "telephone": "+216 52 610 479"
+      },
+      "cnam": {
+        "identifiantUnique": "72082600008",
+        "codeVignette": "CNAM-26-0008-2583",
+        "filiere": "PRIVEE",
+        "ald": false,
+        "codeALD": null,
+        "dateFinValidite": "2027-06-30",
+        "plafondAnnuel": 650
+      },
+      "traitements": [
+        {
+          "medicament": "Budésonide/Formotérol",
+          "dosage": "200/6 µg",
+          "frequence": "1 inhalation matin et soir",
+          "debut": "2026-01-12"
+        }
+      ],
+      "capteur": "OXYMETRE-1008",
+      "constantesBase": {
+        "bpm": 84,
+        "spo2": 96,
+        "fr": 17,
+        "sys": 118,
+        "dia": 76,
+        "temp": 36.8
+      }
+    },
+    {
+      "id": "P-0009",
+      "nom": "Samia Chebbi",
+      "prenom": "Samia",
+      "nomFamille": "Chebbi",
+      "dateNaissance": "1980-12-28",
+      "sexe": "F",
+      "groupeSanguin": "B+",
+      "service": "PNEUMOLOGIE",
+      "pathologies": [
+        "Syndrome d'apnées du sommeil"
+      ],
+      "codesCIM10": [
+        "G47.3"
+      ],
+      "antecedents": "Obésité (IMC 34)",
+      "medecinTraitantId": "M-03",
+      "adresse": "Rue de Rome, Mégrine",
+      "gps": {
+        "lat": 36.76674,
+        "lng": 10.23461
+      },
+      "telephone": "+216 22 724 912",
+      "email": "samia.chebbi@exemple.tn",
+      "contactUrgence": {
+        "nom": "Monia Chebbi (fille)",
+        "telephone": "+216 22 735 145"
+      },
+      "cnam": {
+        "identifiantUnique": "80122800009",
+        "codeVignette": "CNAM-26-0009-9953",
+        "filiere": "REMBOURSEMENT",
+        "ald": false,
+        "codeALD": null,
+        "dateFinValidite": "2027-06-30",
+        "plafondAnnuel": 650
+      },
+      "traitements": [
+        {
+          "medicament": "Pression positive continue",
+          "dosage": "—",
+          "frequence": "chaque nuit",
+          "debut": "2026-01-13"
+        }
+      ],
+      "capteur": "OXYMETRE-1009",
+      "constantesBase": {
+        "bpm": 79,
+        "spo2": 95,
+        "fr": 16,
+        "sys": 128,
+        "dia": 84,
+        "temp": 36.7
+      }
+    },
+    {
+      "id": "P-0010",
+      "nom": "Fethi Labidi",
+      "prenom": "Fethi",
+      "nomFamille": "Labidi",
+      "dateNaissance": "1975-11-25",
+      "sexe": "M",
+      "groupeSanguin": "AB+",
+      "service": "PNEUMOLOGIE",
+      "pathologies": [
+        "BPCO stade II"
+      ],
+      "codesCIM10": [
+        "J44.9"
+      ],
+      "antecedents": "Tabagisme ancien, 30 paquets-années",
+      "medecinTraitantId": "M-04",
+      "adresse": "Cité Ennasr 1, Ariana",
+      "gps": {
+        "lat": 36.85851,
+        "lng": 10.16666
+      },
+      "telephone": "+216 97 806 837",
+      "email": "fethi.labidi@exemple.tn",
+      "contactUrgence": {
+        "nom": "Nabil Labidi (fils)",
+        "telephone": "+216 97 702 234"
+      },
+      "cnam": {
+        "identifiantUnique": "75112500010",
+        "codeVignette": "CNAM-26-0010-9269",
+        "filiere": "PUBLIQUE",
+        "ald": true,
+        "codeALD": "APCI-10",
+        "dateFinValidite": "2027-06-30",
+        "plafondAnnuel": 1500
+      },
+      "traitements": [
+        {
+          "medicament": "Tiotropium",
+          "dosage": "18 µg",
+          "frequence": "1 inhalation le matin",
+          "debut": "2026-01-14"
+        },
+        {
+          "medicament": "Salbutamol",
+          "dosage": "100 µg",
+          "frequence": "2 bouffées si gêne",
+          "debut": "2026-02-13"
+        }
+      ],
+      "capteur": "OXYMETRE-1010",
+      "constantesBase": {
+        "bpm": 84,
+        "spo2": 93,
+        "fr": 19,
+        "sys": 124,
+        "dia": 82,
+        "temp": 36.9
+      }
+    },
+    {
+      "id": "P-0011",
+      "nom": "Dalila Marzouki",
+      "prenom": "Dalila",
+      "nomFamille": "Marzouki",
+      "dateNaissance": "1987-07-22",
+      "sexe": "F",
+      "groupeSanguin": "O-",
+      "service": "PNEUMOLOGIE",
+      "pathologies": [
+        "Asthme persistant sévère"
+      ],
+      "codesCIM10": [
+        "J45.5"
+      ],
+      "antecedents": "Allergie à la pénicilline",
+      "medecinTraitantId": "M-03",
+      "adresse": "Rue de Marseille, Tunis",
+      "gps": {
+        "lat": 36.80126,
+        "lng": 10.18269
+      },
+      "telephone": "+216 98 499 927",
+      "email": "dalila.marzouki@exemple.tn",
+      "contactUrgence": {
+        "nom": "Hayet Marzouki (fille)",
+        "telephone": "+216 98 114 208"
+      },
+      "cnam": {
+        "identifiantUnique": "87072200011",
+        "codeVignette": "CNAM-26-0011-7379",
+        "filiere": "PRIVEE",
+        "ald": false,
+        "codeALD": null,
+        "dateFinValidite": "2027-06-30",
+        "plafondAnnuel": 650
+      },
+      "traitements": [
+        {
+          "medicament": "Budésonide/Formotérol",
+          "dosage": "200/6 µg",
+          "frequence": "1 inhalation matin et soir",
+          "debut": "2026-01-15"
+        }
+      ],
+      "capteur": "OXYMETRE-1011",
+      "constantesBase": {
+        "bpm": 78,
+        "spo2": 96,
+        "fr": 17,
+        "sys": 126,
+        "dia": 76,
+        "temp": 36.8
+      }
+    },
+    {
+      "id": "P-0012",
+      "nom": "Lotfi Kchouk",
+      "prenom": "Lotfi",
+      "nomFamille": "Kchouk",
+      "dateNaissance": "1988-01-27",
+      "sexe": "M",
+      "groupeSanguin": "A-",
+      "service": "PNEUMOLOGIE",
+      "pathologies": [
+        "Syndrome d'apnées du sommeil"
+      ],
+      "codesCIM10": [
+        "G47.3"
+      ],
+      "antecedents": "Obésité (IMC 34)",
+      "medecinTraitantId": "M-04",
+      "adresse": "Avenue de Carthage, Tunis",
+      "gps": {
+        "lat": 36.79956,
+        "lng": 10.1752
+      },
+      "telephone": "+216 97 435 799",
+      "email": "lotfi.kchouk@exemple.tn",
+      "contactUrgence": {
+        "nom": "Samia Kchouk (sœur)",
+        "telephone": "+216 55 224 609"
+      },
+      "cnam": {
+        "identifiantUnique": "88012700012",
+        "codeVignette": "CNAM-26-0012-8644",
+        "filiere": "REMBOURSEMENT",
+        "ald": false,
+        "codeALD": null,
+        "dateFinValidite": "2027-06-30",
+        "plafondAnnuel": 650
+      },
+      "traitements": [
+        {
+          "medicament": "Pression positive continue",
+          "dosage": "—",
+          "frequence": "chaque nuit",
+          "debut": "2026-01-16"
+        }
+      ],
+      "capteur": "OXYMETRE-1012",
+      "constantesBase": {
+        "bpm": 77,
+        "spo2": 95,
+        "fr": 16,
+        "sys": 140,
+        "dia": 84,
+        "temp": 36.7
+      }
+    },
+    {
+      "id": "P-0013",
+      "nom": "Faouzia Nasri",
+      "prenom": "Faouzia",
+      "nomFamille": "Nasri",
+      "dateNaissance": "1956-10-26",
+      "sexe": "F",
+      "groupeSanguin": "O+",
+      "service": "PNEUMOLOGIE",
+      "pathologies": [
+        "BPCO stade II"
+      ],
+      "codesCIM10": [
+        "J44.9"
+      ],
+      "antecedents": "Tabagisme ancien, 30 paquets-années",
+      "medecinTraitantId": "M-03",
+      "adresse": "Cité El Khadra, Tunis",
+      "gps": {
+        "lat": 36.82947,
+        "lng": 10.18769
+      },
+      "telephone": "+216 50 794 827",
+      "email": "faouzia.nasri@exemple.tn",
+      "contactUrgence": {
+        "nom": "Saloua Nasri (sœur)",
+        "telephone": "+216 20 300 762"
+      },
+      "cnam": {
+        "identifiantUnique": "56102600013",
+        "codeVignette": "CNAM-26-0013-3840",
+        "filiere": "PUBLIQUE",
+        "ald": true,
+        "codeALD": "APCI-02",
+        "dateFinValidite": "2027-06-30",
+        "plafondAnnuel": 1500
+      },
+      "traitements": [
+        {
+          "medicament": "Tiotropium",
+          "dosage": "18 µg",
+          "frequence": "1 inhalation le matin",
+          "debut": "2026-01-17"
+        },
+        {
+          "medicament": "Salbutamol",
+          "dosage": "100 µg",
+          "frequence": "2 bouffées si gêne",
+          "debut": "2026-02-16"
+        }
+      ],
+      "capteur": "OXYMETRE-1013",
+      "constantesBase": {
+        "bpm": 90,
+        "spo2": 93,
+        "fr": 19,
+        "sys": 127,
+        "dia": 82,
+        "temp": 36.9
+      }
+    },
+    {
+      "id": "P-0014",
+      "nom": "Sami Ghodbane",
+      "prenom": "Sami",
+      "nomFamille": "Ghodbane",
+      "dateNaissance": "1951-09-27",
+      "sexe": "M",
+      "groupeSanguin": "A+",
+      "service": "PNEUMOLOGIE",
+      "pathologies": [
+        "Asthme persistant sévère"
+      ],
+      "codesCIM10": [
+        "J45.5"
+      ],
+      "antecedents": "Allergie à la pénicilline",
+      "medecinTraitantId": "M-04",
+      "adresse": "Rue Ibn Khaldoun, El Menzah 6",
+      "gps": {
+        "lat": 36.84919,
+        "lng": 10.17902
+      },
+      "telephone": "+216 24 761 642",
+      "email": "sami.ghodbane@exemple.tn",
+      "contactUrgence": {
+        "nom": "Monia Ghodbane (épouse)",
+        "telephone": "+216 24 264 777"
+      },
+      "cnam": {
+        "identifiantUnique": "51092700014",
+        "codeVignette": "CNAM-26-0014-4047",
+        "filiere": "PRIVEE",
+        "ald": false,
+        "codeALD": null,
+        "dateFinValidite": "2027-06-30",
+        "plafondAnnuel": 650
+      },
+      "traitements": [
+        {
+          "medicament": "Budésonide/Formotérol",
+          "dosage": "200/6 µg",
+          "frequence": "1 inhalation matin et soir",
+          "debut": "2026-01-18"
+        }
+      ],
+      "capteur": "OXYMETRE-1014",
+      "constantesBase": {
+        "bpm": 79,
+        "spo2": 96,
+        "fr": 17,
+        "sys": 121,
+        "dia": 76,
+        "temp": 36.8
+      }
+    },
+    {
+      "id": "P-0015",
+      "nom": "Rafika Ammar",
+      "prenom": "Rafika",
+      "nomFamille": "Ammar",
+      "dateNaissance": "1952-05-14",
+      "sexe": "F",
+      "groupeSanguin": "B+",
+      "service": "GERIATRIE",
+      "pathologies": [
+        "Diabète de type 2",
+        "Insuffisance rénale chronique stade 3"
+      ],
+      "codesCIM10": [
+        "E11.9",
+        "N18.3"
+      ],
+      "antecedents": "Hypertension ancienne",
+      "medecinTraitantId": "M-05",
+      "adresse": "Avenue Habib Bourguiba, Le Bardo",
+      "gps": {
+        "lat": 36.80744,
+        "lng": 10.13875
+      },
+      "telephone": "+216 52 575 609",
+      "email": "rafika.ammar@exemple.tn",
+      "contactUrgence": {
+        "nom": "Sami Ammar (frère)",
+        "telephone": "+216 97 281 433"
+      },
+      "cnam": {
+        "identifiantUnique": "52051400015",
+        "codeVignette": "CNAM-26-0015-9508",
+        "filiere": "REMBOURSEMENT",
+        "ald": false,
+        "codeALD": null,
+        "dateFinValidite": "2027-06-30",
+        "plafondAnnuel": 650
+      },
+      "traitements": [
+        {
+          "medicament": "Metformine",
+          "dosage": "500 mg",
+          "frequence": "matin et soir",
+          "debut": "2026-01-19"
+        },
+        {
+          "medicament": "Ramipril",
+          "dosage": "5 mg",
+          "frequence": "1 cp le matin",
+          "debut": "2026-02-18"
+        }
+      ],
+      "capteur": "MONTRE-CHUTE-1015",
+      "constantesBase": {
+        "bpm": 73,
+        "spo2": 97,
+        "fr": 16,
+        "sys": 140,
+        "dia": 82,
+        "temp": 36.7
+      }
+    },
+    {
+      "id": "P-0016",
+      "nom": "Moncef Dhaouadi",
+      "prenom": "Moncef",
+      "nomFamille": "Dhaouadi",
+      "dateNaissance": "1949-08-04",
+      "sexe": "M",
+      "groupeSanguin": "AB+",
+      "service": "GERIATRIE",
+      "pathologies": [
+        "Troubles neurocognitifs modérés",
+        "Risque de chute"
+      ],
+      "codesCIM10": [
+        "F03",
+        "R29.6"
+      ],
+      "antecedents": "Fracture du poignet (2024)",
+      "medecinTraitantId": "M-05",
+      "adresse": "Cité Ettadhamen, Ariana",
+      "gps": {
+        "lat": 36.83619,
+        "lng": 10.10176
+      },
+      "telephone": "+216 50 336 105",
+      "email": "moncef.dhaouadi@exemple.tn",
+      "contactUrgence": {
+        "nom": "Hatem Dhaouadi (frère)",
+        "telephone": "+216 55 517 658"
+      },
+      "cnam": {
+        "identifiantUnique": "49080400016",
+        "codeVignette": "CNAM-26-0016-3989",
+        "filiere": "PUBLIQUE",
+        "ald": true,
+        "codeALD": "APCI-01",
+        "dateFinValidite": "2026-06-30",
+        "plafondAnnuel": 1500
+      },
+      "traitements": [
+        {
+          "medicament": "Donépézil",
+          "dosage": "10 mg",
+          "frequence": "au coucher",
+          "debut": "2026-01-20"
+        }
+      ],
+      "capteur": "MONTRE-CHUTE-1016",
+      "constantesBase": {
+        "bpm": 76,
+        "spo2": 96,
+        "fr": 16,
+        "sys": 142,
+        "dia": 78,
+        "temp": 36.5
+      }
+    },
+    {
+      "id": "P-0017",
+      "nom": "Latifa Kefi",
+      "prenom": "Latifa",
+      "nomFamille": "Kefi",
+      "dateNaissance": "1953-03-12",
+      "sexe": "F",
+      "groupeSanguin": "O-",
+      "service": "GERIATRIE",
+      "pathologies": [
+        "Maladie de Parkinson"
+      ],
+      "codesCIM10": [
+        "G20"
+      ],
+      "antecedents": "Chutes répétées",
+      "medecinTraitantId": "M-05",
+      "adresse": "Rue du Lac Biwa, Les Berges du Lac",
+      "gps": {
+        "lat": 36.82988,
+        "lng": 10.23473
+      },
+      "telephone": "+216 50 683 401",
+      "email": "latifa.kefi@exemple.tn",
+      "contactUrgence": {
+        "nom": "Kamel Kefi (frère)",
+        "telephone": "+216 24 203 900"
+      },
+      "cnam": {
+        "identifiantUnique": "53031200017",
+        "codeVignette": "CNAM-26-0017-5320",
+        "filiere": "PRIVEE",
+        "ald": false,
+        "codeALD": null,
+        "dateFinValidite": "2027-06-30",
+        "plafondAnnuel": 650
+      },
+      "traitements": [
+        {
+          "medicament": "Lévodopa/Bensérazide",
+          "dosage": "100/25 mg",
+          "frequence": "3 fois par jour",
+          "debut": "2026-01-21"
+        }
+      ],
+      "capteur": "MONTRE-CHUTE-1017",
+      "constantesBase": {
+        "bpm": 74,
+        "spo2": 96,
+        "fr": 15,
+        "sys": 121,
+        "dia": 74,
+        "temp": 36.6
+      }
+    },
+    {
+      "id": "P-0018",
+      "nom": "Taoufik Rouissi",
+      "prenom": "Taoufik",
+      "nomFamille": "Rouissi",
+      "dateNaissance": "1961-07-06",
+      "sexe": "M",
+      "groupeSanguin": "A-",
+      "service": "GERIATRIE",
+      "pathologies": [
+        "Diabète de type 2",
+        "Insuffisance rénale chronique stade 3"
+      ],
+      "codesCIM10": [
+        "E11.9",
+        "N18.3"
+      ],
+      "antecedents": "Hypertension ancienne",
+      "medecinTraitantId": "M-05",
+      "adresse": "Avenue Farhat Hached, La Goulette",
+      "gps": {
+        "lat": 36.81685,
+        "lng": 10.30742
+      },
+      "telephone": "+216 22 618 421",
+      "email": "taoufik.rouissi@exemple.tn",
+      "contactUrgence": {
+        "nom": "Samia Rouissi (épouse)",
+        "telephone": "+216 22 398 422"
+      },
+      "cnam": {
+        "identifiantUnique": "61070600018",
+        "codeVignette": "CNAM-26-0018-3644",
+        "filiere": "REMBOURSEMENT",
+        "ald": false,
+        "codeALD": null,
+        "dateFinValidite": "2027-06-30",
+        "plafondAnnuel": 650
+      },
+      "traitements": [
+        {
+          "medicament": "Metformine",
+          "dosage": "500 mg",
+          "frequence": "matin et soir",
+          "debut": "2026-01-22"
+        },
+        {
+          "medicament": "Ramipril",
+          "dosage": "5 mg",
+          "frequence": "1 cp le matin",
+          "debut": "2026-02-21"
+        }
+      ],
+      "capteur": "MONTRE-CHUTE-1018",
+      "constantesBase": {
+        "bpm": 72,
+        "spo2": 97,
+        "fr": 16,
+        "sys": 146,
+        "dia": 82,
+        "temp": 36.7
+      }
+    },
+    {
+      "id": "P-0019",
+      "nom": "Zohra Jebali",
+      "prenom": "Zohra",
+      "nomFamille": "Jebali",
+      "dateNaissance": "1956-05-03",
+      "sexe": "F",
+      "groupeSanguin": "O+",
+      "service": "GERIATRIE",
+      "pathologies": [
+        "Troubles neurocognitifs modérés",
+        "Risque de chute"
+      ],
+      "codesCIM10": [
+        "F03",
+        "R29.6"
+      ],
+      "antecedents": "Fracture du poignet (2024)",
+      "medecinTraitantId": "M-05",
+      "adresse": "Rue de Rome, Mégrine",
+      "gps": {
+        "lat": 36.77372,
+        "lng": 10.23146
+      },
+      "telephone": "+216 50 123 417",
+      "email": "zohra.jebali@exemple.tn",
+      "contactUrgence": {
+        "nom": "Saloua Jebali (fille)",
+        "telephone": "+216 55 422 898"
+      },
+      "cnam": {
+        "identifiantUnique": "56050300019",
+        "codeVignette": "CNAM-26-0019-8471",
+        "filiere": "PUBLIQUE",
+        "ald": true,
+        "codeALD": "APCI-20",
+        "dateFinValidite": "2027-06-30",
+        "plafondAnnuel": 1500
+      },
+      "traitements": [
+        {
+          "medicament": "Donépézil",
+          "dosage": "10 mg",
+          "frequence": "au coucher",
+          "debut": "2026-01-23"
+        }
+      ],
+      "capteur": "MONTRE-CHUTE-1019",
+      "constantesBase": {
+        "bpm": 72,
+        "spo2": 96,
+        "fr": 16,
+        "sys": 136,
+        "dia": 78,
+        "temp": 36.5
+      }
+    },
+    {
+      "id": "P-0020",
+      "nom": "Kamel Tlili",
+      "prenom": "Kamel",
+      "nomFamille": "Tlili",
+      "dateNaissance": "1944-11-23",
+      "sexe": "M",
+      "groupeSanguin": "A+",
+      "service": "GERIATRIE",
+      "pathologies": [
+        "Maladie de Parkinson"
+      ],
+      "codesCIM10": [
+        "G20"
+      ],
+      "antecedents": "Chutes répétées",
+      "medecinTraitantId": "M-05",
+      "adresse": "Cité Ennasr 1, Ariana",
+      "gps": {
+        "lat": 36.86086,
+        "lng": 10.16675
+      },
+      "telephone": "+216 98 792 999",
+      "email": "kamel.tlili@exemple.tn",
+      "contactUrgence": {
+        "nom": "Hatem Tlili (frère)",
+        "telephone": "+216 52 498 398"
+      },
+      "cnam": {
+        "identifiantUnique": "44112300020",
+        "codeVignette": "CNAM-26-0020-6837",
+        "filiere": "PRIVEE",
+        "ald": false,
+        "codeALD": null,
+        "dateFinValidite": "2027-06-30",
+        "plafondAnnuel": 650
+      },
+      "traitements": [
+        {
+          "medicament": "Lévodopa/Bensérazide",
+          "dosage": "100/25 mg",
+          "frequence": "3 fois par jour",
+          "debut": "2026-01-24"
+        }
+      ],
+      "capteur": "MONTRE-CHUTE-1020",
+      "constantesBase": {
+        "bpm": 72,
+        "spo2": 96,
+        "fr": 15,
+        "sys": 123,
+        "dia": 74,
+        "temp": 36.6
+      }
+    }
+  ],
+  "actesCertifies": [
+    {
+      "numeroFeuille": "FS-2026-000133",
+      "patientId": "P-0012",
+      "date": "2026-11-15",
+      "lettreCle": "AMI",
+      "coefficient": 4,
+      "libelle": "Soins infirmiers à domicile",
+      "matriculeMedecin": "MED-31264",
+      "diagnostic": "Syndrome d'apnées du sommeil"
+    },
+    {
+      "numeroFeuille": "FS-2026-000153",
+      "patientId": "P-0019",
+      "date": "2026-09-30",
+      "lettreCle": "CS",
+      "coefficient": 1,
+      "libelle": "Consultation de spécialiste",
+      "matriculeMedecin": "MED-40912",
+      "diagnostic": "Troubles neurocognitifs modérés"
+    },
+    {
+      "numeroFeuille": "FS-2026-000109",
+      "patientId": "P-0004",
+      "date": "2026-09-24",
+      "lettreCle": "AMI",
+      "coefficient": 4,
+      "libelle": "Soins infirmiers à domicile",
+      "matriculeMedecin": "MED-20577",
+      "diagnostic": "Insuffisance cardiaque chronique"
+    },
+    {
+      "numeroFeuille": "FS-2026-000104",
+      "patientId": "P-0002",
+      "date": "2026-09-19",
+      "lettreCle": "AMI",
+      "coefficient": 4,
+      "libelle": "Soins infirmiers à domicile",
+      "matriculeMedecin": "MED-20577",
+      "diagnostic": "Hypertension artérielle"
+    },
+    {
+      "numeroFeuille": "FS-2026-000110",
+      "patientId": "P-0004",
+      "date": "2026-09-19",
+      "lettreCle": "CS",
+      "coefficient": 1,
+      "libelle": "Consultation de spécialiste",
+      "matriculeMedecin": "MED-20577",
+      "diagnostic": "Insuffisance cardiaque chronique"
+    },
+    {
+      "numeroFeuille": "FS-2026-000111",
+      "patientId": "P-0005",
+      "date": "2026-09-17",
+      "lettreCle": "C",
+      "coefficient": 1,
+      "libelle": "Consultation de médecine générale",
+      "matriculeMedecin": "MED-20431",
+      "diagnostic": "Hypertension artérielle"
+    },
+    {
+      "numeroFeuille": "FS-2026-000115",
+      "patientId": "P-0006",
+      "date": "2026-09-17",
+      "lettreCle": "K",
+      "coefficient": 20,
+      "libelle": "Électrocardiogramme",
+      "matriculeMedecin": "MED-20577",
+      "diagnostic": "Angor stable"
+    },
+    {
+      "numeroFeuille": "FS-2026-000145",
+      "patientId": "P-0016",
+      "date": "2026-08-31",
+      "lettreCle": "CS",
+      "coefficient": 1,
+      "libelle": "Consultation de spécialiste",
+      "matriculeMedecin": "MED-40912",
+      "diagnostic": "Troubles neurocognitifs modérés"
+    },
+    {
+      "numeroFeuille": "FS-2026-000150",
+      "patientId": "P-0018",
+      "date": "2026-08-24",
+      "lettreCle": "AMI",
+      "coefficient": 4,
+      "libelle": "Soins infirmiers à domicile",
+      "matriculeMedecin": "MED-40912",
+      "diagnostic": "Diabète de type 2"
+    },
+    {
+      "numeroFeuille": "FS-2026-000128",
+      "patientId": "P-0010",
+      "date": "2026-08-21",
+      "lettreCle": "C",
+      "coefficient": 1,
+      "libelle": "Consultation de médecine générale",
+      "matriculeMedecin": "MED-31264",
+      "diagnostic": "BPCO stade II"
+    },
+    {
+      "numeroFeuille": "FS-2026-000119",
+      "patientId": "P-0007",
+      "date": "2026-08-19",
+      "lettreCle": "CS",
+      "coefficient": 1,
+      "libelle": "Consultation de spécialiste",
+      "matriculeMedecin": "MED-20431",
+      "diagnostic": "Insuffisance cardiaque chronique"
+    },
+    {
+      "numeroFeuille": "FS-2026-000140",
+      "patientId": "P-0014",
+      "date": "2026-08-10",
+      "lettreCle": "B",
+      "coefficient": 120,
+      "libelle": "Bilan biologique",
+      "matriculeMedecin": "MED-31264",
+      "diagnostic": "Asthme persistant sévère"
+    },
+    {
+      "numeroFeuille": "FS-2026-000118",
+      "patientId": "P-0007",
+      "date": "2026-07-31",
+      "lettreCle": "Z",
+      "coefficient": 15,
+      "libelle": "Radiographie thoracique",
+      "matriculeMedecin": "MED-20431",
+      "diagnostic": "Insuffisance cardiaque chronique"
+    },
+    {
+      "numeroFeuille": "FS-2026-000135",
+      "patientId": "P-0013",
+      "date": "2026-07-30",
+      "lettreCle": "C",
+      "coefficient": 1,
+      "libelle": "Consultation de médecine générale",
+      "matriculeMedecin": "MED-31108",
+      "diagnostic": "BPCO stade II"
+    },
+    {
+      "numeroFeuille": "FS-2026-000123",
+      "patientId": "P-0008",
+      "date": "2026-07-27",
+      "lettreCle": "CS",
+      "coefficient": 1,
+      "libelle": "Consultation de spécialiste",
+      "matriculeMedecin": "MED-31264",
+      "diagnostic": "Asthme persistant sévère"
+    },
+    {
+      "numeroFeuille": "FS-2026-000138",
+      "patientId": "P-0014",
+      "date": "2026-07-24",
+      "lettreCle": "B",
+      "coefficient": 120,
+      "libelle": "Bilan biologique",
+      "matriculeMedecin": "MED-31264",
+      "diagnostic": "Asthme persistant sévère"
+    },
+    {
+      "numeroFeuille": "FS-2026-000117",
+      "patientId": "P-0007",
+      "date": "2026-07-21",
+      "lettreCle": "Z",
+      "coefficient": 15,
+      "libelle": "Radiographie thoracique",
+      "matriculeMedecin": "MED-20431",
+      "diagnostic": "Insuffisance cardiaque chronique"
+    },
+    {
+      "numeroFeuille": "FS-2026-000134",
+      "patientId": "P-0012",
+      "date": "2026-07-19",
+      "lettreCle": "AMI",
+      "coefficient": 4,
+      "libelle": "Soins infirmiers à domicile",
+      "matriculeMedecin": "MED-31264",
+      "diagnostic": "Syndrome d'apnées du sommeil"
+    },
+    {
+      "numeroFeuille": "FS-2026-000122",
+      "patientId": "P-0008",
+      "date": "2026-07-13",
+      "lettreCle": "Z",
+      "coefficient": 15,
+      "libelle": "Radiographie thoracique",
+      "matriculeMedecin": "MED-31264",
+      "diagnostic": "Asthme persistant sévère"
+    },
+    {
+      "numeroFeuille": "FS-2026-000152",
+      "patientId": "P-0019",
+      "date": "2026-07-08",
+      "lettreCle": "K",
+      "coefficient": 20,
+      "libelle": "Électrocardiogramme",
+      "matriculeMedecin": "MED-40912",
+      "diagnostic": "Troubles neurocognitifs modérés"
+    },
+    {
+      "numeroFeuille": "FS-2026-000124",
+      "patientId": "P-0009",
+      "date": "2026-07-02",
+      "lettreCle": "C",
+      "coefficient": 1,
+      "libelle": "Consultation de médecine générale",
+      "matriculeMedecin": "MED-31108",
+      "diagnostic": "Syndrome d'apnées du sommeil"
+    },
+    {
+      "numeroFeuille": "FS-2026-000139",
+      "patientId": "P-0014",
+      "date": "2026-07-02",
+      "lettreCle": "K",
+      "coefficient": 20,
+      "libelle": "Électrocardiogramme",
+      "matriculeMedecin": "MED-31264",
+      "diagnostic": "Asthme persistant sévère"
+    },
+    {
+      "numeroFeuille": "FS-2026-000102",
+      "patientId": "P-0001",
+      "date": "2026-06-29",
+      "lettreCle": "C",
+      "coefficient": 1,
+      "libelle": "Consultation de médecine générale",
+      "matriculeMedecin": "MED-20431",
+      "diagnostic": "Insuffisance cardiaque chronique"
+    },
+    {
+      "numeroFeuille": "FS-2026-000103",
+      "patientId": "P-0002",
+      "date": "2026-06-25",
+      "lettreCle": "B",
+      "coefficient": 120,
+      "libelle": "Bilan biologique",
+      "matriculeMedecin": "MED-20577",
+      "diagnostic": "Hypertension artérielle"
+    },
+    {
+      "numeroFeuille": "FS-2026-000151",
+      "patientId": "P-0018",
+      "date": "2026-06-20",
+      "lettreCle": "C",
+      "coefficient": 1,
+      "libelle": "Consultation de médecine générale",
+      "matriculeMedecin": "MED-40912",
+      "diagnostic": "Diabète de type 2"
+    },
+    {
+      "numeroFeuille": "FS-2026-000113",
+      "patientId": "P-0006",
+      "date": "2026-06-19",
+      "lettreCle": "AMI",
+      "coefficient": 4,
+      "libelle": "Soins infirmiers à domicile",
+      "matriculeMedecin": "MED-20577",
+      "diagnostic": "Angor stable"
+    },
+    {
+      "numeroFeuille": "FS-2026-000126",
+      "patientId": "P-0010",
+      "date": "2026-06-12",
+      "lettreCle": "B",
+      "coefficient": 120,
+      "libelle": "Bilan biologique",
+      "matriculeMedecin": "MED-31264",
+      "diagnostic": "BPCO stade II"
+    },
+    {
+      "numeroFeuille": "FS-2026-000132",
+      "patientId": "P-0011",
+      "date": "2026-06-11",
+      "lettreCle": "AMI",
+      "coefficient": 4,
+      "libelle": "Soins infirmiers à domicile",
+      "matriculeMedecin": "MED-31108",
+      "diagnostic": "Asthme persistant sévère"
+    },
+    {
+      "numeroFeuille": "FS-2026-000130",
+      "patientId": "P-0011",
+      "date": "2026-05-30",
+      "lettreCle": "B",
+      "coefficient": 120,
+      "libelle": "Bilan biologique",
+      "matriculeMedecin": "MED-31108",
+      "diagnostic": "Asthme persistant sévère"
+    },
+    {
+      "numeroFeuille": "FS-2026-000107",
+      "patientId": "P-0003",
+      "date": "2026-05-29",
+      "lettreCle": "K",
+      "coefficient": 20,
+      "libelle": "Électrocardiogramme",
+      "matriculeMedecin": "MED-20431",
+      "diagnostic": "Angor stable"
+    },
+    {
+      "numeroFeuille": "FS-2026-000112",
+      "patientId": "P-0005",
+      "date": "2026-05-23",
+      "lettreCle": "K",
+      "coefficient": 20,
+      "libelle": "Électrocardiogramme",
+      "matriculeMedecin": "MED-20431",
+      "diagnostic": "Hypertension artérielle"
+    },
+    {
+      "numeroFeuille": "FS-2026-000141",
+      "patientId": "P-0014",
+      "date": "2026-05-21",
+      "lettreCle": "B",
+      "coefficient": 120,
+      "libelle": "Bilan biologique",
+      "matriculeMedecin": "MED-31264",
+      "diagnostic": "Asthme persistant sévère"
+    },
+    {
+      "numeroFeuille": "FS-2026-000137",
+      "patientId": "P-0013",
+      "date": "2026-04-30",
+      "lettreCle": "CS",
+      "coefficient": 1,
+      "libelle": "Consultation de spécialiste",
+      "matriculeMedecin": "MED-31108",
+      "diagnostic": "BPCO stade II"
+    },
+    {
+      "numeroFeuille": "FS-2026-000149",
+      "patientId": "P-0017",
+      "date": "2026-04-25",
+      "lettreCle": "AMI",
+      "coefficient": 4,
+      "libelle": "Soins infirmiers à domicile",
+      "matriculeMedecin": "MED-40912",
+      "diagnostic": "Maladie de Parkinson"
+    },
+    {
+      "numeroFeuille": "FS-2026-000146",
+      "patientId": "P-0016",
+      "date": "2026-04-24",
+      "lettreCle": "AMI",
+      "coefficient": 4,
+      "libelle": "Soins infirmiers à domicile",
+      "matriculeMedecin": "MED-40912",
+      "diagnostic": "Troubles neurocognitifs modérés"
+    },
+    {
+      "numeroFeuille": "FS-2026-000116",
+      "patientId": "P-0006",
+      "date": "2026-04-22",
+      "lettreCle": "B",
+      "coefficient": 120,
+      "libelle": "Bilan biologique",
+      "matriculeMedecin": "MED-20577",
+      "diagnostic": "Angor stable"
+    },
+    {
+      "numeroFeuille": "FS-2026-000105",
+      "patientId": "P-0002",
+      "date": "2026-04-21",
+      "lettreCle": "B",
+      "coefficient": 120,
+      "libelle": "Bilan biologique",
+      "matriculeMedecin": "MED-20577",
+      "diagnostic": "Hypertension artérielle"
+    },
+    {
+      "numeroFeuille": "FS-2026-000114",
+      "patientId": "P-0006",
+      "date": "2026-04-17",
+      "lettreCle": "C",
+      "coefficient": 1,
+      "libelle": "Consultation de médecine générale",
+      "matriculeMedecin": "MED-20577",
+      "diagnostic": "Angor stable"
+    },
+    {
+      "numeroFeuille": "FS-2026-000101",
+      "patientId": "P-0001",
+      "date": "2026-04-11",
+      "lettreCle": "AMI",
+      "coefficient": 4,
+      "libelle": "Soins infirmiers à domicile",
+      "matriculeMedecin": "MED-20431",
+      "diagnostic": "Insuffisance cardiaque chronique"
+    },
+    {
+      "numeroFeuille": "FS-2026-000142",
+      "patientId": "P-0015",
+      "date": "2026-03-31",
+      "lettreCle": "AMI",
+      "coefficient": 4,
+      "libelle": "Soins infirmiers à domicile",
+      "matriculeMedecin": "MED-40912",
+      "diagnostic": "Diabète de type 2"
+    },
+    {
+      "numeroFeuille": "FS-2026-000143",
+      "patientId": "P-0015",
+      "date": "2026-03-23",
+      "lettreCle": "K",
+      "coefficient": 20,
+      "libelle": "Électrocardiogramme",
+      "matriculeMedecin": "MED-40912",
+      "diagnostic": "Diabète de type 2"
+    },
+    {
+      "numeroFeuille": "FS-2026-000125",
+      "patientId": "P-0009",
+      "date": "2026-03-20",
+      "lettreCle": "K",
+      "coefficient": 20,
+      "libelle": "Électrocardiogramme",
+      "matriculeMedecin": "MED-31108",
+      "diagnostic": "Syndrome d'apnées du sommeil"
+    },
+    {
+      "numeroFeuille": "FS-2026-000147",
+      "patientId": "P-0016",
+      "date": "2026-03-17",
+      "lettreCle": "CS",
+      "coefficient": 1,
+      "libelle": "Consultation de spécialiste",
+      "matriculeMedecin": "MED-40912",
+      "diagnostic": "Troubles neurocognitifs modérés"
+    },
+    {
+      "numeroFeuille": "FS-2026-000136",
+      "patientId": "P-0013",
+      "date": "2026-03-05",
+      "lettreCle": "AMI",
+      "coefficient": 4,
+      "libelle": "Soins infirmiers à domicile",
+      "matriculeMedecin": "MED-31108",
+      "diagnostic": "BPCO stade II"
+    },
+    {
+      "numeroFeuille": "FS-2026-000129",
+      "patientId": "P-0011",
+      "date": "2026-03-02",
+      "lettreCle": "C",
+      "coefficient": 1,
+      "libelle": "Consultation de médecine générale",
+      "matriculeMedecin": "MED-31108",
+      "diagnostic": "Asthme persistant sévère"
+    },
+    {
+      "numeroFeuille": "FS-2026-000131",
+      "patientId": "P-0011",
+      "date": "2026-02-27",
+      "lettreCle": "AMI",
+      "coefficient": 4,
+      "libelle": "Soins infirmiers à domicile",
+      "matriculeMedecin": "MED-31108",
+      "diagnostic": "Asthme persistant sévère"
+    },
+    {
+      "numeroFeuille": "FS-2026-000148",
+      "patientId": "P-0017",
+      "date": "2026-02-26",
+      "lettreCle": "B",
+      "coefficient": 120,
+      "libelle": "Bilan biologique",
+      "matriculeMedecin": "MED-40912",
+      "diagnostic": "Maladie de Parkinson"
+    },
+    {
+      "numeroFeuille": "FS-2026-000154",
+      "patientId": "P-0019",
+      "date": "2026-02-20",
+      "lettreCle": "C",
+      "coefficient": 1,
+      "libelle": "Consultation de médecine générale",
+      "matriculeMedecin": "MED-40912",
+      "diagnostic": "Troubles neurocognitifs modérés"
+    },
+    {
+      "numeroFeuille": "FS-2026-000120",
+      "patientId": "P-0008",
+      "date": "2026-02-16",
+      "lettreCle": "C",
+      "coefficient": 1,
+      "libelle": "Consultation de médecine générale",
+      "matriculeMedecin": "MED-31264",
+      "diagnostic": "Asthme persistant sévère"
+    },
+    {
+      "numeroFeuille": "FS-2026-000121",
+      "patientId": "P-0008",
+      "date": "2026-02-09",
+      "lettreCle": "AMI",
+      "coefficient": 4,
+      "libelle": "Soins infirmiers à domicile",
+      "matriculeMedecin": "MED-31264",
+      "diagnostic": "Asthme persistant sévère"
+    },
+    {
+      "numeroFeuille": "FS-2026-000108",
+      "patientId": "P-0003",
+      "date": "2026-02-06",
+      "lettreCle": "CS",
+      "coefficient": 1,
+      "libelle": "Consultation de spécialiste",
+      "matriculeMedecin": "MED-20431",
+      "diagnostic": "Angor stable"
+    },
+    {
+      "numeroFeuille": "FS-2026-000156",
+      "patientId": "P-0020",
+      "date": "2026-01-31",
+      "lettreCle": "B",
+      "coefficient": 120,
+      "libelle": "Bilan biologique",
+      "matriculeMedecin": "MED-40912",
+      "diagnostic": "Maladie de Parkinson"
+    },
+    {
+      "numeroFeuille": "FS-2026-000144",
+      "patientId": "P-0015",
+      "date": "2026-01-27",
+      "lettreCle": "AMI",
+      "coefficient": 4,
+      "libelle": "Soins infirmiers à domicile",
+      "matriculeMedecin": "MED-40912",
+      "diagnostic": "Diabète de type 2"
+    },
+    {
+      "numeroFeuille": "FS-2026-000155",
+      "patientId": "P-0020",
+      "date": "2026-01-26",
+      "lettreCle": "AMI",
+      "coefficient": 4,
+      "libelle": "Soins infirmiers à domicile",
+      "matriculeMedecin": "MED-40912",
+      "diagnostic": "Maladie de Parkinson"
+    },
+    {
+      "numeroFeuille": "FS-2026-000106",
+      "patientId": "P-0002",
+      "date": "2026-01-25",
+      "lettreCle": "B",
+      "coefficient": 120,
+      "libelle": "Bilan biologique",
+      "matriculeMedecin": "MED-20577",
+      "diagnostic": "Hypertension artérielle"
+    },
+    {
+      "numeroFeuille": "FS-2026-000127",
+      "patientId": "P-0010",
+      "date": "2026-01-21",
+      "lettreCle": "CS",
+      "coefficient": 1,
+      "libelle": "Consultation de spécialiste",
+      "matriculeMedecin": "MED-31264",
+      "diagnostic": "BPCO stade II"
+    }
+  ],
+  "sejours": [
+    {
+      "patientId": "P-0001",
+      "service": "CARDIOLOGIE",
+      "entree": "2026-03-02",
+      "sortie": "2026-03-09",
+      "motif": "Décompensation cardiaque"
+    },
+    {
+      "patientId": "P-0008",
+      "service": "PNEUMOLOGIE",
+      "entree": "2026-01-14",
+      "sortie": "2026-01-20",
+      "motif": "Exacerbation de BPCO"
+    },
+    {
+      "patientId": "P-0015",
+      "service": "GERIATRIE",
+      "entree": "2026-07-21",
+      "sortie": "2026-07-30",
+      "motif": "Chute avec traumatisme"
+    }
+  ],
+  "comptes": [
+    {
+      "identifiant": "dr.chaabane",
+      "role": "MEDECIN",
+      "nom": "Dr. Ines Chaabane",
+      "medecinId": "M-01"
+    },
+    {
+      "identifiant": "dr.saadaoui",
+      "role": "MEDECIN",
+      "nom": "Dr. Rym Saadaoui",
+      "medecinId": "M-03"
+    },
+    {
+      "identifiant": "admin.facturation",
+      "role": "ADMIN",
+      "nom": "Sonia Belaid (facturation)"
+    },
+    {
+      "identifiant": "ambulancier.nour1",
+      "role": "AMBULANCIER",
+      "nom": "Dr. Karim Haddad (NOUR 1)",
+      "ambulanceId": "AMB-01"
+    },
+    {
+      "identifiant": "p-0001",
+      "role": "PATIENT",
+      "nom": "Najet Belkhiria",
+      "patientId": "P-0001"
+    },
+    {
+      "identifiant": "p-0002",
+      "role": "PATIENT",
+      "nom": "Slim Ouertani",
+      "patientId": "P-0002"
+    },
+    {
+      "identifiant": "p-0003",
+      "role": "PATIENT",
+      "nom": "Saloua Mabrouk",
+      "patientId": "P-0003"
+    },
+    {
+      "identifiant": "p-0004",
+      "role": "PATIENT",
+      "nom": "Hatem Zitouni",
+      "patientId": "P-0004"
+    },
+    {
+      "identifiant": "p-0005",
+      "role": "PATIENT",
+      "nom": "Hayet Guesmi",
+      "patientId": "P-0005"
+    }
+  ],
+  "creneaux": {
+    "jours": 14,
+    "heures": [
+      "08:30",
+      "09:00",
+      "09:30",
+      "10:00",
+      "10:30",
+      "11:00",
+      "11:30",
+      "14:00",
+      "14:30",
+      "15:00",
+      "15:30"
+    ],
+    "dureeMinutes": 30
+  }
+}

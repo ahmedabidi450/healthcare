@@ -1,0 +1,168 @@
+// =============================================================================
+//  SahaLink — Service 4 : Télémétrie médicale & alertes temps réel (gRPC)
+//  Contrat de référence (contract-first). Copie dans docs/contrats/telemetrie.proto
+//
+//  Les quatre modes de communication gRPC sont utilisés :
+//    - flux client         : EnvoyerMesures       (capteur -> centrale)
+//    - flux serveur        : SAbonnerAlertes      (centrale -> orchestrateur, GraphQL)
+//                            SurveillerConstantes (centrale -> orchestrateur, relais navigateur)
+//    - unaire              : DernieresMesures, DeclencherScenario, AcquitterAlerte, ListerCapteurs
+//    - bidirectionnel      : PiloterCapteur       (capteur <-> centrale : mesures / consignes)
+//
+//  Les seuils sont des VALEURS DE DÉMONSTRATION, non validées médicalement.
+// =============================================================================
+syntax = "proto3";
+
+package sahalink.telemetrie.v1;
+
+option java_package = "tn.sahalink.telemetrie.v1";
+option java_multiple_files = true;
+
+service TelemetrieService {
+  // Flux client : le capteur envoie une mesure par seconde ; la centrale répond
+  // par un accusé de réception quand le capteur ferme le flux.
+  rpc EnvoyerMesures (stream Mesure) returns (Accuse);
+
+  // Flux serveur : abonnement aux alertes en direct (utilisé par l'orchestrateur).
+  rpc SAbonnerAlertes (FiltreAlerte) returns (stream Alerte);
+
+  // Unaire : dernières mesures d'un patient (tableau de bord, triage).
+  rpc DernieresMesures (PatientId) returns (ListeMesures);
+
+  // ---------------------------------------------------------------- extras
+  // Flux serveur : toutes les mesures en direct (relayées au navigateur par l'orchestrateur).
+  rpc SurveillerConstantes (FiltrePatients) returns (stream Mesure);
+
+  // Flux bidirectionnel : le capteur pousse ses mesures et reçoit des consignes
+  // (scénario clinique de démonstration, retour à la normale).
+  rpc PiloterCapteur (stream Mesure) returns (stream Consigne);
+
+  // Unaire : demande à un capteur connecté de jouer un scénario (page admin « démo »).
+  rpc DeclencherScenario (DemandeScenario) returns (ReponseScenario);
+
+  // Unaire : acquittement d'une alerte par un soignant.
+  rpc AcquitterAlerte (DemandeAcquittement) returns (Alerte);
+
+  // Unaire : état des capteurs connectés.
+  rpc ListerCapteurs (Vide) returns (ListeCapteurs);
+}
+
+// -----------------------------------------------------------------------------
+enum NiveauAlerte {
+  NIVEAU_INCONNU = 0;
+  INFO = 1;      // dérive légère ou signalée par le modèle d'anomalie
+  ALERTE = 2;    // constante anormale, surveillance rapprochée
+  CRITIQUE = 3;  // seuil critique franchi : déclenche le workflow d'urgence
+}
+
+enum Scenario {
+  SCENARIO_INCONNU = 0;
+  STABLE = 1;
+  TACHYCARDIE = 2;
+  DETRESSE_RESPIRATOIRE = 3;
+  CHUTE = 4;
+  ARRET_CARDIAQUE = 5;
+}
+
+enum Origine {
+  ORIGINE_INCONNUE = 0;
+  SEUIL = 1;       // règle de seuil sur une mesure
+  MODELE_IA = 2;   // détection d'anomalie (Isolation Forest)
+  MANUELLE = 3;    // émise par un opérateur
+}
+
+message Vide {}
+
+message PatientId {
+  string patient_id = 1;   // format P-0001
+  int32 limite = 2;        // nombre de mesures souhaitées (défaut 30, max 300)
+}
+
+message Mesure {
+  string patient_id = 1;
+  string capteur_id = 2;
+  string horodatage = 3;              // ISO 8601 UTC
+  int32 frequence_cardiaque = 4;      // bpm
+  int32 spo2 = 5;                     // %
+  int32 frequence_respiratoire = 6;   // cycles/min
+  int32 tension_systolique = 7;       // mmHg
+  int32 tension_diastolique = 8;      // mmHg
+  float temperature = 9;              // °C
+  string conscience = 10;             // échelle ACVPU : A, C, V, P ou U
+  bool chute = 11;                    // accéléromètre
+  // Champs calculés par la centrale (ignorés en entrée)
+  int32 score_news2 = 20;
+  NiveauAlerte niveau = 21;
+  float score_anomalie = 22;          // 0..1, modèle IA (priorité 2)
+}
+
+message ListeMesures {
+  string patient_id = 1;
+  repeated Mesure mesures = 2;        // de la plus ancienne à la plus récente
+}
+
+message Accuse {
+  int32 recues = 1;
+  int32 rejetees = 2;
+  int32 alertes_emises = 3;
+  string message = 4;
+}
+
+message FiltreAlerte {
+  string abonne = 1;                  // nom du consommateur (journalisation)
+  NiveauAlerte niveau_minimum = 2;    // défaut : INFO
+  repeated string patient_ids = 3;    // vide = tous les patients
+}
+
+message FiltrePatients {
+  string abonne = 1;
+  repeated string patient_ids = 2;    // vide = tous les patients
+}
+
+message Alerte {
+  string id = 1;                      // ALR-...
+  string patient_id = 2;
+  NiveauAlerte niveau = 3;
+  string type = 4;                    // TACHYCARDIE, BRADYCARDIE, DESATURATION, DETRESSE_RESPIRATOIRE, CHUTE, ...
+  string valeur = 5;                  // ex. « SpO2 86 % »
+  string description = 6;
+  string horodatage = 7;
+  int32 score_news2 = 8;
+  Origine origine = 9;
+  Mesure mesure = 10;                 // mesure déclenchante
+  bool acquittee = 11;
+  string acquittee_par = 12;
+}
+
+message Consigne {
+  string patient_id = 1;
+  Scenario scenario = 2;
+  int32 duree_secondes = 3;
+}
+
+message DemandeScenario {
+  string patient_id = 1;
+  Scenario scenario = 2;
+  int32 duree_secondes = 3;           // 10..180, défaut 40
+}
+
+message ReponseScenario {
+  bool accepte = 1;
+  string message = 2;
+}
+
+message DemandeAcquittement {
+  string alerte_id = 1;
+  string par = 2;
+}
+
+message Capteur {
+  string capteur_id = 1;
+  string patient_id = 2;
+  string connecte_depuis = 3;
+  Scenario scenario_en_cours = 4;
+}
+
+message ListeCapteurs {
+  repeated Capteur capteurs = 1;
+}

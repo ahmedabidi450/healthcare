@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SahaLink — Service 1 : Dossier patient & facturation assurance CNAM.
+  WSDL 1.1, SOAP 1.1, style document/literal. Les types sont définis dans dossier-assurance.xsd (importé).
+  Sécurité : en-tête WS-Security UsernameToken obligatoire sur chaque appel.
+-->
+<wsdl:definitions name="DossierAssurance"
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:tns="http://sahalink.tn/dossier-assurance/v1"
+    targetNamespace="http://sahalink.tn/dossier-assurance/v1">
+
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://sahalink.tn/dossier-assurance/v1">
+      <xsd:import namespace="http://sahalink.tn/dossier-assurance/v1" schemaLocation="dossier-assurance.xsd"/>
+    </xsd:schema>
+  </wsdl:types>
+
+  <!-- ===================================================== messages -->
+  <wsdl:message name="verifierDroitsCNAMRequest"><wsdl:part name="parameters" element="tns:verifierDroitsCNAMRequest"/></wsdl:message>
+  <wsdl:message name="verifierDroitsCNAMResponse"><wsdl:part name="parameters" element="tns:verifierDroitsCNAMResponse"/></wsdl:message>
+  <wsdl:message name="emettreFeuilleDeSoinsRequest"><wsdl:part name="parameters" element="tns:emettreFeuilleDeSoinsRequest"/></wsdl:message>
+  <wsdl:message name="emettreFeuilleDeSoinsResponse"><wsdl:part name="parameters" element="tns:emettreFeuilleDeSoinsResponse"/></wsdl:message>
+  <wsdl:message name="consulterHistoriqueRequest"><wsdl:part name="parameters" element="tns:consulterHistoriqueRequest"/></wsdl:message>
+  <wsdl:message name="consulterHistoriqueResponse"><wsdl:part name="parameters" element="tns:consulterHistoriqueResponse"/></wsdl:message>
+  <wsdl:message name="comparerPrisesEnChargeRequest"><wsdl:part name="parameters" element="tns:comparerPrisesEnChargeRequest"/></wsdl:message>
+  <wsdl:message name="comparerPrisesEnChargeResponse"><wsdl:part name="parameters" element="tns:comparerPrisesEnChargeResponse"/></wsdl:message>
+  <wsdl:message name="consulterDossierRequest"><wsdl:part name="parameters" element="tns:consulterDossierRequest"/></wsdl:message>
+  <wsdl:message name="consulterDossierResponse"><wsdl:part name="parameters" element="tns:consulterDossierResponse"/></wsdl:message>
+  <wsdl:message name="verifierFeuilleDeSoinsRequest"><wsdl:part name="parameters" element="tns:verifierFeuilleDeSoinsRequest"/></wsdl:message>
+  <wsdl:message name="verifierFeuilleDeSoinsResponse"><wsdl:part name="parameters" element="tns:verifierFeuilleDeSoinsResponse"/></wsdl:message>
+  <wsdl:message name="PatientInconnuFault"><wsdl:part name="fault" element="tns:PatientInconnuFault"/></wsdl:message>
+  <wsdl:message name="DroitsExpiresFault"><wsdl:part name="fault" element="tns:DroitsExpiresFault"/></wsdl:message>
+  <wsdl:message name="RequeteInvalideFault"><wsdl:part name="fault" element="tns:RequeteInvalideFault"/></wsdl:message>
+
+  <!-- ===================================================== portType -->
+  <wsdl:portType name="DossierAssurancePortType">
+    <wsdl:operation name="verifierDroitsCNAM">
+      <wsdl:documentation>Vérifie les droits CNAM du patient pour un acte : droits ouverts, filière, taux (100 % ALD, 80 % ou 50 %).</wsdl:documentation>
+      <wsdl:input message="tns:verifierDroitsCNAMRequest"/>
+      <wsdl:output message="tns:verifierDroitsCNAMResponse"/>
+      <wsdl:fault name="PatientInconnuFault" message="tns:PatientInconnuFault"/>
+      <wsdl:fault name="DroitsExpiresFault" message="tns:DroitsExpiresFault"/>
+      <wsdl:fault name="RequeteInvalideFault" message="tns:RequeteInvalideFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="emettreFeuilleDeSoins">
+      <wsdl:documentation>Enregistre les actes cotés en lettres-clés et émet une feuille de soins certifiée et signée.</wsdl:documentation>
+      <wsdl:input message="tns:emettreFeuilleDeSoinsRequest"/>
+      <wsdl:output message="tns:emettreFeuilleDeSoinsResponse"/>
+      <wsdl:fault name="PatientInconnuFault" message="tns:PatientInconnuFault"/>
+      <wsdl:fault name="DroitsExpiresFault" message="tns:DroitsExpiresFault"/>
+      <wsdl:fault name="RequeteInvalideFault" message="tns:RequeteInvalideFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="consulterHistorique">
+      <wsdl:documentation>Historique médical certifié : actes, diagnostics et séjours, sur une période optionnelle.</wsdl:documentation>
+      <wsdl:input message="tns:consulterHistoriqueRequest"/>
+      <wsdl:output message="tns:consulterHistoriqueResponse"/>
+      <wsdl:fault name="PatientInconnuFault" message="tns:PatientInconnuFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="comparerPrisesEnCharge">
+      <wsdl:documentation>Compare les garanties et montants remboursés de deux prises en charge (feuilles de soins).</wsdl:documentation>
+      <wsdl:input message="tns:comparerPrisesEnChargeRequest"/>
+      <wsdl:output message="tns:comparerPrisesEnChargeResponse"/>
+      <wsdl:fault name="PatientInconnuFault" message="tns:PatientInconnuFault"/>
+      <wsdl:fault name="RequeteInvalideFault" message="tns:RequeteInvalideFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="consulterDossier">
+      <wsdl:documentation>Dossier administratif et médical certifié du patient.</wsdl:documentation>
+      <wsdl:input message="tns:consulterDossierRequest"/>
+      <wsdl:output message="tns:consulterDossierResponse"/>
+      <wsdl:fault name="PatientInconnuFault" message="tns:PatientInconnuFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="verifierFeuilleDeSoins">
+      <wsdl:documentation>Vérifie la signature HMAC-SHA256 d'une feuille de soins.</wsdl:documentation>
+      <wsdl:input message="tns:verifierFeuilleDeSoinsRequest"/>
+      <wsdl:output message="tns:verifierFeuilleDeSoinsResponse"/>
+      <wsdl:fault name="RequeteInvalideFault" message="tns:RequeteInvalideFault"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <!-- ===================================================== binding SOAP 1.1 document/literal -->
+  <wsdl:binding name="DossierAssuranceBinding" type="tns:DossierAssurancePortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="verifierDroitsCNAM">
+      <soap:operation soapAction="http://sahalink.tn/dossier-assurance/v1/verifierDroitsCNAM"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="PatientInconnuFault"><soap:fault name="PatientInconnuFault" use="literal"/></wsdl:fault>
+      <wsdl:fault name="DroitsExpiresFault"><soap:fault name="DroitsExpiresFault" use="literal"/></wsdl:fault>
+      <wsdl:fault name="RequeteInvalideFault"><soap:fault name="RequeteInvalideFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="emettreFeuilleDeSoins">
+      <soap:operation soapAction="http://sahalink.tn/dossier-assurance/v1/emettreFeuilleDeSoins"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="PatientInconnuFault"><soap:fault name="PatientInconnuFault" use="literal"/></wsdl:fault>
+      <wsdl:fault name="DroitsExpiresFault"><soap:fault name="DroitsExpiresFault" use="literal"/></wsdl:fault>
+      <wsdl:fault name="RequeteInvalideFault"><soap:fault name="RequeteInvalideFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="consulterHistorique">
+      <soap:operation soapAction="http://sahalink.tn/dossier-assurance/v1/consulterHistorique"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="PatientInconnuFault"><soap:fault name="PatientInconnuFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="comparerPrisesEnCharge">
+      <soap:operation soapAction="http://sahalink.tn/dossier-assurance/v1/comparerPrisesEnCharge"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="PatientInconnuFault"><soap:fault name="PatientInconnuFault" use="literal"/></wsdl:fault>
+      <wsdl:fault name="RequeteInvalideFault"><soap:fault name="RequeteInvalideFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="consulterDossier">
+      <soap:operation soapAction="http://sahalink.tn/dossier-assurance/v1/consulterDossier"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="PatientInconnuFault"><soap:fault name="PatientInconnuFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="verifierFeuilleDeSoins">
+      <soap:operation soapAction="http://sahalink.tn/dossier-assurance/v1/verifierFeuilleDeSoins"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="RequeteInvalideFault"><soap:fault name="RequeteInvalideFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="DossierAssuranceService">
+    <wsdl:documentation>Point d'accès via l'API Gateway : http://localhost:8080/soap/dossier</wsdl:documentation>
+    <wsdl:port name="DossierAssurancePort" binding="tns:DossierAssuranceBinding">
+      <soap:address location="http://localhost:8080/soap/dossier"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>
