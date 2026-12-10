@@ -1,17 +1,18 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/atkinson-hyperlegible-next";
+@import "@fontsource-variable/source-sans-3";
 
 /*
- * SahaLink — système de design
- * Palette médicale : sarcelle profonde (navigation), sarcelle (actions), cyan (télémétrie), vert santé (stable),
- * ambre (ALERTE) et rouge réservé au CRITIQUE. Typographie Atkinson Hyperlegible Next (lisibilité).
+ * SahaLink — système de design hospitalier
+ * Bleu institutionnel (navigation), bleu médical (actions), vert médical (état stable / télésurveillance).
+ * Le rouge et l'orange ne servent qu'à signaler une information clinique ou fonctionnelle.
+ * Typographie Source Sans 3. Arrondis de 4 à 8 px, bordures fines, ombres quasi absentes.
  */
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Source Sans 3 Variable", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -54,66 +55,60 @@
   --color-stable-soft: var(--stable-soft);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
-  --color-violet: var(--violet);
-  --color-violet-soft: var(--violet-soft);
 
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-sm: 4px;
+  --radius-md: 5px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
+  --radius-3xl: 8px;
+  --radius-4xl: 8px;
 }
 
 :root {
-  /* Palette « clinique » : sarcelle médicale (actions), cyan (télémétrie), vert santé (stable),
-     ambre (alerte) et rouge strictement réservé au critique. */
-  --background: #f1f7f8;
-  --foreground: #0f2f36;
+  --background: #f4f7fa;
+  --foreground: #172b3a;
   --card: #ffffff;
-  --card-foreground: #0f2f36;
+  --card-foreground: #172b3a;
   --popover: #ffffff;
-  --popover-foreground: #0f2f36;
-  --primary: #0e7490;
+  --popover-foreground: #172b3a;
+  --primary: #176b87;
   --primary-foreground: #ffffff;
-  --secondary: #e0f3f6;
-  --secondary-foreground: #0b5566;
-  --muted: #eaf2f4;
-  --muted-foreground: #4b636c;
-  --accent: #dcf5ea;
-  --accent-foreground: #0f6b46;
-  --destructive: #d92d3a;
-  --border: #d4e5e9;
-  --input: #bcd3d9;
-  --ring: #0891b2;
+  --secondary: #eef4f7;
+  --secondary-foreground: #12304a;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #e8f3f6;
+  --accent-foreground: #12304a;
+  --destructive: #dc2626;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #176b87;
 
-  --critique: #c8202e;
-  --critique-soft: #fdecee;
-  --alerte: #9a5b00;
-  --alerte-soft: #fff3dc;
-  --stable: #15803d;
-  --stable-soft: #e3f7e9;
-  --info: #0369a1;
-  --info-soft: #e0f0fb;
-  --violet: #6d4fd8;
-  --violet-soft: #efeafd;
+  --critique: #dc2626;
+  --critique-soft: #fef2f2;
+  --alerte: #b45309;
+  --alerte-soft: #fffbeb;
+  --stable: #0f766e;
+  --stable-soft: #f0fdfa;
+  --info: #176b87;
+  --info-soft: #eef6f9;
 
-  --chart-1: #0891b2;
-  --chart-2: #16a34a;
-  --chart-3: #f59e0b;
-  --chart-4: #6d4fd8;
-  --chart-5: #e11d48;
-  --radius: 0.75rem;
+  --chart-1: #176b87;
+  --chart-2: #0d9488;
+  --chart-3: #d97706;
+  --chart-4: #64748b;
+  --chart-5: #dc2626;
+  --radius: 6px;
 
-  --sidebar: #0a4553;
-  --sidebar-foreground: #c6e3e8;
-  --sidebar-primary: #22c3d6;
-  --sidebar-primary-foreground: #06323c;
-  --sidebar-accent: rgb(255 255 255 / 0.11);
+  --sidebar: #12304a;
+  --sidebar-foreground: #c5d3df;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #12304a;
+  --sidebar-accent: #1b3d5c;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: rgb(255 255 255 / 0.1);
-  --sidebar-ring: #67e8f9;
+  --sidebar-border: #234a6b;
+  --sidebar-ring: #7fb8cc;
 }
 
 @layer base {
@@ -136,7 +131,6 @@
   }
   h1, h2, h3 {
     text-wrap: balance;
-    letter-spacing: -0.01em;
   }
   /* Les valeurs numériques (constantes, montants, horaires) restent alignées */
   .chiffres {
@@ -165,38 +159,9 @@
   overscroll-behavior: contain;
 }
 
-/* Apparition douce du contenu à chaque changement de page (désactivée si l'utilisateur réduit les animations) */
-@keyframes apparition {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: none; }
-}
-.apparition {
-  animation: apparition 220ms ease-out both;
-}
 
-/* Navigation : dégradé sarcelle profond, icône active en cyan. */
-[data-slot="sidebar-inner"] {
-  background-image: linear-gradient(185deg, #0c5262 0%, #0a4553 45%, #07343f 100%);
-}
+
+/* Navigation : l'élément actif est signalé par un filet à gauche, sans effet lumineux. */
 [data-slot="sidebar-menu-button"][data-active="true"] {
-  box-shadow: inset 3px 0 0 #22c3d6;
-}
-[data-slot="sidebar-menu-button"][data-active="true"] > svg {
-  color: #67e8f9;
-}
-
-/* Motif discret (croix médicales) pour les visuels de repli et les bannières. */
-.motif-medical {
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M19 14h6v5h5v6h-5v5h-6v-5h-5v-6h5z' fill='%23ffffff' fill-opacity='0.13'/%3E%3C/svg%3E");
-}
-
-/* Bannière d'accueil : dégradé médical et tracé d'ECG. */
-.banniere-medicale {
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='120' viewBox='0 0 600 120'%3E%3Cpath d='M0 70h140l14-30 18 60 20-80 16 50h90l12-20 14 20h276' fill='none' stroke='%23ffffff' stroke-opacity='0.16' stroke-width='3'/%3E%3C/svg%3E"),
-    linear-gradient(120deg, #0b5d70 0%, #0e7490 38%, #0891b2 70%, #14b8a6 100%);
-  background-repeat: repeat-x, no-repeat;
-  background-position: left 60%, center;
-  background-size: 600px 120px, cover;
+  box-shadow: inset 3px 0 0 #4fb3cf;
 }

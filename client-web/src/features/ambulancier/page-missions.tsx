@@ -4,6 +4,7 @@ import { toast } from "sonner"
 import { EtatChargement, EtatErreur, EtatVide } from "@/components/etats"
 import { TitreSection } from "@/components/page-header"
 import { BanniereAccueil } from "@/components/banniere-accueil"
+import { ImageMedicale } from "@/components/image-medicale"
 import { IMAGES } from "@/lib/images"
 import { BadgeMission, LIBELLE_MISSION, libelleAlerte } from "@/components/statut"
 import { Badge } from "@/components/ui/badge"
@@ -44,13 +45,24 @@ export function PageMissions() {
     <>
       <BanniereAccueil
         titre="Mes missions"
-        image={IMAGES.banniereAmbulancier}
-        icone={AmbulanceIcon}
-        sousTitre={moi ? `${moi.indicatif} · ${moi.type} · base ${moi.base}. Mettez à jour votre statut à chaque étape : la régulation et l'équipe médicale le voient en direct.` : "Missions de votre équipage."}
+        sousTitre="Mettez à jour votre statut à chaque étape : la régulation et l'équipe médicale le voient en direct."
       />
+      {moi && (
+        <Card className="flex-row gap-0 py-0">
+          <ImageMedicale src={IMAGES.banniereAmbulancier} alt={`Équipage ${moi.indicatif}`} icone={AmbulanceIcon} className="hidden w-56 shrink-0 sm:block" />
+          <div className="flex flex-1 flex-wrap items-center justify-between gap-4 p-5">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-sm">
+              <dt className="text-muted-foreground">Véhicule</dt><dd className="font-semibold">{moi.indicatif} · {moi.type}</dd>
+              <dt className="text-muted-foreground">Équipage</dt><dd>{moi.equipage}</dd>
+              <dt className="text-muted-foreground">Base</dt><dd>{moi.base}</dd>
+            </dl>
+            <Badge variant={moi.statut === "DISPONIBLE" ? "stable" : "info"} className="h-6 px-2 text-sm">{moi.statut === "DISPONIBLE" ? "Disponible" : "En mission"}</Badge>
+          </div>
+        </Card>
+      )}
       {actives.isPending ? <EtatChargement lignes={2} hauteur="h-40" /> : actives.isError ? <EtatErreur erreur={actives.error} reessayer={() => void actives.refetch()} />
         : !actives.data.contenu.length ? (
-          <EtatVide icone={AmbulanceIcon} titre="Aucune mission en cours" description="Vous serez affecté automatiquement si votre véhicule est le plus proche d'un patient en urgence." />
+          <EtatVide compact icone={AmbulanceIcon} titre="Aucune mission en cours" description="Vous serez affecté automatiquement si votre véhicule est le plus proche d'un patient en urgence." />
         ) : (
           <div className="grid gap-4 xl:grid-cols-2">
             {actives.data.contenu.map((m) => <CarteMission key={m.id} m={m} />)}

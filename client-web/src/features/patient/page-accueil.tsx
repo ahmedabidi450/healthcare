@@ -40,8 +40,8 @@ export function PageAccueilPatient() {
         icone={HeartHandshakeIcon}
         sousTitre={prochain ? `Votre prochain rendez-vous est ${jour(prochain.debut)} à ${heure(prochain.debut)}.` : "Retrouvez vos rendez-vous, vos traitements et vos informations personnelles."}
         actions={<>
-          <Button asChild className="bg-white text-[#0b5566] shadow-sm hover:bg-white/90"><Link to="/patient/rendez-vous/nouveau"><CalendarPlusIcon data-icon="inline-start" />Prendre rendez-vous</Link></Button>
-          <Button asChild variant="outline" className="border-white/40 bg-white/10 text-white hover:bg-white/20 hover:text-white"><Link to="/patient/ordonnances"><FileHeartIcon data-icon="inline-start" />Mes ordonnances</Link></Button>
+          <Button asChild><Link to="/patient/rendez-vous/nouveau"><CalendarPlusIcon data-icon="inline-start" />Prendre rendez-vous</Link></Button>
+          <Button asChild variant="outline"><Link to="/patient/ordonnances"><FileHeartIcon data-icon="inline-start" />Mes ordonnances</Link></Button>
         </>}
       />
 
@@ -88,9 +88,9 @@ export function PageAccueilPatient() {
             {patient.isPending ? <EtatChargement lignes={3} hauteur="h-10" /> : patient.isError ? <EtatErreur erreur={patient.error} reessayer={() => void patient.refetch()} compact /> : (
               <>
                 <div className="flex items-center gap-3">
-                  <Avatar className="size-12 rounded-xl ring-2 ring-secondary">
+                  <Avatar className="size-12 rounded-md">
                     <AvatarImage src={photoMedecin(patient.data.medecinTraitant?.id)} alt="" className="object-cover" />
-                    <AvatarFallback className="rounded-xl bg-linear-to-br from-[#22c3d6] to-[#0e7490] text-sm font-semibold text-white">{initiales(patient.data.medecinTraitant?.nom ?? "?")}</AvatarFallback>
+                    <AvatarFallback className="rounded-md bg-secondary text-sm font-semibold text-secondary-foreground">{initiales(patient.data.medecinTraitant?.nom ?? "?")}</AvatarFallback>
                   </Avatar>
                   <div className="flex min-w-0 flex-col">
                     <span className="text-xs text-muted-foreground">Médecin traitant</span>

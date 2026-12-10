@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form"
 import { Link, Navigate, useLocation, useNavigate } from "react-router"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
-import { ActivityIcon, CircleAlertIcon, EyeIcon, EyeOffIcon, LockKeyholeIcon, ReceiptTextIcon, SirenIcon, UserPlusIcon } from "lucide-react"
+import { CircleAlertIcon, EyeIcon, EyeOffIcon, LockKeyholeIcon, ShieldCheckIcon } from "lucide-react"
 import { z } from "zod"
 import { ImageMedicale } from "@/components/image-medicale"
 import { IMAGES } from "@/lib/images"
@@ -30,50 +30,23 @@ interface Compte { identifiant: string; role: Role; nom: string }
 /** Accès rapide aux comptes (présentations commerciales) : affiché seulement si VITE_ACCES_RAPIDE=true. */
 const ACCES_RAPIDE = import.meta.env.VITE_ACCES_RAPIDE === "true"
 
-const ATOUTS = [
-  { icone: ActivityIcon, titre: "Télésurveillance continue", texte: "Les constantes de vos patients à domicile, analysées chaque seconde." },
-  { icone: SirenIcon, titre: "Prise en charge coordonnée", texte: "De l'alerte à l'ambulance, chaque étape est suivie et horodatée." },
-  { icone: ReceiptTextIcon, titre: "Facturation intégrée", texte: "Droits CNAM et feuilles de soins certifiées, sans ressaisie." },
-]
-
-/** Panneau de présentation (grand écran) partagé par la connexion et l'inscription. */
+/** Photographie de l'établissement (grand écran), partagée par la connexion et l'inscription. */
 export function PanneauAccueil({
-  titre = "Du domicile du patient à l'équipe de soins, en temps réel.",
-  sousTitre = "La plateforme de télésurveillance et de coordination des soins de l'Hôpital Universitaire Nour.",
-  atouts = ATOUTS,
-}: { titre?: string; sousTitre?: string; atouts?: { icone: typeof ActivityIcon; titre: string; texte: string }[] }) {
+  legende = "Hôpital Universitaire Nour",
+  detail = "Boulevard du 9 Avril 1938, Tunis",
+}: { legende?: string; detail?: string }) {
   return (
-  <section className="relative isolate hidden flex-col justify-between overflow-hidden bg-sidebar p-12 text-white lg:flex">
-    <ImageMedicale src={IMAGES.connexion} alt="" icone={null} className="absolute inset-0 -z-20" />
-    <div className="absolute inset-0 -z-10 bg-linear-to-br from-[#073640]/92 via-[#0a4553]/72 to-[#0e7490]/40" aria-hidden />
-    <div className="flex items-center gap-3">
-      <Logo className="size-9" />
-      <div className="flex flex-col leading-tight">
-        <span className="text-xl font-bold tracking-tight">SahaLink</span>
-        <span className="text-xs text-sidebar-foreground/75">Hôpital Universitaire Nour</span>
+    <section className="relative hidden overflow-hidden bg-[#12304a] lg:block" aria-label="Hôpital Universitaire Nour">
+      <ImageMedicale src={IMAGES.connexion} alt="Hall d'accueil de l'Hôpital Universitaire Nour" icone={null} className="absolute inset-0" />
+      <div className="absolute inset-x-0 bottom-0 h-48 bg-linear-to-t from-[#12304a]/85 to-transparent" aria-hidden />
+      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 p-10 text-white">
+        <div className="flex flex-col gap-0.5">
+          <span className="text-lg font-semibold">{legende}</span>
+          <span className="text-sm text-white/80">{detail}</span>
+        </div>
+        <span className="text-sm text-white/80">Standard : <span className="chiffres">+216 71 100 100</span></span>
       </div>
-    </div>
-    <div className="flex max-w-md flex-col gap-10">
-      <div className="flex flex-col gap-4">
-        <h1 className="text-[2.6rem] leading-[1.08] font-bold tracking-tight">{titre}</h1>
-        <p className="text-lg text-sidebar-foreground">{sousTitre}</p>
-      </div>
-      <ul className="flex flex-col gap-5">
-        {atouts.map((a) => (
-          <li key={a.titre} className="flex gap-4">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[#67e8f9] ring-1 ring-white/15 backdrop-blur-sm"><a.icone className="size-5" aria-hidden /></span>
-            <span className="flex flex-col">
-              <span className="font-semibold">{a.titre}</span>
-              <span className="text-sm text-sidebar-foreground/85">{a.texte}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-    <svg viewBox="0 0 600 70" className="w-full text-[#22c3d6]/40" aria-hidden>
-      <path d="M0 44 H150 l12-28 18 46 14-36 10 18 H330 l12-28 18 46 14-36 10 18 H600" fill="none" stroke="currentColor" strokeWidth="2" />
-    </svg>
-  </section>
+    </section>
   )
 }
 
@@ -101,18 +74,21 @@ export function PageConnexion() {
   })
 
   return (
-    <div className="grid min-h-svh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+    <div className="grid min-h-svh bg-card lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <PanneauAccueil />
 
       <section className="flex flex-col items-center justify-between px-4 py-8 sm:px-8">
-        <div className="flex items-center gap-2 self-start lg:hidden">
-          <Logo />
-          <span className="text-lg font-bold tracking-tight">SahaLink</span>
-        </div>
-        <div className="flex w-full max-w-sm flex-1 flex-col justify-center gap-8 py-10">
-          <div className="flex flex-col gap-2">
-            <h2 className="text-2xl font-semibold tracking-tight">Connexion</h2>
-            <p className="text-muted-foreground">Accédez à votre espace avec vos identifiants personnels.</p>
+        <div className="flex w-full max-w-sm flex-1 flex-col justify-center gap-7 py-10">
+          <div className="flex items-center gap-3">
+            <Logo className="size-10" />
+            <div className="flex flex-col leading-tight">
+              <span className="text-lg font-bold text-[#12304a]">SahaLink</span>
+              <span className="text-sm text-muted-foreground">Hôpital Universitaire Nour</span>
+            </div>
+          </div>
+          <div className="flex flex-col gap-1.5 border-t pt-6">
+            <h1 className="text-[1.375rem] font-semibold">Connexion à votre espace</h1>
+            <p className="text-muted-foreground">Accès réservé aux patients et aux professionnels de l'établissement.</p>
           </div>
 
           {sessionExpiree && !erreur && (
@@ -151,16 +127,21 @@ export function PageConnexion() {
                 <FieldError errors={[form.formState.errors.motDePasse]} />
               </Field>
             </FieldGroup>
-            <Button type="submit" size="lg" className="h-10" disabled={form.formState.isSubmitting}>
+            <Button type="submit" size="lg" disabled={form.formState.isSubmitting}>
               {form.formState.isSubmitting && <Spinner data-icon="inline-start" />}
               {form.formState.isSubmitting ? "Connexion…" : "Se connecter"}
             </Button>
           </form>
 
-          <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed bg-card/60 px-4 py-4 text-center">
-            <p className="text-sm text-muted-foreground">Vous êtes patient de l'Hôpital Universitaire Nour et n'avez pas encore d'espace en ligne ?</p>
-            <Button variant="outline" asChild className="w-full"><Link to="/inscription"><UserPlusIcon data-icon="inline-start" />Créer mon espace patient</Link></Button>
-          </div>
+          <p className="flex items-start gap-2 text-[0.8125rem] text-muted-foreground">
+            <ShieldCheckIcon className="mt-0.5 size-4 shrink-0 text-stable" aria-hidden />
+            Connexion chiffrée. Ne communiquez jamais votre mot de passe, y compris au personnel de l'hôpital.
+          </p>
+
+          <p className="border-t pt-5 text-sm text-muted-foreground">
+            Patient de l'établissement sans compte en ligne ?{" "}
+            <Link to="/inscription" className="font-semibold text-primary underline-offset-4 hover:underline">Créer mon espace patient</Link>
+          </p>
 
           {ACCES_RAPIDE && comptes.data && (
             <div className="flex flex-col gap-3 border-t pt-6">
@@ -180,7 +161,7 @@ export function PageConnexion() {
           )}
         </div>
         <footer className="flex w-full max-w-sm flex-wrap justify-between gap-2 text-xs text-muted-foreground">
-          <span>© 2026 SahaLink</span>
+          <span>© 2026 Hôpital Universitaire Nour</span>
           <AideConnexion libelle="Besoin d'aide pour vous connecter ?" />
         </footer>
       </section>
