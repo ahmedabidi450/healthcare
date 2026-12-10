@@ -16,14 +16,14 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { EchangeSoap, ErreurSoap } from "@/features/admin/echange-soap"
+import { ErreurFacturation } from "@/features/admin/erreur-facturation"
 import { useMedecins } from "@/features/patient/requetes"
 import { requete } from "@/lib/api"
 import { date, dinars, jourISO, pourcent } from "@/lib/format"
 import { appelSoap, listeXml, type ResultatSoap } from "@/lib/soap"
 import type { Page, PatientRest } from "@/lib/types"
 
-/** Nomenclature affichée (valeurs FICTIVES, identiques au service SOAP) pour l'estimation avant émission. */
+/** Nomenclature des lettres-clés (barème de l'établissement) pour l'estimation avant émission. */
 const LETTRES: Record<string, { libelle: string; valeur: number }> = {
   C: { libelle: "Consultation de médecine générale", valeur: 45 },
   CS: { libelle: "Consultation de spécialiste", valeur: 60 },
@@ -64,7 +64,7 @@ export function PageFacturation() {
     <>
       <PageHeader
         titre="Assurance CNAM"
-        description="Vérification des droits, feuilles de soins certifiées et historique des prises en charge. Chaque action appelle le service SOAP du dossier patient."
+        description="Vérifiez les droits des assurés, émettez les feuilles de soins certifiées et consultez l'historique des prises en charge."
       />
       <Tabs defaultValue="droits">
         <TabsList className="flex-wrap">
@@ -121,7 +121,7 @@ function VerificationDroits() {
             </Field>
           </FieldGroup>
           {dossier.isPending && patientId && <EtatChargement lignes={1} hauteur="h-20" />}
-          {dossier.isError && <ErreurSoap erreur={dossier.error} />}
+          {dossier.isError && <ErreurFacturation erreur={dossier.error} />}
           {d && (
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-md border bg-muted/40 p-3 text-sm">
               <dt className="text-muted-foreground">Identifiant unique</dt><dd className="chiffres">{d.identifiantUniqueCNAM}</dd>
@@ -141,11 +141,11 @@ function VerificationDroits() {
       <Card>
         <CardHeader>
           <CardTitle>Résultat</CardTitle>
-          <CardDescription>Opération SOAP verifierDroitsCNAM</CardDescription>
+          <CardDescription>Réponse de la caisse d'assurance maladie.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {verification.isIdle && <p className="text-sm text-muted-foreground">Choisissez un assuré et un acte, puis lancez la vérification.</p>}
-          {verification.isError && <ErreurSoap erreur={verification.error} />}
+          {verification.isError && <ErreurFacturation erreur={verification.error} />}
           {verification.data && <ResultatDroits r={verification.data} />}
         </CardContent>
       </Card>
@@ -171,7 +171,6 @@ function ResultatDroits({ r }: { r: ResultatSoap<Droits> }) {
         <dt className="text-muted-foreground">Valable jusqu'au</dt><dd>{date(x.dateFinValidite)}</dd>
         <dt className="text-muted-foreground">Plafond annuel restant</dt><dd className="chiffres">{Number(x.plafondAnnuelRestant) < 0 ? "Sans plafond (ALD)" : dinars(x.plafondAnnuelRestant)}</dd>
       </dl>
-      <EchangeSoap operation="verifierDroitsCNAM" xmlRequete={r.xmlRequete} xmlReponse={r.xmlReponse} dureeMs={r.dureeMs} />
     </>
   )
 }
@@ -216,7 +215,7 @@ function EmissionFeuille() {
         <Card>
           <CardHeader>
             <CardTitle>Actes réalisés</CardTitle>
-            <CardDescription>Cotation en lettres-clés (valeurs de démonstration).</CardDescription>
+            <CardDescription>Cotation des actes en lettres-clés de la nomenclature.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-5">
             <FieldGroup>
@@ -273,11 +272,11 @@ function EmissionFeuille() {
       <Card>
         <CardHeader>
           <CardTitle>Feuille de soins</CardTitle>
-          <CardDescription>Opération SOAP emettreFeuilleDeSoins — signée en HMAC-SHA256</CardDescription>
+          <CardDescription>Feuille certifiée et signée électroniquement.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {emission.isIdle && <p className="text-sm text-muted-foreground">La feuille certifiée s'affichera ici après émission.</p>}
-          {emission.isError && <ErreurSoap erreur={emission.error} />}
+          {emission.isError && <ErreurFacturation erreur={emission.error} />}
           {emission.data && (() => {
             const f = emission.data.resultat
             return (
@@ -302,14 +301,13 @@ function EmissionFeuille() {
                 <div className="flex flex-wrap items-center gap-3 border-t pt-3">
                   <Button variant="outline" size="sm" disabled={verification.isPending} onClick={() => verification.mutate(f)}>
                     {verification.isPending && <Spinner data-icon="inline-start" />}
-                    Vérifier la signature
+                    Vérifier l'authenticité
                   </Button>
                   {verification.data && (verification.data.resultat.signatureValide === "true"
-                    ? <Badge variant="stable"><BadgeCheckIcon />Signature valide</Badge>
-                    : <Badge variant="critique">Signature invalide</Badge>)}
-                  {verification.isError && <ErreurSoap erreur={verification.error} />}
+                    ? <Badge variant="stable"><BadgeCheckIcon />Feuille authentique</Badge>
+                    : <Badge variant="critique">Feuille non authentique</Badge>)}
+                  {verification.isError && <ErreurFacturation erreur={verification.error} />}
                 </div>
-                <EchangeSoap operation="emettreFeuilleDeSoins" xmlRequete={emission.data.xmlRequete} xmlReponse={emission.data.xmlReponse} dureeMs={emission.data.dureeMs} />
               </>
             )
           })()}
@@ -351,7 +349,7 @@ function Historique() {
         </CardContent>
       </Card>
 
-      {historique.isError && <ErreurSoap erreur={historique.error} />}
+      {historique.isError && <ErreurFacturation erreur={historique.error} />}
       {h && (
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <Card>
@@ -387,15 +385,14 @@ function Historique() {
                   Comparer les 2 prises en charge
                 </Button>
               </div>
-              {historique.data && <EchangeSoap operation="consulterHistorique" xmlRequete={historique.data.xmlRequete} xmlReponse={historique.data.xmlReponse} dureeMs={historique.data.dureeMs} />}
             </CardContent>
           </Card>
           <div className="flex flex-col gap-6">
             {(comparaison.data || comparaison.isError) && (
               <Card>
-                <CardHeader><CardTitle>Comparaison</CardTitle><CardDescription>Opération SOAP comparerPrisesEnCharge</CardDescription></CardHeader>
+                <CardHeader><CardTitle>Comparaison</CardTitle><CardDescription>Garanties et restes à charge des deux feuilles.</CardDescription></CardHeader>
                 <CardContent className="flex flex-col gap-3">
-                  {comparaison.isError && <ErreurSoap erreur={comparaison.error} />}
+                  {comparaison.isError && <ErreurFacturation erreur={comparaison.error} />}
                   {comparaison.data && (() => {
                     const c = comparaison.data.resultat
                     return (
@@ -417,7 +414,6 @@ function Historique() {
                           {c.plusAvantageuse === "EQUIVALENTES" ? "Les deux prises en charge laissent le même reste à charge au patient."
                             : <>La plus avantageuse pour le patient est <strong className="chiffres">{c.plusAvantageuse}</strong> (écart de reste à charge : {dinars(c.ecartPartPatient)}).</>}
                         </p>
-                        <EchangeSoap operation="comparerPrisesEnCharge" xmlRequete={comparaison.data.xmlRequete} xmlReponse={comparaison.data.xmlReponse} dureeMs={comparaison.data.dureeMs} />
                       </>
                     )
                   })()}

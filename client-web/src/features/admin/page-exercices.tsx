@@ -2,10 +2,9 @@ import { useState } from "react"
 import { Link } from "react-router"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { ActivityIcon, HeartCrackIcon, PersonStandingIcon, PlayIcon, WindIcon, ZapIcon, type LucideIcon } from "lucide-react"
-import { toast } from "sonner"
 import { EtatChargement, EtatErreur } from "@/components/etats"
 import { PageHeader } from "@/components/page-header"
-import { RailCompact } from "@/components/protocol-rail"
+import { ProgressionIntervention } from "@/components/journal-intervention"
 import { BadgeWorkflow, LIBELLE_DECISION } from "@/components/statut"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
@@ -14,15 +13,16 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
 import { useLive } from "@/features/live/live"
-import { messageErreur, requete } from "@/lib/api"
+import { requete } from "@/lib/api"
+import { notifierErreur, notifierSucces } from "@/lib/notifier"
 import { heure } from "@/lib/format"
 import type { Page, PatientRest } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 const SCENARIOS: { code: string; titre: string; effet: string; attendu: string; icone: LucideIcon }[] = [
   { code: "STABLE", titre: "Patient stable", effet: "Ramène les constantes à l'état de base du patient.", attendu: "Aucune alerte.", icone: ActivityIcon },
-  { code: "TACHYCARDIE", titre: "Tachycardie", effet: "FC jusqu'à 158 bpm, respiration accélérée.", attendu: "Alerte critique, puis RDV d'urgence ou ambulance selon le NEWS2.", icone: ZapIcon },
-  { code: "DETRESSE_RESPIRATOIRE", titre: "Détresse respiratoire", effet: "SpO₂ à 84 %, FR à 33/min.", attendu: "NEWS2 ≥ 7 : ambulance en priorité 1.", icone: WindIcon },
+  { code: "TACHYCARDIE", titre: "Tachycardie", effet: "FC jusqu'à 158 bpm, respiration accélérée.", attendu: "Alerte critique, puis consultation d'urgence ou ambulance selon le score de risque.", icone: ZapIcon },
+  { code: "DETRESSE_RESPIRATOIRE", titre: "Détresse respiratoire", effet: "SpO₂ à 84 %, FR à 33/min.", attendu: "Risque élevé : ambulance en priorité 1.", icone: WindIcon },
   { code: "CHUTE", titre: "Chute", effet: "Impact détecté puis absence de réponse.", attendu: "Événement majeur : ambulance.", icone: PersonStandingIcon },
   { code: "ARRET_CARDIAQUE", titre: "Arrêt cardiaque", effet: "FC à 0, effondrement des constantes.", attendu: "Ambulance P1, réanimation guidée.", icone: HeartCrackIcon },
 ]
@@ -30,7 +30,7 @@ const SCENARIOS: { code: string; titre: string; effet: string; attendu: string; 
 interface Capteur { capteurId: string; patientId: string; scenarioEnCours: string }
 
 /** « Notre touche » 7.5 : la soutenance se pilote depuis le navigateur, sans terminal. */
-export function PageScenarios() {
+export function PageExercices() {
   const client = useQueryClient()
   const { workflows } = useLive()
   const [patientId, setPatientId] = useState("P-0008")
@@ -42,13 +42,13 @@ export function PageScenarios() {
 
   const lancer = useMutation({
     mutationFn: () => requete<{ message: string }>("/api/demo/scenarios", { methode: "POST", corps: { patientId, scenario, dureeSecondes: Number(dureeS) } }),
-    onSuccess: (r) => { toast.success("Scénario lancé", { description: r.message }); void client.invalidateQueries({ queryKey: ["capteurs"] }) },
-    onError: (e) => toast.error("Scénario non lancé", { description: messageErreur(e) }),
+    onSuccess: () => { notifierSucces("Exercice lancé", "Le dispositif du patient simule l'épisode : suivez la prise en charge dans « Interventions récentes »."); void client.invalidateQueries({ queryKey: ["capteurs"] }) },
+    onError: (e) => notifierErreur(e, "Lancement d'exercice"),
   })
   const modeAuto = useMutation({
     mutationFn: (v: boolean) => requete<{ modeAuto: boolean }>("/api/orchestration/config", { methode: "PUT", corps: { modeAuto: v } }),
-    onSuccess: (r) => { client.setQueryData(["config-orchestrateur"], r); toast.success(r.modeAuto ? "Prise en charge automatique activée" : "Prise en charge automatique désactivée") },
-    onError: (e) => toast.error("Réglage non enregistré", { description: messageErreur(e) }),
+    onSuccess: (r) => { client.setQueryData(["config-orchestrateur"], r); notifierSucces(r.modeAuto ? "Prise en charge automatique activée" : "Prise en charge automatique désactivée") },
+    onError: (e) => notifierErreur(e, "Réglage de la prise en charge automatique"),
   })
 
   const connectes = new Map((capteurs.data ?? []).map((c) => [c.patientId, c]))
@@ -57,15 +57,15 @@ export function PageScenarios() {
   return (
     <>
       <PageHeader
-        titre="Scénarios patients"
-        description="Faites jouer un épisode clinique au capteur d'un patient. La consigne part en gRPC vers le capteur ; l'alerte qui en résulte déclenche le workflow d'urgence comme en situation réelle."
+        titre="Exercices d'urgence"
+        description="Vérifiez la chaîne d'alerte de bout en bout : le dispositif d'un patient simule un épisode clinique, et la prise en charge se déroule comme en situation réelle."
       />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Card>
           <CardHeader>
-            <CardTitle>Lancer un scénario</CardTitle>
-            <CardDescription>{capteurs.data ? `${capteurs.data.length} capteurs connectés à la centrale de télémétrie.` : "Recherche des capteurs connectés…"}</CardDescription>
+            <CardTitle>Lancer un exercice</CardTitle>
+            <CardDescription>{capteurs.data ? `${capteurs.data.length} dispositifs de télésurveillance connectés.` : "Recherche des dispositifs connectés…"}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-6">
             <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_10rem]">
@@ -77,13 +77,13 @@ export function PageScenarios() {
                     <SelectContent>
                       <SelectGroup>
                         {patients.data.map((p) => (
-                          <SelectItem key={p.id} value={p.id}>{p.nom} — {p.id}{connectes.has(p.id) ? "" : " (capteur hors ligne)"}</SelectItem>
+                          <SelectItem key={p.id} value={p.id}>{p.nom}{connectes.has(p.id) ? "" : " (dispositif hors ligne)"}</SelectItem>
                         ))}
                       </SelectGroup>
                     </SelectContent>
                   </Select>
                 )}
-                <FieldDescription>{connectes.has(patientId) ? `Capteur ${connectes.get(patientId)!.capteurId} en ligne.` : "Ce capteur est hors ligne : le scénario sera refusé."}</FieldDescription>
+                <FieldDescription>{connectes.has(patientId) ? "Dispositif connecté." : "Le dispositif de ce patient est hors ligne : choisissez un autre patient."}</FieldDescription>
               </Field>
               <Field>
                 <FieldLabel htmlFor="duree">Durée</FieldLabel>
@@ -110,7 +110,7 @@ export function PageScenarios() {
           <CardFooter className="justify-end">
             <Button size="lg" disabled={lancer.isPending || !connectes.has(patientId)} onClick={() => lancer.mutate()}>
               {lancer.isPending ? <Spinner data-icon="inline-start" /> : <PlayIcon data-icon="inline-start" />}
-              Lancer « {choisi.titre} »
+              Lancer l'exercice « {choisi.titre} »
             </Button>
           </CardFooter>
         </Card>
@@ -119,7 +119,7 @@ export function PageScenarios() {
           <Card>
             <CardHeader>
               <CardTitle>Prise en charge automatique</CardTitle>
-              <CardDescription>Quand elle est active, chaque alerte critique lance le workflow d'urgence sans intervention humaine.</CardDescription>
+              <CardDescription>Quand elle est active, chaque alerte critique déclenche la prise en charge sans attendre une intervention humaine.</CardDescription>
             </CardHeader>
             <CardContent>
               <Field orientation="horizontal" className="justify-between">
@@ -131,10 +131,10 @@ export function PageScenarios() {
           <Card>
             <CardHeader>
               <CardTitle>Interventions récentes</CardTitle>
-              <CardDescription>Suivez le scénario étape par étape.</CardDescription>
+              <CardDescription>Suivez l'exercice étape par étape.</CardDescription>
             </CardHeader>
             <CardContent>
-              {!workflows.length ? <p className="text-sm text-muted-foreground">Aucune intervention depuis le démarrage de l'orchestrateur.</p> : (
+              {!workflows.length ? <p className="text-sm text-muted-foreground">Aucune intervention récente.</p> : (
                 <ul className="flex flex-col divide-y">
                   {workflows.slice(0, 6).map((w) => (
                     <li key={w.id} className="flex flex-col gap-1.5 py-2.5 first:pt-0 last:pb-0">
@@ -142,8 +142,8 @@ export function PageScenarios() {
                         <Link to={`/interventions/${w.id}`} className="font-medium hover:text-primary hover:underline">{w.patient}</Link>
                         <BadgeWorkflow statut={w.statut} />
                       </div>
-                      <span className="text-xs text-muted-foreground">{heure(w.debut)}{w.triage ? ` · ${LIBELLE_DECISION[w.triage.decision]}` : ""}{w.dureeMs ? ` · ${w.dureeMs} ms` : ""}</span>
-                      <RailCompact etapes={w.etapes} />
+                      <span className="text-xs text-muted-foreground">{heure(w.debut)}{w.triage ? ` · ${LIBELLE_DECISION[w.triage.decision]}` : ""}</span>
+                      <ProgressionIntervention etapes={w.etapes} />
                     </li>
                   ))}
                 </ul>

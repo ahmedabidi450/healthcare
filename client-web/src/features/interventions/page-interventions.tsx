@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { useNavigate, useSearchParams } from "react-router"
 import { ChevronRightIcon, ClockIcon, SirenIcon, TimerIcon, TriangleAlertIcon, AmbulanceIcon } from "lucide-react"
 import { Link } from "react-router"
@@ -21,12 +22,13 @@ export function PageInterventions() {
   const filtre = params.get("statut") ?? "TOUTES"
   const naviguer = useNavigate()
   const q = useToutesFiches()
+  const [maintenant] = useState(() => Date.now())
 
   if (q.isPending) return <EtatChargement lignes={8} />
   if (q.isError) return <EtatErreur erreur={q.error} reessayer={() => void q.refetch()} contexte="Interventions" />
 
   const fiches = q.data
-  const trenteJours = fiches.filter((f) => Date.parse(f.creeLe) > Date.now() - 30 * 86400e3)
+  const trenteJours = fiches.filter((f) => Date.parse(f.creeLe) > maintenant - 30 * 86400e3)
   const delais = trenteJours.map((f) => delaiReponse(etapes(f))).filter((d) => d > 0)
   const delaiMoyen = delais.length ? Math.round(delais.reduce((a, b) => a + b, 0) / delais.length) : null
   const aRegulariser = fiches.filter((f) => f.couverture.statut === "A_REGULARISER").length

@@ -1,7 +1,7 @@
 /**
  * Graphiques du tableau de bord, calculés à partir des données réelles (fiches d'intervention, patients suivis).
  */
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { CadreGraphique, PastilleLegende } from "@/components/indicateurs"
 import type { FicheResume, PatientResume } from "@/features/medecin/requetes"
@@ -13,10 +13,11 @@ const styleInfobulle = { borderRadius: 10, border: "1px solid var(--border)", fo
 
 /** Interventions par jour sur 30 jours, selon la réponse apportée. */
 export function GraphiqueInterventions({ fiches, jours = 30 }: { fiches: FicheResume[]; jours?: number }) {
+  const [maintenant] = useState(() => Date.now())
   const donnees = useMemo(() => {
     const parJour = new Map<string, { jour: string; ambulance: number; rdv: number }>()
     for (let i = jours - 1; i >= 0; i--) {
-      const j = jourISO(new Date(Date.now() - i * 86400e3))
+      const j = jourISO(new Date(maintenant - i * 86400e3))
       parJour.set(j, { jour: j, ambulance: 0, rdv: 0 })
     }
     for (const f of fiches) {
@@ -26,7 +27,7 @@ export function GraphiqueInterventions({ fiches, jours = 30 }: { fiches: FicheRe
       else e.rdv++
     }
     return [...parJour.values()]
-  }, [fiches, jours])
+  }, [fiches, jours, maintenant])
   const total = donnees.reduce((s, d) => s + d.ambulance + d.rdv, 0)
   const ambulances = donnees.reduce((s, d) => s + d.ambulance, 0)
 

@@ -10,7 +10,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useUtilisateur } from "@/features/auth/auth"
-import { messageErreur, requete } from "@/lib/api"
+import { requete } from "@/lib/api"
+import { notifierErreur } from "@/lib/notifier"
 import { dateHeure, heure } from "@/lib/format"
 import type { Ambulance, Mission, Page, StatutMission } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -41,7 +42,7 @@ export function PageMissions() {
     <>
       <PageHeader
         titre="Mes missions"
-        description={moi ? `${moi.indicatif} · ${moi.type} · base ${moi.base}. Mettez à jour votre statut à chaque étape : la régulation et le médecin le voient en direct.` : "Missions de votre équipage."}
+        description={moi ? `${moi.indicatif} · ${moi.type} · base ${moi.base}. Mettez à jour votre statut à chaque étape : la régulation et l'équipe médicale le voient en direct.` : "Missions de votre équipage."}
       />
       {actives.isPending ? <EtatChargement lignes={2} hauteur="h-40" /> : actives.isError ? <EtatErreur erreur={actives.error} reessayer={() => void actives.refetch()} />
         : !actives.data.contenu.length ? (
@@ -67,7 +68,7 @@ export function PageMissions() {
                   <TableRow key={m.id}>
                     <TableCell className="chiffres">{dateHeure(m.creeLe)}</TableCell>
                     <TableCell>{m.patient}</TableCell>
-                    <TableCell>{m.motif}</TableCell>
+                    <TableCell>{libelleAlerte(m.motif.split(" — ")[0])}</TableCell>
                     <TableCell>{m.priorite}</TableCell>
                   </TableRow>
                 ))}
@@ -89,7 +90,7 @@ function CarteMission({ m }: { m: Mission }) {
       toast.success(`Statut mis à jour : ${LIBELLE_MISSION[r.statut]}`)
       void client.invalidateQueries({ queryKey: ["missions"] })
     },
-    onError: (e) => toast.error("Mise à jour impossible", { description: messageErreur(e) }),
+    onError: (e) => notifierErreur(e, "Mise à jour de mission"),
   })
   const [type, mesure] = m.motif.split(" — ")
   return (
