@@ -41,7 +41,8 @@ Les réponses contiennent des liens `_links` (HATEOAS).
 ## Développement local
 
 ```bash
-docker run -d --name sahalink-pg-dev -e POSTGRES_DB=portail_patient -e POSTGRES_USER=rest -e POSTGRES_PASSWORD=rest-demo-2026 -p 55432:5432 postgres:17-alpine
+docker run -d --name sahalink-pg-dev -e POSTGRES_DB=portail_patient -e POSTGRES_USER=rest -e POSTGRES_PASSWORD="$POSTGRES_REST_PASSWORD" -p 55432:5432 postgres:17-alpine
+export PGPASSWORD="$POSTGRES_REST_PASSWORD"   # valeur de votre .env
 npm install
 npm start          # http://localhost:8082/docs
 npm test           # 7 tests unitaires + 5 tests d'intégration (base requise)

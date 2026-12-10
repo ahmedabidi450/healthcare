@@ -1,6 +1,7 @@
 /**
  * Accès PostgreSQL du service SOAP : schéma + peuplement initial depuis seed/donnees-demo.json.
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,13 +10,15 @@ import { calculerFeuille, NOMENCLATURE, signer } from './cnam.js';
 
 const ici = path.dirname(fileURLToPath(import.meta.url));
 const SEED_PATH = process.env.SEED_PATH || path.resolve(ici, '../../seed/donnees-demo.json');
-export const CLE_SIGNATURE = process.env.SOAP_SIGNING_KEY || 'cle-signature-feuilles-demo';
+/** Clé HMAC des feuilles de soins : fournie par l'environnement (.env). À défaut, clé éphémère (les feuilles émises
+ *  avant un redémarrage ne pourraient plus être vérifiées). */
+export const CLE_SIGNATURE = process.env.SOAP_SIGNING_KEY || crypto.randomBytes(32).toString('hex');
 
 pg.types.setTypeParser(1082, (v) => v);           // DATE -> 'AAAA-MM-JJ'
 pg.types.setTypeParser(1700, (v) => Number(v));   // NUMERIC -> number
 
 export const pool = new pg.Pool({
-  connectionString: process.env.DATABASE_URL || 'postgres://soap:soap-demo-2026@localhost:55433/dossier_assurance',
+  connectionString: process.env.DATABASE_URL || 'postgres://soap@localhost:55433/dossier_assurance' /* mot de passe : PGPASSWORD */,
   max: 10,
 });
 

@@ -292,7 +292,8 @@ Contrôles : validation champ par champ (400 avec le détail), e-mail déjà uti
 
 - Patients identifiés par un **IPP** (identifiant permanent du patient, 9 chiffres), comme dans un vrai
   hôpital. L'IPP sert aux échanges entre services mais **n'est jamais affiché** à l'utilisateur.
-- Comptes de connexion nominatifs (`prenom.nom`). Mot de passe commun : `Demo2026!`.
+- Comptes de connexion nominatifs (`prenom.nom`). Mot de passe commun : valeur `DEMO_PASSWORD` du fichier `.env`.
+- **Aucun secret dans le dépôt** : mots de passe et clés sont générés localement dans `.env` (`node scripts/generer-env.mjs`).
 - Jeu de données cohérent sur 30 jours (20 patients, 5 médecins, 3 services, 4 ambulances, 75 rendez-vous,
   18 interventions passées), généré par [`seed/generer_seed.py`](../seed/generer_seed.py) — **données fictives**.
 

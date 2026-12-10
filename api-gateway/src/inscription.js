@@ -12,7 +12,7 @@ import crypto from 'node:crypto';
 import { COMPTES, COMPTES_LOCAUX, configKeycloak, connecter, ErreurAuth, MODE } from './auth.js';
 
 const REST_URL = process.env.REST_URL || 'http://localhost:8082';
-const SECRET_SERVICE = process.env.KEYCLOAK_GATEWAY_SECRET || 'gateway-inscription-2026';
+const SECRET_SERVICE = process.env.KEYCLOAK_GATEWAY_SECRET;
 const TEL = /^\+216 ?\d{2} ?\d{3} ?\d{3}$/;
 
 /** Contrôles de premier niveau (le portail patient revalide le dossier avec son propre schéma). */
@@ -40,6 +40,7 @@ const normaliser = (s) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCas
 
 // ------------------------------------------------------------------ Keycloak (API d'administration)
 async function jetonService() {
+  if (!SECRET_SERVICE) throw new ErreurAuth(503, 'INSCRIPTION_INDISPONIBLE', "L'inscription en ligne n'est pas configurée (KEYCLOAK_GATEWAY_SECRET)");
   const r = await fetch(`${configKeycloak.oidc}/token`, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },

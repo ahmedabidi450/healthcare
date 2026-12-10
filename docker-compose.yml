@@ -1,7 +1,7 @@
 # =============================================================================
 #  SahaLink — plateforme Smart Healthcare (SOAP, REST, GraphQL, gRPC + orchestrateur + Gateway + client web)
 #
-#  Lancement :   cp .env.example .env   (facultatif : toutes les valeurs ont un défaut)
+#  Lancement :   node scripts/generer-env.mjs   (crée .env avec des secrets aléatoires ; aucun secret n'est versionné)
 #                docker compose up --build
 #  Puis :        client web  http://localhost:4200      API Gateway  http://localhost:8080
 #                MailHog     http://localhost:8025      (e-mails simulés)
@@ -28,7 +28,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_SOAP_DB:-dossier_assurance}
       POSTGRES_USER: ${POSTGRES_SOAP_USER:-soap}
-      POSTGRES_PASSWORD: ${POSTGRES_SOAP_PASSWORD:-soap-demo-2026}
+      POSTGRES_PASSWORD: ${POSTGRES_SOAP_PASSWORD:?POSTGRES_SOAP_PASSWORD manquant, lancez node scripts/generer-env.mjs}
     volumes: [donnees-soap:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
@@ -42,7 +42,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_REST_DB:-portail_patient}
       POSTGRES_USER: ${POSTGRES_REST_USER:-rest}
-      POSTGRES_PASSWORD: ${POSTGRES_REST_PASSWORD:-rest-demo-2026}
+      POSTGRES_PASSWORD: ${POSTGRES_REST_PASSWORD:?POSTGRES_REST_PASSWORD manquant, lancez node scripts/generer-env.mjs}
     volumes: [donnees-rest:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
@@ -67,12 +67,12 @@ services:
     command: ["start-dev", "--import-realm"]
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
-      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-keycloak-admin-2026}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?KEYCLOAK_ADMIN_PASSWORD manquant, lancez node scripts/generer-env.mjs}
       KC_HEALTH_ENABLED: "true"
       KC_HTTP_ENABLED: "true"
       JAVA_OPTS_KC_HEAP: "-Xms256m -Xmx512m"
-      DEMO_PASSWORD: ${DEMO_PASSWORD:-Demo2026!}     # lu par le realm importé (mot de passe des comptes de démo)
-      KEYCLOAK_GATEWAY_SECRET: ${KEYCLOAK_GATEWAY_SECRET:-gateway-inscription-2026}  # secret du compte de service de la Gateway
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?DEMO_PASSWORD manquant, lancez node scripts/generer-env.mjs}  # lu par le realm importé (mot de passe des comptes du jeu de données)
+      KEYCLOAK_GATEWAY_SECRET: ${KEYCLOAK_GATEWAY_SECRET:?KEYCLOAK_GATEWAY_SECRET manquant, lancez node scripts/generer-env.mjs}  # secret du compte de service de la Gateway
     volumes: ["./keycloak/realm-sahalink.json:/opt/keycloak/data/import/realm-sahalink.json:ro"]
     healthcheck:
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
@@ -108,10 +108,10 @@ services:
     image: sahalink/dossier-assurance-soap
     environment:
       PORT: ${SOAP_PORT:-8081}
-      DATABASE_URL: postgres://${POSTGRES_SOAP_USER:-soap}:${POSTGRES_SOAP_PASSWORD:-soap-demo-2026}@postgres-soap:5432/${POSTGRES_SOAP_DB:-dossier_assurance}
+      DATABASE_URL: postgres://${POSTGRES_SOAP_USER:-soap}:${POSTGRES_SOAP_PASSWORD:?POSTGRES_SOAP_PASSWORD manquant, lancez node scripts/generer-env.mjs}@postgres-soap:5432/${POSTGRES_SOAP_DB:-dossier_assurance}
       SOAP_WS_USER: ${SOAP_WS_USER:-sahalink-orchestrateur}
-      SOAP_WS_PASSWORD: ${SOAP_WS_PASSWORD:-ws-demo-2026}
-      SOAP_SIGNING_KEY: ${SOAP_SIGNING_KEY:-cle-signature-feuilles-demo}
+      SOAP_WS_PASSWORD: ${SOAP_WS_PASSWORD:?SOAP_WS_PASSWORD manquant, lancez node scripts/generer-env.mjs}
+      SOAP_SIGNING_KEY: ${SOAP_SIGNING_KEY:?SOAP_SIGNING_KEY manquant, lancez node scripts/generer-env.mjs}
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:${SOAP_PORT:-8081}/health >/dev/null || exit 1"]
       interval: 10s
@@ -128,7 +128,7 @@ services:
     image: sahalink/portail-patient-rest
     environment:
       PORT: ${REST_PORT:-8082}
-      DATABASE_URL: postgres://${POSTGRES_REST_USER:-rest}:${POSTGRES_REST_PASSWORD:-rest-demo-2026}@postgres-rest:5432/${POSTGRES_REST_DB:-portail_patient}
+      DATABASE_URL: postgres://${POSTGRES_REST_USER:-rest}:${POSTGRES_REST_PASSWORD:?POSTGRES_REST_PASSWORD manquant, lancez node scripts/generer-env.mjs}@postgres-rest:5432/${POSTGRES_REST_DB:-portail_patient}
       SIMULATION_MISSIONS: ${SIMULATION_MISSIONS:-true}      # les missions avancent seules (démo), l'équipage peut accélérer
       SIMULATION_ACCELERATION: ${SIMULATION_ACCELERATION:-10}
     healthcheck:
@@ -171,7 +171,7 @@ services:
       GRAPHQL_URL: http://dashboard-medical-graphql:${GRAPHQL_PORT:-4000}/graphql
       GRPC_TELEMETRIE: telemetrie-grpc:${GRPC_PORT:-50051}
       SOAP_WS_USER: ${SOAP_WS_USER:-sahalink-orchestrateur}
-      SOAP_WS_PASSWORD: ${SOAP_WS_PASSWORD:-ws-demo-2026}
+      SOAP_WS_PASSWORD: ${SOAP_WS_PASSWORD:?SOAP_WS_PASSWORD manquant, lancez node scripts/generer-env.mjs}
       CIRCUIT_SEUIL_ECHECS: ${CIRCUIT_SEUIL_ECHECS:-3}
       CIRCUIT_DELAI_REOUVERTURE_MS: ${CIRCUIT_DELAI_REOUVERTURE_MS:-15000}
       RETRY_TENTATIVES: ${RETRY_TENTATIVES:-2}
@@ -207,9 +207,9 @@ services:
       KEYCLOAK_URL: http://keycloak:8080
       KEYCLOAK_REALM: ${KEYCLOAK_REALM:-sahalink}
       KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID:-sahalink-web}
-      KEYCLOAK_GATEWAY_SECRET: ${KEYCLOAK_GATEWAY_SECRET:-gateway-inscription-2026}
-      JWT_SECRET: ${JWT_SECRET:-change-me-local-jwt-secret-2026}
-      DEMO_PASSWORD: ${DEMO_PASSWORD:-Demo2026!}
+      KEYCLOAK_GATEWAY_SECRET: ${KEYCLOAK_GATEWAY_SECRET:?KEYCLOAK_GATEWAY_SECRET manquant, lancez node scripts/generer-env.mjs}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET manquant, lancez node scripts/generer-env.mjs}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?DEMO_PASSWORD manquant, lancez node scripts/generer-env.mjs}
       CORS_ORIGINS: http://localhost:${CLIENT_WEB_PORT:-4200},http://127.0.0.1:${CLIENT_WEB_PORT:-4200},http://localhost:5173
     depends_on:
       orchestrateur-urgence: { condition: service_healthy }
@@ -247,7 +247,7 @@ services:
     profiles: [observabilite]
     environment:
       GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-grafana-demo-2026}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?GRAFANA_PASSWORD manquant, lancez node scripts/generer-env.mjs}
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
       GF_PLUGINS_PREINSTALL_DISABLED: "true"

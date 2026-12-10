@@ -74,7 +74,7 @@ collection = {
     "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{jeton}}", "type": "string"}]},
     "variable": [
         {"key": "baseUrl", "value": "http://localhost:8080"},
-        {"key": "motDePasse", "value": "Demo2026!"},
+        {"key": "motDePasse", "value": ""},
         {"key": "jeton", "value": ""},
         {"key": "rdvId", "value": ""},
         {"key": "creneau", "value": ""},

@@ -9,8 +9,8 @@ GraphQL, SOAP (dont les fautes `PatientInconnuFault` et `DroitsExpiresFault`), o
 Chaque dossier commence par une connexion qui enregistre le jeton dans la variable `jeton`.
 
 ```bash
-npx newman run docs/tests/SahaLink.postman_collection.json                    # Gateway sur 8080
-npx newman run docs/tests/SahaLink.postman_collection.json --env-var baseUrl=http://localhost:8088
+npx newman run docs/tests/SahaLink.postman_collection.json --env-var motDePasse=<DEMO_PASSWORD de .env>   # Gateway sur 8080
+npx newman run docs/tests/SahaLink.postman_collection.json --env-var motDePasse=<DEMO_PASSWORD de .env> --env-var baseUrl=http://localhost:8088
 ```
 
 Régénérer la collection : `python docs/tests/generer_postman.py`.

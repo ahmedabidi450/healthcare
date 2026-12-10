@@ -18,7 +18,9 @@ const ici = path.dirname(fileURLToPath(import.meta.url));
 const CONTRAT = path.resolve(ici, '../contrat');
 const PORT = Number(process.env.PORT || 8081);
 const WS_USER = process.env.SOAP_WS_USER || 'sahalink-orchestrateur';
-const WS_PASSWORD = process.env.SOAP_WS_PASSWORD || 'ws-demo-2026';
+// Sans mot de passe configuré, aucun appel de service à service n'est accepté (refus par défaut).
+const WS_PASSWORD = process.env.SOAP_WS_PASSWORD || null;
+if (!WS_PASSWORD) console.warn(JSON.stringify({ niveau: 'warn', service: 'dossier-assurance-soap', message: 'SOAP_WS_PASSWORD absent : les appels WS-Security seront refusés' }));
 const ROLES_AUTORISES = ['ADMIN', 'MEDECIN'];
 
 await initialiser();
@@ -59,7 +61,7 @@ const serveur = app.listen(PORT, () => {
     if (ROLES_AUTORISES.includes(role)) return true;
     const jeton = securite?.UsernameToken;
     const mdp = jeton && (typeof jeton.Password === 'object' ? jeton.Password.$value : jeton.Password);
-    return !!jeton && jeton.Username === WS_USER && mdp === WS_PASSWORD;
+    return !!jeton && !!WS_PASSWORD && jeton.Username === WS_USER && mdp === WS_PASSWORD;
   };
   soapServeur.on('request', (_xml, operation) => journal('requête SOAP', { operation }));
   soapServeur.log = (type, donnees) => { if (type === 'error') console.error(JSON.stringify({ niveau: 'error', service: 'dossier-assurance-soap', message: String(donnees) })); };

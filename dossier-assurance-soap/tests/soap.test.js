@@ -6,6 +6,9 @@ import assert from 'node:assert/strict';
 import { before, describe, test } from 'node:test';
 import soap from 'soap';
 
+// Identifiants WS-Security : variables d'environnement, sinon fichier .env du projet
+if (!process.env.SOAP_WS_PASSWORD) { try { process.loadEnvFile(new URL('../../.env', import.meta.url)); } catch { /* pas de .env */ } }
+
 const URL_SERVICE = process.env.SOAP_URL || 'http://localhost:8081';
 let disponible = true;
 try {
@@ -14,7 +17,7 @@ try {
   disponible = false;
 }
 
-const securite = () => new soap.WSSecurity(process.env.SOAP_WS_USER || 'sahalink-orchestrateur', process.env.SOAP_WS_PASSWORD || 'ws-demo-2026', { passwordType: 'PasswordText', hasTimeStamp: false });
+const securite = () => new soap.WSSecurity(process.env.SOAP_WS_USER || 'sahalink-orchestrateur', process.env.SOAP_WS_PASSWORD, { passwordType: 'PasswordText', hasTimeStamp: false });
 
 /** Extrait le nom de la faute métier présente dans <detail>. */
 const nomFaute = (e) => {

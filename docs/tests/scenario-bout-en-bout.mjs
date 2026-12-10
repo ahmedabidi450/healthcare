@@ -12,7 +12,10 @@
  */
 const GW = (process.argv[2] ?? 'http://localhost:8080').replace(/\/$/, '');
 const PATIENT = process.argv[3] ?? '155765080';
-const MDP = process.env.DEMO_PASSWORD ?? 'Demo2026!';
+// Mot de passe des comptes de démonstration : variable DEMO_PASSWORD, sinon lu dans le fichier .env du projet
+if (!process.env.DEMO_PASSWORD) { try { process.loadEnvFile(new URL('../../.env', import.meta.url)); } catch { /* pas de .env */ } }
+const MDP = process.env.DEMO_PASSWORD;
+if (!MDP) { console.error('DEMO_PASSWORD manquant : définissez-le dans .env (node scripts/generer-env.mjs)'); process.exit(1); }
 
 let echecs = 0;
 const ok = (cond, message) => {

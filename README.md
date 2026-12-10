@@ -16,6 +16,7 @@ Prérequis : Docker Desktop (8 Go de mémoire recommandés).
 
 ```bash
 git clone <dépôt> smart-healthcare-soc && cd smart-healthcare-soc
+node scripts/generer-env.mjs       # crée .env avec des secrets aléatoires et affiche le mot de passe des comptes
 docker compose up --build          # premier lancement : 5 à 10 minutes (images et dépendances)
 ```
 
@@ -32,7 +33,7 @@ docker compose up --build          # premier lancement : 5 à 10 minutes (images
 Observabilité (facultatif) : `docker compose --profile observabilite up --build` puis Prometheus http://localhost:9090
 et Grafana http://localhost:3000 (tableau de bord « SahaLink — plateforme »).
 
-### Comptes de démonstration (mot de passe `Demo2026!`)
+### Comptes de démonstration (mot de passe : valeur `DEMO_PASSWORD` de votre `.env`, affichée par `node scripts/generer-env.mjs`)
 
 L'interface est présentée comme un produit en exploitation : aucun libellé technique (protocoles, services, identifiants internes) ni mention de démonstration. Pour afficher la liste des comptes sur l'écran de connexion, construire le client avec `VITE_ACCES_RAPIDE=true` (variable `.env`, transmise au build).
 
@@ -47,7 +48,12 @@ Un patient peut aussi **créer son espace** depuis la page de connexion (« Cré
 
 ### Configuration
 
-Toutes les valeurs (ports, URL, secrets) ont un défaut ; pour les changer : `cp .env.example .env`.
+Les ports et URL ont une valeur par défaut. **Aucun secret n'est versionné** : mots de passe des bases, de Keycloak,
+WS-Security, clé de signature HMAC, secret JWT et secret du compte de service sont générés dans `.env` par
+`node scripts/generer-env.mjs` (le démarrage s'arrête avec un message clair s'il en manque un).
+
+**Renouveler les secrets** (par exemple après une fuite) : `node scripts/generer-env.mjs --renouveler`, puis
+`docker compose down -v && docker compose up -d --build` (les bases sont recréées avec les nouveaux mots de passe).
 - Port 8080 déjà pris sur la machine : `GATEWAY_PORT=8088` et `VITE_API_URL=http://localhost:8088` dans `.env`.
 - Antivirus ou proxy qui inspecte le HTTPS (erreur « unable to verify the first certificate » pendant le build) :
   déposer son certificat racine dans [`.certs/`](.certs/README.md).
@@ -142,7 +148,7 @@ smart-healthcare-soc/
 | Niveau | Commande | Contenu |
 |---|---|---|
 | Unitaires et intégration par service | `npm test` dans chaque service Node, `pytest` dans `telemetrie-grpc` | règles NEWS2 et seuils, taux CNAM, créneaux, disjoncteur, triage, règles d'accès ; intégration PostgreSQL, vrai client SOAP, GraphQL + WebSocket |
-| API (Postman) | `npx newman run docs/tests/SahaLink.postman_collection.json` | 46 requêtes, 58 assertions à travers la Gateway |
+| API (Postman) | `npx newman run docs/tests/SahaLink.postman_collection.json --env-var motDePasse=<DEMO_PASSWORD>` | 46 requêtes, 58 assertions à travers la Gateway |
 | SOAP (SoapUI) | importer `docs/tests/SahaLink-soapui-project.xml` | les 6 opérations et les fautes métier |
 | Bout en bout | `node docs/tests/scenario-bout-en-bout.mjs http://localhost:8080` | scénario complet vérifié dans chaque service |
 

@@ -17,7 +17,7 @@ s
 | Équipe ambulance (`ambulancier.nour1`) | Mes missions (avancement du statut), surveillance | REST, SSE |
 | Administration (`admin.facturation`) | État de la plateforme, assurance CNAM (droits, feuilles de soins, historique, comparaison), scénarios de démo, pannes et résilience | SOAP (vraies enveloppes XML), REST, orchestrateur |
 
-Mot de passe des comptes de démonstration : `Demo2026!` (variable `DEMO_PASSWORD`).
+Mot de passe des comptes de démonstration : variable `DEMO_PASSWORD` du fichier `.env` (généré par `node scripts/generer-env.mjs`).
 
 ## Système de design
 

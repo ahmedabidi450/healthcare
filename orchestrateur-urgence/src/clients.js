@@ -19,7 +19,7 @@ export const CONFIG = {
   graphqlUrl: process.env.GRAPHQL_URL || 'http://localhost:4000/graphql',
   grpcAdresse: process.env.GRPC_TELEMETRIE || 'localhost:50051',
   wsUser: process.env.SOAP_WS_USER || 'sahalink-orchestrateur',
-  wsPassword: process.env.SOAP_WS_PASSWORD || 'ws-demo-2026',
+  wsPassword: process.env.SOAP_WS_PASSWORD ?? '',
   timeoutMs: Number(process.env.APPEL_TIMEOUT_MS || 2500),
 };
 

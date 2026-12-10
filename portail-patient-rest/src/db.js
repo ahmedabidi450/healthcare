@@ -15,7 +15,7 @@ const SEED_PATH = process.env.SEED_PATH || path.resolve(ici, '../../seed/donnees
 pg.types.setTypeParser(1082, (v) => v);
 
 export const pool = new pg.Pool({
-  connectionString: process.env.DATABASE_URL || 'postgres://rest:rest-demo-2026@localhost:55432/portail_patient',
+  connectionString: process.env.DATABASE_URL || 'postgres://rest@localhost:55432/portail_patient' /* mot de passe : PGPASSWORD */,
   max: 10,
 });
 

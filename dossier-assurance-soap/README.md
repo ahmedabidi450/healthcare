@@ -38,7 +38,8 @@ Service 1 de SahaLink : système « legacy » institutionnel interfacé avec la 
 ## Développement local
 
 ```bash
-docker run -d --name sahalink-pg-soap-dev -e POSTGRES_DB=dossier_assurance -e POSTGRES_USER=soap -e POSTGRES_PASSWORD=soap-demo-2026 -p 55433:5432 postgres:17-alpine
+docker run -d --name sahalink-pg-soap-dev -e POSTGRES_DB=dossier_assurance -e POSTGRES_USER=soap -e POSTGRES_PASSWORD="$POSTGRES_SOAP_PASSWORD" -p 55433:5432 postgres:17-alpine
+export PGPASSWORD="$POSTGRES_SOAP_PASSWORD" SOAP_WS_PASSWORD SOAP_SIGNING_KEY   # valeurs de votre .env
 npm install
 npm start      # WSDL : http://localhost:8081/soap/dossier?wsdl
 npm test       # 7 tests unitaires (règles CNAM) + 6 tests d'intégration avec un vrai client SOAP

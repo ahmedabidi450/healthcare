@@ -28,9 +28,11 @@ const EMETTEUR = `${KC_URL}/realms/${REALM}`;
 const OIDC = `${EMETTEUR}/protocol/openid-connect`;
 const jwks = MODE === 'keycloak' ? createRemoteJWKSet(new URL(`${OIDC}/certs`)) : null;
 
-const SECRET_LOCAL = new TextEncoder().encode(process.env.JWT_SECRET || 'change-me-local-jwt-secret-2026');
+// Mode local : secret fourni par l'environnement, sinon secret éphémère (les sessions ne survivent pas au redémarrage)
+const SECRET_LOCAL = process.env.JWT_SECRET ? new TextEncoder().encode(process.env.JWT_SECRET) : crypto.randomBytes(32);
 const DUREE_LOCALE_S = 3600;
-const MDP_DEMO = process.env.DEMO_PASSWORD || 'Demo2026!';
+// Mot de passe des comptes du jeu de données en mode local ; sans lui, ces comptes sont désactivés
+const MDP_DEMO = process.env.DEMO_PASSWORD || crypto.randomBytes(24).toString('base64url');
 const sel = crypto.randomBytes(16);
 const empreinteDemo = crypto.scryptSync(MDP_DEMO, sel, 32);
 
