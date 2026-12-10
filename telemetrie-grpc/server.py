@@ -85,8 +85,8 @@ class Centrale(pb_grpc.TelemetrieServiceServicer):
         if principale is None and self.ia.est_anomalie(m.patient_id):
             # Le modèle IA repère une dérive avant tout seuil : alerte INFO d'anticipation
             if self.dedup.doit_emettre(m.patient_id, INFO, time.monotonic()):
-                self._emettre(m, INFO, "DERIVE_DETECTEE_IA", f"score {m.score_anomalie:.2f}",
-                              "Dérive inhabituelle des constantes détectée par le modèle (Isolation Forest)", pb.MODELE_IA)
+                self._emettre(m, INFO, "DERIVE_DETECTEE_IA", "Tendance atypique",
+                              "Évolution inhabituelle par rapport au profil habituel du patient", pb.MODELE_IA)
                 emises += 1
         elif self.dedup.doit_emettre(m.patient_id, ev.niveau, time.monotonic()) and principale:
             autres = [a.message for a in ev.anomalies if a is not principale and a.niveau >= ALERTE]

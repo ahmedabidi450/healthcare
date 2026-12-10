@@ -61,8 +61,8 @@ export function trier(alerte, mesures = [], { echelle2 = false } = {}) {
   if (!conduiteATenir.length) conduiteATenir.push('Surveillance rapprochée, réévaluation des constantes à 15 minutes');
 
   const justification = majeur && score < 7
-    ? `Événement majeur (${libelleAlerte(alerte.type).toLowerCase()}) : ambulance malgré un NEWS2 de ${score}`
-    : `NEWS2 ${score} (pire des ${recentes.length || 1} dernières mesures) : risque ${LIBELLE_RISQUE[niveauRisque]}`;
+    ? `${libelleAlerte(alerte.type)} : envoi d'une ambulance quel que soit le score (NEWS2 ${score}).`
+    : `Score NEWS2 de ${score} sur les dernières mesures : risque ${LIBELLE_RISQUE[niveauRisque]}.`;
   return { score, niveauRisque, decision, priorite, conduiteATenir, justification };
 }
 

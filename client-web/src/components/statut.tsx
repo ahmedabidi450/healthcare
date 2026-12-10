@@ -17,7 +17,7 @@ const RISQUE: Record<NiveauRisque, { libelle: string; variante: "critique" | "al
   ELEVE: { libelle: "Risque élevé", variante: "critique" },
   MOYEN: { libelle: "Risque moyen", variante: "alerte" },
   FAIBLE: { libelle: "Risque faible", variante: "stable" },
-  INCONNU: { libelle: "Pas de mesure", variante: "outline" },
+  INCONNU: { libelle: "Non évalué", variante: "outline" },
 }
 
 export function BadgeRisque({ niveau, score }: { niveau: NiveauRisque; score?: number | null }) {
@@ -58,7 +58,7 @@ export const LIBELLE_MISSION: Record<StatutMission, string> = {
   ENGAGEE: "Engagée",
   SUR_PLACE: "Sur place",
   TRANSPORT: "Transport",
-  ARRIVEE_HOPITAL: "Arrivée à l'hôpital",
+  ARRIVEE_HOPITAL: "À l'hôpital",
   CLOTUREE: "Clôturée",
 }
 export const BadgeMission = ({ statut }: { statut: StatutMission }) => (
@@ -67,11 +67,11 @@ export const BadgeMission = ({ statut }: { statut: StatutMission }) => (
 
 export const LIBELLE_ETAPE: Record<StatutEtape, string> = {
   EN_COURS: "En cours",
-  SUCCES: "Réussie",
-  DEGRADE: "Mode dégradé",
-  AVERTISSEMENT: "Avertissement",
+  SUCCES: "Terminée",
+  DEGRADE: "Différée",
+  AVERTISSEMENT: "À régulariser",
   IGNORE: "Sans objet",
-  ECHEC: "Échec",
+  ECHEC: "Interrompue",
 }
 
 export const LIBELLE_SERVICE: Record<string, string> = {
@@ -96,7 +96,8 @@ export const LIBELLE_TYPE_ALERTE: Record<string, string> = {
   CONFUSION: "Confusion",
   DETERIORATION_NEWS2: "Dégradation du score",
   SURVEILLANCE_NEWS2: "Constantes à surveiller",
-  DERIVE_DETECTEE_IA: "Dérive détectée (IA)",
+  EPISODE_MODERE: "Épisode modéré",
+  DERIVE_DETECTEE_IA: "Tendance inhabituelle",
   DECLENCHEMENT_MANUEL: "Prise en charge manuelle",
 }
 export const libelleAlerte = (type: string) => LIBELLE_TYPE_ALERTE[type] ?? type

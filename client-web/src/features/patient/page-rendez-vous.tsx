@@ -14,11 +14,17 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { TableauDonnees } from "@/components/tableau-donnees"
 import { useRendezVous } from "@/features/patient/requetes"
 import { SelecteurCreneau } from "@/features/patient/selecteur-creneau"
-import { messageErreur, requete } from "@/lib/api"
+import { requete } from "@/lib/api"
+import { notifierErreur } from "@/lib/notifier"
 import { dateHeure, heure, jour } from "@/lib/format"
 import type { RendezVous } from "@/lib/types"
+
+/** Les consultations d'urgence portent un motif technique : on affiche un libellé clair. */
+export const motifLisible = (r: Pick<RendezVous, "motif" | "urgence">) => (r.urgence || r.motif.startsWith("URGENCE") ? "Consultation d'urgence" : r.motif)
 
 const STATUT: Record<RendezVous["statut"], { libelle: string; variante: "info" | "secondary" | "outline" }> = {
   CONFIRME: { libelle: "Confirmé", variante: "info" },
@@ -28,9 +34,10 @@ const STATUT: Record<RendezVous["statut"], { libelle: string; variante: "info" |
 
 export function PageRendezVous() {
   const aVenir = useRendezVous({ aVenir: true, taille: 50 })
-  const tous = useRendezVous({ taille: 50 })
+  const tous = useRendezVous({ taille: 100 })
   const [aModifier, setAModifier] = useState<RendezVous | null>(null)
   const [aAnnuler, setAAnnuler] = useState<RendezVous | null>(null)
+  const [filtreStatut, setFiltreStatut] = useState("TOUS")
   const client = useQueryClient()
 
   const annulation = useMutation({
@@ -40,7 +47,7 @@ export function PageRendezVous() {
       void client.invalidateQueries({ queryKey: ["rendez-vous"] })
       setAAnnuler(null)
     },
-    onError: (e) => toast.error("Annulation impossible", { description: messageErreur(e) }),
+    onError: (e) => notifierErreur(e, "Annulation impossible"),
   })
 
   const passes = (tous.data?.contenu ?? []).filter((r) => new Date(r.debut) < new Date() || r.statut !== "CONFIRME")
@@ -72,8 +79,8 @@ export function PageRendezVous() {
                       <div className="flex flex-col gap-0.5">
                         <p className="font-semibold capitalize">{jour(r.debut)} · <span className="chiffres">{heure(r.debut)}</span></p>
                         <p>{r.medecin} — {LIBELLE_SERVICE[r.service] ?? r.service}</p>
-                        <p className="text-sm text-muted-foreground">{r.motif}</p>
-                        {r.urgence && <Badge variant="alerte" className="mt-1">Consultation d'urgence</Badge>}
+                        <p className="text-sm text-muted-foreground">{motifLisible(r)}</p>
+                        {r.urgence && <Badge variant="alerte" className="mt-1 w-fit">Prioritaire</Badge>}
                       </div>
                     </div>
                     <div className="flex gap-2 sm:shrink-0">
@@ -86,21 +93,37 @@ export function PageRendezVous() {
             )}
         </TabsContent>
         <TabsContent value="historique" className="pt-4">
-          {tous.isPending ? <EtatChargement /> : tous.isError ? <EtatErreur erreur={tous.error} reessayer={() => void tous.refetch()} />
-            : !passes.length ? <EtatVide icone={CalendarXIcon} titre="Pas encore d'historique" description="Vos rendez-vous passés et annulés apparaîtront ici." />
-            : (
-              <ul className="flex flex-col divide-y rounded-lg border bg-card">
-                {passes.map((r) => (
-                  <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                    <div className="flex flex-col">
-                      <span className="chiffres">{dateHeure(r.debut)}</span>
-                      <span className="text-sm text-muted-foreground">{r.medecin} · {r.motif}</span>
-                    </div>
-                    <Badge variant={STATUT[r.statut].variante}>{STATUT[r.statut].libelle}</Badge>
-                  </li>
-                ))}
-              </ul>
-            )}
+          {tous.isPending ? <EtatChargement /> : tous.isError ? <EtatErreur erreur={tous.error} reessayer={() => void tous.refetch()} /> : (
+            <TableauDonnees
+              libelle="Historique des rendez-vous"
+              lignes={passes.filter((r) => filtreStatut === "TOUS" || r.statut === filtreStatut)}
+              cle={(r) => r.id}
+              recherche={(r) => `${r.medecin} ${motifLisible(r)} ${LIBELLE_SERVICE[r.service] ?? ""}`}
+              placeholderRecherche="Rechercher un médecin, un motif…"
+              filtres={
+                <ToggleGroup type="single" variant="outline" size="sm" value={filtreStatut} onValueChange={(v) => setFiltreStatut(v || "TOUS")} aria-label="Filtrer par statut">
+                  <ToggleGroupItem value="TOUS">Tous</ToggleGroupItem>
+                  <ToggleGroupItem value="HONORE">Honorés</ToggleGroupItem>
+                  <ToggleGroupItem value="ANNULE">Annulés</ToggleGroupItem>
+                </ToggleGroup>
+              }
+              vide={{ icone: CalendarXIcon, titre: "Pas encore d'historique", description: "Vos rendez-vous passés et annulés apparaîtront ici." }}
+              colonnes={[
+                { entete: "Date", cellule: (r) => <span className="chiffres">{dateHeure(r.debut)}</span> },
+                { entete: "Médecin", cellule: (r) => <span className="font-medium">{r.medecin}</span> },
+                { entete: "Motif", cellule: (r) => motifLisible(r), className: "whitespace-normal" },
+                { entete: "Service", cellule: (r) => LIBELLE_SERVICE[r.service] ?? r.service, masquer: "lg" },
+                { entete: "Statut", cellule: (r) => <Badge variant={STATUT[r.statut].variante}>{STATUT[r.statut].libelle}</Badge> },
+              ]}
+              carte={(r) => (
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center justify-between gap-2"><span className="chiffres font-medium">{dateHeure(r.debut)}</span><Badge variant={STATUT[r.statut].variante}>{STATUT[r.statut].libelle}</Badge></div>
+                  <span className="text-sm">{r.medecin}</span>
+                  <span className="text-sm text-muted-foreground">{motifLisible(r)}</span>
+                </div>
+              )}
+            />
+          )}
         </TabsContent>
       </Tabs>
 
@@ -140,7 +163,7 @@ function DialogueModification({ rdv, fermer }: { rdv: RendezVous; fermer: () => 
       fermer()
     },
     onError: (e) => {
-      toast.error("Déplacement impossible", { description: messageErreur(e) })
+      notifierErreur(e, "Déplacement impossible")
       void client.invalidateQueries({ queryKey: ["creneaux"] })
     },
   })

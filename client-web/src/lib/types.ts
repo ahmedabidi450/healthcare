@@ -3,6 +3,7 @@ export type Role = "PATIENT" | "MEDECIN" | "ADMIN" | "AMBULANCIER"
 export interface Utilisateur {
   identifiant: string
   nom: string
+  fonction?: string | null
   role: Role
   patientId: string | null
   medecinId: string | null

@@ -3,11 +3,14 @@ import { useForm } from "react-hook-form"
 import { Link, useNavigate, useParams } from "react-router"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { ActivityIcon, BellOffIcon, CheckIcon, ClipboardPlusIcon, HistoryIcon, PillIcon, RadioIcon, SirenIcon, UserRoundXIcon } from "lucide-react"
+import { ActivityIcon, ArrowLeftIcon, BellOffIcon, CalendarXIcon, CheckIcon, ChevronRightIcon, ClipboardPlusIcon, HistoryIcon, PillIcon, RadioIcon, SirenIcon, UserRoundXIcon } from "lucide-react"
 import { toast } from "sonner"
 import { z } from "zod"
 import { EtatChargement, EtatErreur, EtatVide } from "@/components/etats"
-import { PageHeader } from "@/components/page-header"
+import { TableauDonnees } from "@/components/tableau-donnees"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useRendezVousFiltres } from "@/features/patient/requetes"
 import { BadgeFiche, BadgeNiveau, BadgeRisque, LIBELLE_DECISION, libelleAlerte } from "@/components/statut"
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -23,9 +26,10 @@ import { GraphiqueConstantes, GrilleVitals } from "@/components/vitals"
 import { useUtilisateur } from "@/features/auth/auth"
 import { useLive } from "@/features/live/live"
 import { useDossier, type DossierPatient } from "@/features/medecin/requetes"
-import { messageErreur, requete } from "@/lib/api"
+import { requete } from "@/lib/api"
+import { notifierErreur } from "@/lib/notifier"
 import { useFlux } from "@/lib/flux"
-import { date, dateHeure, heureSec, ilYA } from "@/lib/format"
+import { date, dateHeure, heureSec, ilYA, initiales } from "@/lib/format"
 import { gql } from "@/lib/graphql"
 import type { Constante, MesureLive, Workflow } from "@/lib/types"
 
@@ -40,113 +44,163 @@ export function PageDossier() {
   const u = useUtilisateur()
 
   if (dossier.isPending) return <EtatChargement lignes={8} hauteur="h-16" />
-  if (dossier.isError) return <EtatErreur erreur={dossier.error} reessayer={() => void dossier.refetch()} />
-  if (!dossier.data) return <EtatVide icone={UserRoundXIcon} titre="Patient introuvable" description={`Aucun patient ne porte l'identifiant ${id}.`} action={<Button asChild><Link to="/medecin/patients">Revenir à la liste</Link></Button>} />
+  if (dossier.isError) return <EtatErreur erreur={dossier.error} reessayer={() => void dossier.refetch()} contexte="Dossier patient" />
+  if (!dossier.data) return <EtatVide icone={UserRoundXIcon} titre="Dossier introuvable" description="Ce dossier n'existe pas ou n'est plus accessible." action={<Button asChild><Link to="/medecin/patients">Revenir à la liste des patients</Link></Button>} />
   const p = dossier.data
 
   return (
     <>
-      <PageHeader
-        titre={p.nom}
-        description={`${p.id} · ${p.age} ans · ${p.sexe === "F" ? "Femme" : "Homme"} · ${p.service.nom} · groupe ${p.groupeSanguin}`}
-        actions={u.role === "MEDECIN" || u.role === "ADMIN" ? (
-          <>
+      <Button variant="ghost" size="sm" asChild className="-mb-2 self-start text-muted-foreground"><Link to="/medecin/patients"><ArrowLeftIcon data-icon="inline-start" />Patients suivis</Link></Button>
+      <header className="flex flex-col gap-5 rounded-xl border bg-card p-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-center gap-4">
+          <Avatar className="size-14">
+            <AvatarFallback className="bg-secondary text-lg font-semibold text-secondary-foreground">{initiales(p.nom)}</AvatarFallback>
+          </Avatar>
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <h1 className="text-2xl font-semibold tracking-tight">{p.nom}</h1>
+            <p className="text-sm text-muted-foreground">
+              {p.age} ans · {p.sexe === "F" ? "Femme" : "Homme"} · Groupe {p.groupeSanguin} · {p.service.nom} · Dossier <span className="chiffres">{p.id}</span>
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <BadgeRisque niveau={p.niveauRisque} score={p.scoreNews2} />
+              {p.capteurConnecte ? <Badge variant="stable"><RadioIcon />Dispositif connecté</Badge> : <Badge variant="outline">Dispositif hors ligne</Badge>}
+              {p.medecinTraitant && <Badge variant="secondary">Suivi par {p.medecinTraitant.nom}</Badge>}
+            </div>
+          </div>
+        </div>
+        {(u.role === "MEDECIN" || u.role === "ADMIN") && (
+          <div className="flex flex-wrap gap-2">
             <DialogueSaisie patientId={p.id} />
             <BoutonPriseEnCharge patient={p} />
-          </>
-        ) : null}
-      >
-        <div className="flex flex-wrap gap-2 pt-1">
-          <BadgeRisque niveau={p.niveauRisque} score={p.scoreNews2} />
-          {p.capteurConnecte ? <Badge variant="stable"><RadioIcon />Capteur en ligne</Badge> : <Badge variant="outline">Capteur hors ligne</Badge>}
-        </div>
-      </PageHeader>
+          </div>
+        )}
+      </header>
 
-      <ConstantesEnDirect patientId={p.id} initiales={p.dernieresConstantes} />
+      <Tabs defaultValue="synthese" className="gap-5">
+        <TabsList className="flex-wrap">
+          <TabsTrigger value="synthese">Synthèse</TabsTrigger>
+          <TabsTrigger value="soins">Historique de soins</TabsTrigger>
+          <TabsTrigger value="rendez-vous">Rendez-vous</TabsTrigger>
+          <TabsTrigger value="interventions">Interventions{p.fichesIntervention.length ? ` (${p.fichesIntervention.length})` : ""}</TabsTrigger>
+        </TabsList>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        <div className="flex flex-col gap-6">
-          <AlertesPatient dossier={p} />
-          <Card>
-            <CardHeader>
-              <CardTitle>Historique de soins</CardTitle>
-              <CardDescription>Consultations, examens, séjours et interventions, du plus récent au plus ancien.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {!p.historiqueSoins.length ? <EtatVide icone={HistoryIcon} titre="Pas d'historique" description="Aucun soin enregistré pour ce patient." /> : (
-                <ol className="flex flex-col divide-y">
-                  {p.historiqueSoins.map((s) => (
-                    <li key={s.id} className="grid grid-cols-[6.5rem_1fr] gap-3 py-2.5 first:pt-0 last:pb-0">
-                      <span className="chiffres text-sm text-muted-foreground">{date(s.date)}</span>
-                      <div className="flex flex-col">
-                        <span className="font-medium">{s.libelle}</span>
-                        <span className="text-sm text-muted-foreground">{[TYPE_SOIN[s.type] ?? s.type, s.medecin, s.notes].filter(Boolean).join(" · ")}</span>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+        <TabsContent value="synthese" className="flex flex-col gap-6">
+          <ConstantesEnDirect patientId={p.id} initiales={p.dernieresConstantes} />
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+            <AlertesPatient dossier={p} />
+            <div className="flex flex-col gap-6">
+              <Card>
+                <CardHeader><CardTitle>Profil clinique</CardTitle></CardHeader>
+                <CardContent>
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-sm">
+                    <dt className="text-muted-foreground">Pathologies</dt>
+                    <dd className="flex flex-col gap-1">{p.pathologies.map((x, i) => <span key={x}>{x} <span className="chiffres text-muted-foreground">· {p.codesCIM10[i]}</span></span>)}</dd>
+                    <dt className="text-muted-foreground">Antécédents</dt><dd>{p.antecedents}</dd>
+                    <dt className="text-muted-foreground">Médecin traitant</dt><dd>{p.medecinTraitant?.nom ?? "—"}</dd>
+                  </dl>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader><CardTitle>Traitement en cours</CardTitle></CardHeader>
+                <CardContent>
+                  {!p.traitements.length ? <EtatVide compact icone={PillIcon} titre="Aucun traitement" description="Aucune prescription active." /> : (
+                    <ul className="flex flex-col divide-y">
+                      {p.traitements.map((t) => (
+                        <li key={t.medicament} className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0">
+                          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground"><PillIcon className="size-4" aria-hidden /></span>
+                          <div className="flex flex-col">
+                            <span className="font-medium">{t.medicament} <span className="font-normal text-muted-foreground">{t.dosage}</span></span>
+                            <span className="text-sm text-muted-foreground">{t.frequence} · depuis le {date(t.debut)}</span>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </TabsContent>
 
-        <div className="flex flex-col gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Profil clinique</CardTitle>
-              <CardDescription>Médecin traitant : {p.medecinTraitant?.nom ?? "non renseigné"}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-                <dt className="text-muted-foreground">Pathologies</dt>
-                <dd>{p.pathologies.map((x, i) => <span key={x}>{x} <span className="chiffres text-muted-foreground">({p.codesCIM10[i]})</span>{i < p.pathologies.length - 1 ? ", " : ""}</span>)}</dd>
-                <dt className="text-muted-foreground">Antécédents</dt><dd>{p.antecedents}</dd>
-              </dl>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Traitement en cours</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {!p.traitements.length ? <EtatVide icone={PillIcon} titre="Aucun traitement" description="Aucune prescription active." /> : (
-                <ul className="flex flex-col gap-3">
-                  {p.traitements.map((t) => (
-                    <li key={t.medicament} className="flex items-start gap-3">
-                      <PillIcon className="mt-0.5 size-4 shrink-0 text-accent-foreground" aria-hidden />
-                      <div className="flex flex-col">
-                        <span className="font-medium">{t.medicament} <span className="font-normal text-muted-foreground">{t.dosage}</span></span>
-                        <span className="text-sm text-muted-foreground">{t.frequence} · depuis le {date(t.debut)}</span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Interventions d'urgence</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {!p.fichesIntervention.length ? <EtatVide icone={SirenIcon} titre="Aucune intervention" description="Les prises en charge d'urgence de ce patient apparaîtront ici." /> : (
-                <ul className="flex flex-col divide-y">
-                  {p.fichesIntervention.map((f) => (
-                    <li key={f.id} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
-                      <div className="flex flex-col">
-                        <Link to={`/interventions/${f.correlationId}`} className="font-medium hover:text-primary hover:underline">{libelleAlerte(f.typeAlerte)} — {LIBELLE_DECISION[f.decision]}</Link>
-                        <span className="text-sm text-muted-foreground">{dateHeure(f.creeLe)} · NEWS2 {f.scoreNews2}</span>
-                      </div>
-                      <BadgeFiche statut={f.statut} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+        <TabsContent value="soins">
+          <TableauDonnees
+            libelle="Historique de soins"
+            lignes={p.historiqueSoins}
+            cle={(s) => s.id}
+            recherche={(s) => `${s.libelle} ${s.medecin ?? ""} ${TYPE_SOIN[s.type] ?? ""} ${s.notes ?? ""}`}
+            placeholderRecherche="Rechercher un acte, un médecin…"
+            vide={{ icone: HistoryIcon, titre: "Pas d'historique", description: "Aucun soin enregistré pour ce patient." }}
+            colonnes={[
+              { entete: "Date", cellule: (s) => <span className="chiffres">{date(s.date)}</span> },
+              { entete: "Type", cellule: (s) => <Badge variant={s.type === "INTERVENTION_URGENCE" ? "alerte" : "secondary"}>{TYPE_SOIN[s.type] ?? s.type}</Badge> },
+              { entete: "Acte", cellule: (s) => <span className="font-medium">{s.libelle}</span>, className: "whitespace-normal" },
+              { entete: "Praticien", cellule: (s) => s.medecin ?? "—", masquer: "lg" },
+              { entete: "Observations", cellule: (s) => <span className="line-clamp-2 text-muted-foreground">{(s.notes ?? "").replace(/^Diagnostic : /, "")}</span>, className: "whitespace-normal", masquer: "xl" },
+            ]}
+            carte={(s) => (
+              <div className="flex flex-col gap-1">
+                <span className="chiffres text-xs text-muted-foreground">{date(s.date)} · {TYPE_SOIN[s.type] ?? s.type}</span>
+                <span className="font-medium">{s.libelle}</span>
+                <span className="text-sm text-muted-foreground">{s.medecin}</span>
+              </div>
+            )}
+          />
+        </TabsContent>
+
+        <TabsContent value="rendez-vous"><RendezVousPatient patientId={p.id} /></TabsContent>
+
+        <TabsContent value="interventions">
+          <TableauDonnees
+            libelle="Interventions d'urgence"
+            lignes={p.fichesIntervention}
+            cle={(f) => f.id}
+            vide={{ icone: SirenIcon, titre: "Aucune intervention", description: "Les prises en charge d'urgence de ce patient apparaîtront ici." }}
+            colonnes={[
+              { entete: "Date", cellule: (f) => <span className="chiffres">{dateHeure(f.creeLe)}</span> },
+              { entete: "Alerte", cellule: (f) => <span className="flex items-center gap-2"><BadgeNiveau niveau={f.niveauAlerte} />{libelleAlerte(f.typeAlerte)}</span> },
+              { entete: "Réponse", cellule: (f) => LIBELLE_DECISION[f.decision], masquer: "md" },
+              { entete: "Statut", cellule: (f) => <BadgeFiche statut={f.statut} /> },
+            ]}
+            actions={(f) => <Button variant="ghost" size="icon-sm" asChild><Link to={`/interventions/${f.correlationId}`} aria-label="Ouvrir l'intervention"><ChevronRightIcon /></Link></Button>}
+            carte={(f) => (
+              <div className="flex flex-col gap-1">
+                <span className="chiffres text-xs text-muted-foreground">{dateHeure(f.creeLe)}</span>
+                <span className="font-medium">{libelleAlerte(f.typeAlerte)} — {LIBELLE_DECISION[f.decision]}</span>
+                <BadgeFiche statut={f.statut} />
+              </div>
+            )}
+          />
+        </TabsContent>
+      </Tabs>
     </>
+  )
+}
+
+function RendezVousPatient({ patientId }: { patientId: string }) {
+  const q = useRendezVousFiltres({ patientId })
+  if (q.isPending) return <EtatChargement lignes={4} />
+  if (q.isError) return <EtatErreur erreur={q.error} reessayer={() => void q.refetch()} />
+  const STATUT = { CONFIRME: ["À venir", "info"], HONORE: ["Honoré", "secondary"], ANNULE: ["Annulé", "outline"] } as const
+  return (
+    <TableauDonnees
+      libelle="Rendez-vous du patient"
+      lignes={q.data}
+      cle={(r) => r.id}
+      vide={{ icone: CalendarXIcon, titre: "Aucun rendez-vous", description: "Ce patient n'a pas encore de rendez-vous." }}
+      colonnes={[
+        { entete: "Date", cellule: (r) => <span className="chiffres">{dateHeure(r.debut)}</span> },
+        { entete: "Médecin", cellule: (r) => r.medecin },
+        { entete: "Motif", cellule: (r) => (r.urgence ? "Consultation d'urgence" : r.motif), className: "whitespace-normal", masquer: "md" },
+        { entete: "Statut", cellule: (r) => <Badge variant={STATUT[r.statut][1]}>{STATUT[r.statut][0]}</Badge> },
+      ]}
+      carte={(r) => (
+        <div className="flex flex-col gap-1">
+          <span className="chiffres font-medium">{dateHeure(r.debut)}</span>
+          <span className="text-sm">{r.medecin} · {r.urgence ? "Consultation d'urgence" : r.motif}</span>
+          <Badge variant={STATUT[r.statut][1]}>{STATUT[r.statut][0]}</Badge>
+        </div>
+      )}
+    />
   )
 }
 
@@ -170,8 +224,8 @@ function ConstantesEnDirect({ patientId, initiales }: { patientId: string; initi
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><ActivityIcon className="size-5 text-accent-foreground" aria-hidden />Constantes vitales</CardTitle>
         <CardDescription>
-          {derniere ? `Dernière mesure à ${heureSec(derniere.horodatage)} (${derniere.source === "SAISIE" ? "saisie soignante" : "capteur"}) · ` : ""}
-          {etat === "connecte" ? "mise à jour en direct chaque seconde" : "flux en reconnexion"}
+          {derniere ? `Dernière mesure à ${heureSec(derniere.horodatage)}${derniere.source === "SAISIE" ? " (saisie manuelle)" : ""} · ` : ""}
+          {etat === "connecte" ? "actualisation en direct" : "reconnexion en cours…"}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
@@ -181,7 +235,7 @@ function ConstantesEnDirect({ patientId, initiales }: { patientId: string; initi
             <GraphiqueConstantes donnees={serie} />
           </>
         ) : (
-          <EtatVide icone={RadioIcon} titre="Aucune mesure reçue" description="Le capteur de ce patient n'a encore rien transmis. Vérifiez qu'il est connecté, ou saisissez des constantes." />
+          <EtatVide icone={RadioIcon} titre="Aucune mesure récente" description="Le dispositif de ce patient n'a rien transmis récemment. Vérifiez qu'il est connecté, ou saisissez des constantes." />
         )}
       </CardContent>
     </Card>
@@ -202,7 +256,7 @@ function AlertesPatient({ dossier }: { dossier: DossierPatient }) {
       void client.invalidateQueries({ queryKey: ["dossier", dossier.id] })
       toast.success("Alerte acquittée")
     },
-    onError: (e) => toast.error("Acquittement impossible", { description: messageErreur(e) }),
+    onError: (e) => notifierErreur(e, "Acquittement impossible"),
   })
   return (
     <Card>
@@ -245,7 +299,7 @@ function BoutonPriseEnCharge({ patient }: { patient: DossierPatient }) {
       toast.success("Prise en charge lancée", { description: w.triage ? LIBELLE_DECISION[w.triage.decision] : undefined })
       naviguer(`/interventions/${w.id}`)
     },
-    onError: (e) => toast.error("Prise en charge impossible", { description: messageErreur(e) }),
+    onError: (e) => notifierErreur(e, "Prise en charge impossible"),
   })
   return (
     <AlertDialog>
@@ -256,7 +310,7 @@ function BoutonPriseEnCharge({ patient }: { patient: DossierPatient }) {
         <AlertDialogHeader>
           <AlertDialogTitle>Lancer une prise en charge pour {patient.nom} ?</AlertDialogTitle>
           <AlertDialogDescription>
-            Le triage s'appuie sur ses dernières constantes. Selon le risque, un rendez-vous d'urgence est réservé ou une ambulance est envoyée à son domicile, et la couverture CNAM est vérifiée.
+            Le niveau de risque est évalué sur ses dernières constantes. Selon le résultat, une consultation d'urgence est réservée ou une ambulance est envoyée à son domicile ; sa couverture CNAM est vérifiée automatiquement.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -296,7 +350,7 @@ function DialogueSaisie({ patientId }: { patientId: string }) {
       form.reset()
       setOuvert(false)
     },
-    onError: (err) => toast.error("Enregistrement impossible", { description: messageErreur(err) }),
+    onError: (err) => notifierErreur(err, "Enregistrement impossible"),
   })
   const champ = (nom: keyof Saisie, libelle: string, unite: string, pas?: string) => (
     <Field data-invalid={!!e[nom]}>

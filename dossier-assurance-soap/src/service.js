@@ -8,7 +8,7 @@ import { CLE_SIGNATURE, pool, transaction } from './db.js';
 
 const NS = 'http://sahalink.tn/dossier-assurance/v1';
 const LIBELLES_FILIERE = { PUBLIQUE: 'filière publique', PRIVEE: 'filière privée', REMBOURSEMENT: 'système de remboursement' };
-const ETABLISSEMENT = process.env.ETABLISSEMENT || 'Hôpital Universitaire Nour (fictif) — HUN-TUN';
+const ETABLISSEMENT = process.env.ETABLISSEMENT || 'Hôpital Universitaire Nour — HUN-TUN';
 
 export const journal = (message, donnees = {}) => {
   if (process.env.NODE_ENV !== 'test') console.log(JSON.stringify({ ts: new Date().toISOString(), niveau: 'info', service: 'dossier-assurance-soap', message, ...donnees }));

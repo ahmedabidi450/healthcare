@@ -1,10 +1,10 @@
 {
   "_avertissement": "Données entièrement fictives, générées par seed/generer_seed.py. Aucune donnée de santé réelle.",
   "hopital": {
-    "nom": "Hôpital Universitaire Nour (fictif)",
+    "nom": "Hôpital Universitaire Nour",
     "code": "HUN-TUN",
     "ville": "Tunis",
-    "adresse": "Boulevard du 9 Avril, Tunis (adresse fictive)",
+    "adresse": "Boulevard du 9 Avril 1938, Tunis",
     "gps": {
       "lat": 36.8065,
       "lng": 10.1815
@@ -1886,54 +1886,1599 @@
       "identifiant": "dr.chaabane",
       "role": "MEDECIN",
       "nom": "Dr. Ines Chaabane",
+      "fonction": "Cardiologue",
       "medecinId": "M-01"
     },
     {
       "identifiant": "dr.saadaoui",
       "role": "MEDECIN",
       "nom": "Dr. Rym Saadaoui",
+      "fonction": "Pneumologue",
       "medecinId": "M-03"
     },
     {
       "identifiant": "admin.facturation",
       "role": "ADMIN",
-      "nom": "Sonia Belaid (facturation)"
+      "nom": "Sonia Belaid",
+      "fonction": "Responsable administrative et facturation"
     },
     {
       "identifiant": "ambulancier.nour1",
       "role": "AMBULANCIER",
-      "nom": "Dr. Karim Haddad (NOUR 1)",
+      "nom": "Dr. Karim Haddad",
+      "fonction": "Chef d'équipage — NOUR 1",
       "ambulanceId": "AMB-01"
     },
     {
       "identifiant": "p-0001",
       "role": "PATIENT",
       "nom": "Najet Belkhiria",
+      "fonction": "Patient",
       "patientId": "P-0001"
     },
     {
       "identifiant": "p-0002",
       "role": "PATIENT",
       "nom": "Slim Ouertani",
+      "fonction": "Patient",
       "patientId": "P-0002"
     },
     {
       "identifiant": "p-0003",
       "role": "PATIENT",
       "nom": "Saloua Mabrouk",
+      "fonction": "Patient",
       "patientId": "P-0003"
     },
     {
       "identifiant": "p-0004",
       "role": "PATIENT",
       "nom": "Hatem Zitouni",
+      "fonction": "Patient",
       "patientId": "P-0004"
     },
     {
       "identifiant": "p-0005",
       "role": "PATIENT",
       "nom": "Hayet Guesmi",
+      "fonction": "Patient",
       "patientId": "P-0005"
+    }
+  ],
+  "rendezVous": [
+    {
+      "patientId": "P-0001",
+      "medecinId": "M-01",
+      "decalageJours": -106,
+      "heure": "11:30",
+      "statut": "HONORE",
+      "motif": "Holter ECG — résultats"
+    },
+    {
+      "patientId": "P-0001",
+      "medecinId": "M-01",
+      "decalageJours": -136,
+      "heure": "09:00",
+      "statut": "ANNULE",
+      "motif": "Bilan après hospitalisation"
+    },
+    {
+      "patientId": "P-0001",
+      "medecinId": "M-01",
+      "decalageJours": 9,
+      "heure": null,
+      "statut": "CONFIRME",
+      "motif": "Renouvellement du traitement"
+    },
+    {
+      "patientId": "P-0002",
+      "medecinId": "M-02",
+      "decalageJours": -16,
+      "heure": "15:00",
+      "statut": "HONORE",
+      "motif": "Échographie cardiaque"
+    },
+    {
+      "patientId": "P-0002",
+      "medecinId": "M-01",
+      "decalageJours": -80,
+      "heure": "10:30",
+      "statut": "HONORE",
+      "motif": "Renouvellement du traitement"
+    },
+    {
+      "patientId": "P-0002",
+      "medecinId": "M-02",
+      "decalageJours": -40,
+      "heure": "11:30",
+      "statut": "HONORE",
+      "motif": "Contrôle tensionnel"
+    },
+    {
+      "patientId": "P-0002",
+      "medecinId": "M-02",
+      "decalageJours": 11,
+      "heure": null,
+      "statut": "CONFIRME",
+      "motif": "Bilan après hospitalisation"
+    },
+    {
+      "patientId": "P-0002",
+      "medecinId": "M-02",
+      "decalageJours": 7,
+      "heure": null,
+      "statut": "CONFIRME",
+      "motif": "Renouvellement du traitement"
+    },
+    {
+      "patientId": "P-0003",
+      "medecinId": "M-01",
+      "decalageJours": -49,
+      "heure": "14:30",
+      "statut": "ANNULE",
+      "motif": "Renouvellement du traitement"
+    },
+    {
+      "patientId": "P-0003",
+      "medecinId": "M-01",
+      "decalageJours": -47,
+      "heure": "08:30",
+      "statut": "HONORE",
+      "motif": "Holter ECG — résultats"
+    },
+    {
+      "patientId": "P-0003",
+      "medecinId": "M-01",
+      "decalageJours": -6,
+      "heure": "11:00",
+      "statut": "ANNULE",
+      "motif": "Renouvellement du traitement"
+    },
+    {
+      "patientId": "P-0003",
+      "medecinId": "M-01",
+      "decalageJours": -142,
+      "heure": "09:30",
+      "statut": "HONORE",
+      "motif": "Échographie cardiaque"
+    },
+    {
+      "patientId": "P-0004",
+      "medecinId": "M-02",
+      "decalageJours": -89,
+      "heure": "14:00",
+      "statut": "ANNULE",
+      "motif": "Contrôle tensionnel"
+    },
+    {
+      "patientId": "P-0004",
+      "medecinId": "M-02",
+      "decalageJours": -73,
+      "heure": "15:00",
+      "statut": "HONORE",
+      "motif": "Contrôle tensionnel"
+    },
+    {
+      "patientId": "P-0004",
+      "medecinId": "M-02",
+      "decalageJours": 8,
+      "heure": null,
+      "statut": "CONFIRME",
+      "motif": "Bilan après hospitalisation"
+    },
+    {
+      "patientId": "P-0005",
+      "medecinId": "M-01",
+      "decalageJours": -148,
+      "heure": "14:30",
+      "statut": "HONORE",
+      "motif": "Renouvellement du traitement"
+    },
+    {
+      "patientId": "P-0005",
+      "medecinId": "M-02",
+      "decalageJours": -94,
+      "heure": "09:00",
+      "statut": "ANNULE",
+      "motif": "Contrôle tensionnel"
+    },
+    {
+      "patientId": "P-0005",
+      "medecinId": "M-01",
+      "decalageJours": 5,
+      "heure": null,
+      "statut": "CONFIRME",
+      "motif": "Renouvellement du traitement"
+    },
+    {
+      "patientId": "P-0006",
+      "medecinId": "M-02",
+      "decalageJours": -63,
+      "heure": "09:30",
+      "statut": "HONORE",
+      "motif": "Holter ECG — résultats"
+    },
+    {
+      "patientId": "P-0006",
+      "medecinId": "M-02",
+      "decalageJours": -88,
+      "heure": "15:30",
+      "statut": "HONORE",
+      "motif": "Bilan après hospitalisation"
+    },
+    {
+      "patientId": "P-0006",
+      "medecinId": "M-02",
+      "decalageJours": -86,
+      "heure": "09:30",
+      "statut": "HONORE",
+      "motif": "Bilan après hospitalisation"
+    },
+    {
+      "patientId": "P-0006",
+      "medecinId": "M-01",
+      "decalageJours": -95,
+      "heure": "11:00",
+      "statut": "HONORE",
+      "motif": "Holter ECG — résultats"
+    },
+    {
+      "patientId": "P-0006",
+      "medecinId": "M-02",
+      "decalageJours": 4,
+      "heure": null,
+      "statut": "CONFIRME",
+      "motif": "Échographie cardiaque"
+    },
+    {
+      "patientId": "P-0007",
+      "medecinId": "M-01",
+      "decalageJours": -38,
+      "heure": "11:30",
+      "statut": "HONORE",
+      "motif": "Contrôle tensionnel"
+    },
+    {
+      "patientId": "P-0007",
+      "medecinId": "M-02",
+      "decalageJours": -74,
+      "heure": "14:00",
+      "statut": "HONORE",
+      "motif": "Holter ECG — résultats"
+    },
+    {
+      "patientId": "P-0007",
+      "medecinId": "M-01",
+      "decalageJours": -74,
+      "heure": "10:00",
+      "statut": "HONORE",
+      "motif": "Échographie cardiaque"
+    },
+    {
+      "patientId": "P-0007",
+      "medecinId": "M-01",
+      "decalageJours": 2,
+      "heure": null,
+      "statut": "CONFIRME",
+      "motif": "Renouvellement du traitement"
+    },
+    {
+      "patientId": "P-0007",
+      "medecinId": "M-01",
+      "decalageJours": 5,
+      "heure": null,
+      "statut": "CONFIRME",
+      "motif": "Holter ECG — résultats"
+    },
+    {
+      "patientId": "P-0008",
+      "medecinId": "M-04",
+      "decalageJours": -108,
+      "heure": "11:30",
+      "statut": "ANNULE",
+      "motif": "Renouvellement du traitement inhalé"
+    },
+    {
+      "patientId": "P-0008",
+      "medecinId": "M-04",
+      "decalageJours": -92,
+      "heure": "09:00",
+      "statut": "HONORE",
+      "motif": "Bilan annuel BPCO"
+    },
+    {
+      "patientId": "P-0008",
+      "medecinId": "M-04",
+      "decalageJours": -145,
+      "heure": "14:30",
+      "statut": "HONORE",
+      "motif": "Renouvellement du traitement inhalé"
+    },
+    {
+      "patientId": "P-0008",
+      "medecinId": "M-04",
+      "decalageJours": 6,
+      "heure": null,
+      "statut": "CONFIRME",
+      "motif": "Exploration fonctionnelle respiratoire"
+    },
+    {
+      "patientId": "P-0008",
+      "medecinId": "M-04",
+      "decalageJours": 7,
+      "heure": null,
+      "statut": "CONFIRME",
+      "motif": "Contrôle de l'oxygénothérapie"
+    },
+    {
+      "patientId": "P-0009",
+      "medecinId": "M-03",
+      "decalageJours": -74,
+      "heure": "14:30",
+      "statut": "HONORE",
+      "motif": "Contrôle de l'oxygénothérapie"
+    },
+    {
+      "patientId": "P-0009",
+      "medecinId": "M-04",
+      "decalageJours": -112,
+      "heure": "14:00",
+      "statut": "HONORE",
+      "motif": "Bilan annuel BPCO"
+    },
+    {
+      "patientId": "P-0009",
+      "medecinId": "M-03",
+      "decalageJours": 1,
+      "heure": null,
+      "statut": "CONFIRME",
+      "motif": "Exploration fonctionnelle respiratoire"
+    },
+    {
+      "patientId": "P-0010",
+      "medecinId": "M-04",
+      "decalageJours": -36,
+      "heure": "15:30",
+      "statut": "HONORE",
+      "motif": "Renouvellement du traitement inhalé"
+    },
+    {
+      "patientId": "P-0010",
+      "medecinId": "M-04",
+      "decalageJours": -10,
+      "heure": "10:00",
+      "statut": "HONORE",
+      "motif": "Suivi après exacerbation"
+    },
+    {
+      "patientId": "P-0010",
+      "medecinId": "M-04",
+      "decalageJours": 10,
+      "heure": null,
+      "statut": "CONFIRME",
+      "motif": "Renouvellement du traitement inhalé"
+    },
+    {
+      "patientId": "P-0011",
+      "medecinId": "M-03",
+      "decalageJours": -148,
+      "heure": "10:00",
+      "statut": "HONORE",
+      "motif": "Exploration fonctionnelle respiratoire"
+    },
+    {
+      "patientId": "P-0011",
+      "medecinId": "M-03",
+      "decalageJours": -45,
+      "heure": "11:00",
+      "statut": "HONORE",
+      "motif": "Bilan annuel BPCO"
+    },
+    {
+      "patientId": "P-0012",
+      "medecinId": "M-04",
+      "decalageJours": -49,
+      "heure": "10:30",
+      "statut": "ANNULE",
+      "motif": "Bilan annuel BPCO"
+    },
+    {
+      "patientId": "P-0012",
+      "medecinId": "M-03",
+      "decalageJours": -33,
+      "heure": "08:30",
+      "statut": "HONORE",
+      "motif": "Bilan annuel BPCO"
+    },
+    {
+      "patientId": "P-0012",
+      "medecinId": "M-04",
+      "decalageJours": -17,
+      "heure": "09:30",
+      "statut": "HONORE",
+      "motif": "Suivi après exacerbation"
+    },
+    {
+      "patientId": "P-0012",
+      "medecinId": "M-03",
+      "decalageJours": -126,
+      "heure": "15:30",
+      "statut": "HONORE",
+      "motif": "Renouvellement du traitement inhalé"
+    },
+    {
+      "patientId": "P-0012",
+      "medecinId": "M-04",
+      "decalageJours": 6,
+      "heure": null,
+      "statut": "CONFIRME",
+      "motif": "Suivi après exacerbation"
+    },
+    {
+      "patientId": "P-0013",
+      "medecinId": "M-03",
+      "decalageJours": -71,
+      "heure": "14:00",
+      "statut": "HONORE",
+      "motif": "Renouvellement du traitement inhalé"
+    },
+    {
+      "patientId": "P-0013",
+      "medecinId": "M-03",
+      "decalageJours": -131,
+      "heure": "09:30",
+      "statut": "ANNULE",
+      "motif": "Renouvellement du traitement inhalé"
+    },
+    {
+      "patientId": "P-0013",
+      "medecinId": "M-03",
+      "decalageJours": -70,
+      "heure": "14:00",
+      "statut": "HONORE",
+      "motif": "Renouvellement du traitement inhalé"
+    },
+    {
+      "patientId": "P-0013",
+      "medecinId": "M-03",
+      "decalageJours": 12,
+      "heure": null,
+      "statut": "CONFIRME",
+      "motif": "Bilan annuel BPCO"
+    },
+    {
+      "patientId": "P-0013",
+      "medecinId": "M-03",
+      "decalageJours": 5,
+      "heure": null,
+      "statut": "CONFIRME",
+      "motif": "Contrôle de l'oxygénothérapie"
+    },
+    {
+      "patientId": "P-0014",
+      "medecinId": "M-04",
+      "decalageJours": -19,
+      "heure": "11:30",
+      "statut": "HONORE",
+      "motif": "Suivi après exacerbation"
+    },
+    {
+      "patientId": "P-0014",
+      "medecinId": "M-04",
+      "decalageJours": -129,
+      "heure": "15:00",
+      "statut": "ANNULE",
+      "motif": "Suivi après exacerbation"
+    },
+    {
+      "patientId": "P-0014",
+      "medecinId": "M-04",
+      "decalageJours": -139,
+      "heure": "15:00",
+      "statut": "HONORE",
+      "motif": "Renouvellement du traitement inhalé"
+    },
+    {
+      "patientId": "P-0014",
+      "medecinId": "M-04",
+      "decalageJours": -98,
+      "heure": "09:30",
+      "statut": "ANNULE",
+      "motif": "Suivi après exacerbation"
+    },
+    {
+      "patientId": "P-0015",
+      "medecinId": "M-05",
+      "decalageJours": -141,
+      "heure": "14:30",
+      "statut": "HONORE",
+      "motif": "Évaluation gériatrique standardisée"
+    },
+    {
+      "patientId": "P-0015",
+      "medecinId": "M-05",
+      "decalageJours": -13,
+      "heure": "14:00",
+      "statut": "HONORE",
+      "motif": "Consultation mémoire"
+    },
+    {
+      "patientId": "P-0015",
+      "medecinId": "M-05",
+      "decalageJours": -136,
+      "heure": "14:30",
+      "statut": "ANNULE",
+      "motif": "Bilan de chute"
+    },
+    {
+      "patientId": "P-0015",
+      "medecinId": "M-05",
+      "decalageJours": 12,
+      "heure": null,
+      "statut": "CONFIRME",
+      "motif": "Consultation mémoire"
+    },
+    {
+      "patientId": "P-0016",
+      "medecinId": "M-05",
+      "decalageJours": -149,
+      "heure": "15:30",
+      "statut": "HONORE",
+      "motif": "Adaptation du traitement"
+    },
+    {
+      "patientId": "P-0016",
+      "medecinId": "M-05",
+      "decalageJours": -106,
+      "heure": "14:30",
+      "statut": "HONORE",
+      "motif": "Suivi nutritionnel"
+    },
+    {
+      "patientId": "P-0017",
+      "medecinId": "M-05",
+      "decalageJours": -147,
+      "heure": "09:30",
+      "statut": "HONORE",
+      "motif": "Bilan de chute"
+    },
+    {
+      "patientId": "P-0017",
+      "medecinId": "M-05",
+      "decalageJours": -14,
+      "heure": "10:30",
+      "statut": "HONORE",
+      "motif": "Bilan de chute"
+    },
+    {
+      "patientId": "P-0018",
+      "medecinId": "M-05",
+      "decalageJours": -144,
+      "heure": "11:00",
+      "statut": "ANNULE",
+      "motif": "Bilan de chute"
+    },
+    {
+      "patientId": "P-0018",
+      "medecinId": "M-05",
+      "decalageJours": -19,
+      "heure": "09:30",
+      "statut": "HONORE",
+      "motif": "Consultation mémoire"
+    },
+    {
+      "patientId": "P-0018",
+      "medecinId": "M-05",
+      "decalageJours": -131,
+      "heure": "14:30",
+      "statut": "HONORE",
+      "motif": "Adaptation du traitement"
+    },
+    {
+      "patientId": "P-0019",
+      "medecinId": "M-05",
+      "decalageJours": -99,
+      "heure": "14:30",
+      "statut": "ANNULE",
+      "motif": "Consultation mémoire"
+    },
+    {
+      "patientId": "P-0019",
+      "medecinId": "M-05",
+      "decalageJours": -89,
+      "heure": "09:30",
+      "statut": "HONORE",
+      "motif": "Évaluation gériatrique standardisée"
+    },
+    {
+      "patientId": "P-0019",
+      "medecinId": "M-05",
+      "decalageJours": -126,
+      "heure": "08:30",
+      "statut": "ANNULE",
+      "motif": "Adaptation du traitement"
+    },
+    {
+      "patientId": "P-0019",
+      "medecinId": "M-05",
+      "decalageJours": -90,
+      "heure": "08:30",
+      "statut": "ANNULE",
+      "motif": "Bilan de chute"
+    },
+    {
+      "patientId": "P-0020",
+      "medecinId": "M-05",
+      "decalageJours": -116,
+      "heure": "10:00",
+      "statut": "HONORE",
+      "motif": "Bilan de chute"
+    },
+    {
+      "patientId": "P-0020",
+      "medecinId": "M-05",
+      "decalageJours": -63,
+      "heure": "15:30",
+      "statut": "HONORE",
+      "motif": "Bilan de chute"
+    },
+    {
+      "patientId": "P-0020",
+      "medecinId": "M-05",
+      "decalageJours": -101,
+      "heure": "09:30",
+      "statut": "HONORE",
+      "motif": "Consultation mémoire"
+    },
+    {
+      "patientId": "P-0020",
+      "medecinId": "M-05",
+      "decalageJours": 7,
+      "heure": null,
+      "statut": "CONFIRME",
+      "motif": "Consultation mémoire"
+    },
+    {
+      "patientId": "P-0020",
+      "medecinId": "M-05",
+      "decalageJours": 6,
+      "heure": null,
+      "statut": "CONFIRME",
+      "motif": "Bilan de chute"
+    }
+  ],
+  "ordonnancesHistorique": [
+    {
+      "patientId": "P-0001",
+      "decalageJours": -63,
+      "medicament": "Pantoprazole",
+      "dosage": "40 mg",
+      "posologie": "1 cp le matin pendant 1 mois"
+    },
+    {
+      "patientId": "P-0001",
+      "decalageJours": -94,
+      "medicament": "Amoxicilline",
+      "dosage": "1 g",
+      "posologie": "3 fois par jour pendant 7 jours"
+    },
+    {
+      "patientId": "P-0002",
+      "decalageJours": -233,
+      "medicament": "Amoxicilline",
+      "dosage": "1 g",
+      "posologie": "3 fois par jour pendant 7 jours"
+    },
+    {
+      "patientId": "P-0003",
+      "decalageJours": -222,
+      "medicament": "Pantoprazole",
+      "dosage": "40 mg",
+      "posologie": "1 cp le matin pendant 1 mois"
+    },
+    {
+      "patientId": "P-0004",
+      "decalageJours": -84,
+      "medicament": "Amoxicilline",
+      "dosage": "1 g",
+      "posologie": "3 fois par jour pendant 7 jours"
+    },
+    {
+      "patientId": "P-0005",
+      "decalageJours": -88,
+      "medicament": "Pantoprazole",
+      "dosage": "40 mg",
+      "posologie": "1 cp le matin pendant 1 mois"
+    },
+    {
+      "patientId": "P-0006",
+      "decalageJours": -205,
+      "medicament": "Amoxicilline",
+      "dosage": "1 g",
+      "posologie": "3 fois par jour pendant 7 jours"
+    },
+    {
+      "patientId": "P-0006",
+      "decalageJours": -202,
+      "medicament": "Pantoprazole",
+      "dosage": "40 mg",
+      "posologie": "1 cp le matin pendant 1 mois"
+    },
+    {
+      "patientId": "P-0007",
+      "decalageJours": -141,
+      "medicament": "Pantoprazole",
+      "dosage": "40 mg",
+      "posologie": "1 cp le matin pendant 1 mois"
+    },
+    {
+      "patientId": "P-0007",
+      "decalageJours": -42,
+      "medicament": "Amoxicilline",
+      "dosage": "1 g",
+      "posologie": "3 fois par jour pendant 7 jours"
+    },
+    {
+      "patientId": "P-0008",
+      "decalageJours": -255,
+      "medicament": "Amoxicilline/Acide clavulanique",
+      "dosage": "1 g",
+      "posologie": "matin et soir pendant 7 jours"
+    },
+    {
+      "patientId": "P-0008",
+      "decalageJours": -130,
+      "medicament": "Prednisolone",
+      "dosage": "40 mg",
+      "posologie": "1 fois par jour pendant 5 jours"
+    },
+    {
+      "patientId": "P-0009",
+      "decalageJours": -243,
+      "medicament": "Prednisolone",
+      "dosage": "40 mg",
+      "posologie": "1 fois par jour pendant 5 jours"
+    },
+    {
+      "patientId": "P-0009",
+      "decalageJours": -76,
+      "medicament": "Amoxicilline/Acide clavulanique",
+      "dosage": "1 g",
+      "posologie": "matin et soir pendant 7 jours"
+    },
+    {
+      "patientId": "P-0010",
+      "decalageJours": -156,
+      "medicament": "Amoxicilline/Acide clavulanique",
+      "dosage": "1 g",
+      "posologie": "matin et soir pendant 7 jours"
+    },
+    {
+      "patientId": "P-0011",
+      "decalageJours": -233,
+      "medicament": "Prednisolone",
+      "dosage": "40 mg",
+      "posologie": "1 fois par jour pendant 5 jours"
+    },
+    {
+      "patientId": "P-0011",
+      "decalageJours": -105,
+      "medicament": "Amoxicilline/Acide clavulanique",
+      "dosage": "1 g",
+      "posologie": "matin et soir pendant 7 jours"
+    },
+    {
+      "patientId": "P-0012",
+      "decalageJours": -159,
+      "medicament": "Amoxicilline/Acide clavulanique",
+      "dosage": "1 g",
+      "posologie": "matin et soir pendant 7 jours"
+    },
+    {
+      "patientId": "P-0013",
+      "decalageJours": -115,
+      "medicament": "Prednisolone",
+      "dosage": "40 mg",
+      "posologie": "1 fois par jour pendant 5 jours"
+    },
+    {
+      "patientId": "P-0013",
+      "decalageJours": -49,
+      "medicament": "Amoxicilline/Acide clavulanique",
+      "dosage": "1 g",
+      "posologie": "matin et soir pendant 7 jours"
+    },
+    {
+      "patientId": "P-0014",
+      "decalageJours": -57,
+      "medicament": "Prednisolone",
+      "dosage": "40 mg",
+      "posologie": "1 fois par jour pendant 5 jours"
+    },
+    {
+      "patientId": "P-0015",
+      "decalageJours": -244,
+      "medicament": "Paracétamol",
+      "dosage": "1 g",
+      "posologie": "jusqu'à 3 fois par jour pendant 5 jours"
+    },
+    {
+      "patientId": "P-0015",
+      "decalageJours": -205,
+      "medicament": "Vitamine D3",
+      "dosage": "100 000 UI",
+      "posologie": "1 ampoule unique"
+    },
+    {
+      "patientId": "P-0016",
+      "decalageJours": -79,
+      "medicament": "Vitamine D3",
+      "dosage": "100 000 UI",
+      "posologie": "1 ampoule unique"
+    },
+    {
+      "patientId": "P-0016",
+      "decalageJours": -121,
+      "medicament": "Paracétamol",
+      "dosage": "1 g",
+      "posologie": "jusqu'à 3 fois par jour pendant 5 jours"
+    },
+    {
+      "patientId": "P-0017",
+      "decalageJours": -66,
+      "medicament": "Paracétamol",
+      "dosage": "1 g",
+      "posologie": "jusqu'à 3 fois par jour pendant 5 jours"
+    },
+    {
+      "patientId": "P-0018",
+      "decalageJours": -176,
+      "medicament": "Paracétamol",
+      "dosage": "1 g",
+      "posologie": "jusqu'à 3 fois par jour pendant 5 jours"
+    },
+    {
+      "patientId": "P-0018",
+      "decalageJours": -260,
+      "medicament": "Vitamine D3",
+      "dosage": "100 000 UI",
+      "posologie": "1 ampoule unique"
+    },
+    {
+      "patientId": "P-0019",
+      "decalageJours": -231,
+      "medicament": "Paracétamol",
+      "dosage": "1 g",
+      "posologie": "jusqu'à 3 fois par jour pendant 5 jours"
+    },
+    {
+      "patientId": "P-0019",
+      "decalageJours": -58,
+      "medicament": "Vitamine D3",
+      "dosage": "100 000 UI",
+      "posologie": "1 ampoule unique"
+    },
+    {
+      "patientId": "P-0020",
+      "decalageJours": -223,
+      "medicament": "Vitamine D3",
+      "dosage": "100 000 UI",
+      "posologie": "1 ampoule unique"
+    }
+  ],
+  "interventions": [
+    {
+      "reference": "INT-0001",
+      "correlationId": "527f3b9a-3df4-3939-7885-1890f54cd1a7",
+      "patientId": "P-0001",
+      "decalageJours": -29,
+      "heure": "20:53",
+      "typeAlerte": "DESATURATION",
+      "niveauAlerte": "CRITIQUE",
+      "valeur": "SpO2 86 %",
+      "scoreNews2": 8,
+      "decision": "AMBULANCE",
+      "priorite": "P1",
+      "conduiteATenir": [
+        "Oxygénothérapie, objectif SpO2 adapté au terrain"
+      ],
+      "ambulanceId": "AMB-01",
+      "ambulance": "NOUR 1",
+      "distanceKm": 1.83,
+      "etaMinutes": 4,
+      "couverture": {
+        "statut": "OUVERTE",
+        "tauxRemboursement": 1.0,
+        "filiere": "PUBLIQUE"
+      },
+      "numeroFeuille": "FS-2026-000500",
+      "actes": [
+        {
+          "lettreCle": "FU",
+          "coefficient": 1
+        },
+        {
+          "lettreCle": "K",
+          "coefficient": 20
+        }
+      ],
+      "medecinId": "M-01",
+      "valideePar": "Dr. Ines Chaabane",
+      "matriculeMedecin": "MED-20431",
+      "commentaire": "Hospitalisation de courte durée pour surveillance.",
+      "dureeClotureMinutes": 86
+    },
+    {
+      "reference": "INT-0002",
+      "correlationId": "6b3ae0ee-5007-b405-d933-13badc76b81c",
+      "patientId": "P-0008",
+      "decalageJours": -28,
+      "heure": "07:37",
+      "typeAlerte": "DETRESSE_RESPIRATOIRE",
+      "niveauAlerte": "CRITIQUE",
+      "valeur": "FR 32/min",
+      "scoreNews2": 9,
+      "decision": "AMBULANCE",
+      "priorite": "P1",
+      "conduiteATenir": [
+        "Position demi-assise, oxygénothérapie, aérosols si bronchospasme"
+      ],
+      "ambulanceId": "AMB-02",
+      "ambulance": "NOUR 2",
+      "distanceKm": 2.4,
+      "etaMinutes": 5,
+      "couverture": {
+        "statut": "OUVERTE",
+        "tauxRemboursement": 0.8,
+        "filiere": "PRIVEE"
+      },
+      "numeroFeuille": "FS-2026-000501",
+      "actes": [
+        {
+          "lettreCle": "FU",
+          "coefficient": 1
+        },
+        {
+          "lettreCle": "K",
+          "coefficient": 20
+        }
+      ],
+      "medecinId": "M-04",
+      "valideePar": "Dr. Bilel Mejri",
+      "matriculeMedecin": "MED-31264",
+      "commentaire": "Hospitalisation de courte durée pour surveillance.",
+      "dureeClotureMinutes": 111
+    },
+    {
+      "reference": "INT-0003",
+      "correlationId": "969fa237-1d1c-91e3-c4cf-435730484c9f",
+      "patientId": "P-0015",
+      "decalageJours": -26,
+      "heure": "21:48",
+      "typeAlerte": "TACHYCARDIE",
+      "niveauAlerte": "CRITIQUE",
+      "valeur": "FC 142 bpm",
+      "scoreNews2": 6,
+      "decision": "RDV_URGENCE",
+      "priorite": "P2",
+      "conduiteATenir": [
+        "ECG 12 dérivations, scope continu"
+      ],
+      "ambulanceId": null,
+      "ambulance": null,
+      "distanceKm": 2.03,
+      "etaMinutes": 5,
+      "couverture": {
+        "statut": "OUVERTE",
+        "tauxRemboursement": 0.5,
+        "filiere": "REMBOURSEMENT"
+      },
+      "numeroFeuille": "FS-2026-000502",
+      "actes": [
+        {
+          "lettreCle": "CS",
+          "coefficient": 1
+        }
+      ],
+      "medecinId": "M-05",
+      "valideePar": "Dr. Asma Dridi",
+      "matriculeMedecin": "MED-40912",
+      "commentaire": "Bilan rassurant, retour à domicile.",
+      "dureeClotureMinutes": 96
+    },
+    {
+      "reference": "INT-0004",
+      "correlationId": "627d12f9-37f3-ebfc-f208-392d7fbb836c",
+      "patientId": "P-0002",
+      "decalageJours": -25,
+      "heure": "07:48",
+      "typeAlerte": "CHUTE",
+      "niveauAlerte": "CRITIQUE",
+      "valeur": "Accéléromètre",
+      "scoreNews2": 2,
+      "decision": "AMBULANCE",
+      "priorite": "P2",
+      "conduiteATenir": [
+        "Immobilisation, recherche de traumatisme crânien et de fracture"
+      ],
+      "ambulanceId": "AMB-04",
+      "ambulance": "NOUR 4",
+      "distanceKm": 4.35,
+      "etaMinutes": 8,
+      "couverture": {
+        "statut": "OUVERTE",
+        "tauxRemboursement": 0.8,
+        "filiere": "PRIVEE"
+      },
+      "numeroFeuille": "FS-2026-000503",
+      "actes": [
+        {
+          "lettreCle": "FU",
+          "coefficient": 1
+        },
+        {
+          "lettreCle": "K",
+          "coefficient": 20
+        }
+      ],
+      "medecinId": "M-02",
+      "valideePar": "Dr. Walid Ferchichi",
+      "matriculeMedecin": "MED-20577",
+      "commentaire": "Bilan rassurant, retour à domicile.",
+      "dureeClotureMinutes": 135
+    },
+    {
+      "reference": "INT-0005",
+      "correlationId": "505a3117-8577-297c-dc4f-32a93db48829",
+      "patientId": "P-0009",
+      "decalageJours": -23,
+      "heure": "14:37",
+      "typeAlerte": "TACHYCARDIE",
+      "niveauAlerte": "CRITIQUE",
+      "valeur": "FC 136 bpm",
+      "scoreNews2": 5,
+      "decision": "RDV_URGENCE",
+      "priorite": "P2",
+      "conduiteATenir": [
+        "ECG 12 dérivations, scope continu"
+      ],
+      "ambulanceId": null,
+      "ambulance": null,
+      "distanceKm": 1.74,
+      "etaMinutes": 4,
+      "couverture": {
+        "statut": "OUVERTE",
+        "tauxRemboursement": 0.5,
+        "filiere": "REMBOURSEMENT"
+      },
+      "numeroFeuille": "FS-2026-000504",
+      "actes": [
+        {
+          "lettreCle": "CS",
+          "coefficient": 1
+        }
+      ],
+      "medecinId": "M-03",
+      "valideePar": "Dr. Rym Saadaoui",
+      "matriculeMedecin": "MED-31108",
+      "commentaire": "Transfert en service pour exploration complémentaire.",
+      "dureeClotureMinutes": 38
+    },
+    {
+      "reference": "INT-0006",
+      "correlationId": "f4039d41-2a96-95db-851f-34bbde98ae78",
+      "patientId": "P-0016",
+      "decalageJours": -21,
+      "heure": "22:05",
+      "typeAlerte": "HYPOTENSION",
+      "niveauAlerte": "CRITIQUE",
+      "valeur": "TA 84/52",
+      "scoreNews2": 7,
+      "decision": "AMBULANCE",
+      "priorite": "P1",
+      "conduiteATenir": [
+        "Deux voies veineuses, remplissage prudent"
+      ],
+      "ambulanceId": "AMB-02",
+      "ambulance": "NOUR 2",
+      "distanceKm": 3.17,
+      "etaMinutes": 6,
+      "couverture": {
+        "statut": "A_REGULARISER",
+        "motif": "Droits CNAM expirés"
+      },
+      "numeroFeuille": null,
+      "actes": [
+        {
+          "lettreCle": "FU",
+          "coefficient": 1
+        },
+        {
+          "lettreCle": "K",
+          "coefficient": 20
+        }
+      ],
+      "medecinId": "M-05",
+      "valideePar": "Dr. Asma Dridi",
+      "matriculeMedecin": "MED-40912",
+      "commentaire": "Transfert en service pour exploration complémentaire.",
+      "dureeClotureMinutes": 82
+    },
+    {
+      "reference": "INT-0007",
+      "correlationId": "2b893b4b-8dfe-3a65-1373-7a129629078f",
+      "patientId": "P-0003",
+      "decalageJours": -20,
+      "heure": "20:37",
+      "typeAlerte": "DESATURATION",
+      "niveauAlerte": "CRITIQUE",
+      "valeur": "SpO2 86 %",
+      "scoreNews2": 8,
+      "decision": "AMBULANCE",
+      "priorite": "P1",
+      "conduiteATenir": [
+        "Oxygénothérapie, objectif SpO2 adapté au terrain"
+      ],
+      "ambulanceId": "AMB-03",
+      "ambulance": "NOUR 3",
+      "distanceKm": 6.2,
+      "etaMinutes": 10,
+      "couverture": {
+        "statut": "OUVERTE",
+        "tauxRemboursement": 0.5,
+        "filiere": "REMBOURSEMENT"
+      },
+      "numeroFeuille": "FS-2026-000506",
+      "actes": [
+        {
+          "lettreCle": "FU",
+          "coefficient": 1
+        },
+        {
+          "lettreCle": "K",
+          "coefficient": 20
+        }
+      ],
+      "medecinId": "M-01",
+      "valideePar": "Dr. Ines Chaabane",
+      "matriculeMedecin": "MED-20431",
+      "commentaire": "Patient stabilisé à domicile, surveillance renforcée pendant 48 h.",
+      "dureeClotureMinutes": 137
+    },
+    {
+      "reference": "INT-0008",
+      "correlationId": "f9f73efb-66a2-7c00-6a79-7f9dfd6cb580",
+      "patientId": "P-0010",
+      "decalageJours": -18,
+      "heure": "06:12",
+      "typeAlerte": "DETRESSE_RESPIRATOIRE",
+      "niveauAlerte": "CRITIQUE",
+      "valeur": "FR 32/min",
+      "scoreNews2": 9,
+      "decision": "AMBULANCE",
+      "priorite": "P1",
+      "conduiteATenir": [
+        "Position demi-assise, oxygénothérapie, aérosols si bronchospasme"
+      ],
+      "ambulanceId": "AMB-04",
+      "ambulance": "NOUR 4",
+      "distanceKm": 1.51,
+      "etaMinutes": 4,
+      "couverture": {
+        "statut": "OUVERTE",
+        "tauxRemboursement": 1.0,
+        "filiere": "PUBLIQUE"
+      },
+      "numeroFeuille": "FS-2026-000507",
+      "actes": [
+        {
+          "lettreCle": "FU",
+          "coefficient": 1
+        },
+        {
+          "lettreCle": "K",
+          "coefficient": 20
+        }
+      ],
+      "medecinId": "M-04",
+      "valideePar": "Dr. Bilel Mejri",
+      "matriculeMedecin": "MED-31264",
+      "commentaire": "Hospitalisation de courte durée pour surveillance.",
+      "dureeClotureMinutes": 41
+    },
+    {
+      "reference": "INT-0009",
+      "correlationId": "443214a7-8654-24a1-2b43-66b3cce719c1",
+      "patientId": "P-0017",
+      "decalageJours": -17,
+      "heure": "17:05",
+      "typeAlerte": "TACHYCARDIE",
+      "niveauAlerte": "CRITIQUE",
+      "valeur": "FC 142 bpm",
+      "scoreNews2": 6,
+      "decision": "RDV_URGENCE",
+      "priorite": "P2",
+      "conduiteATenir": [
+        "ECG 12 dérivations, scope continu"
+      ],
+      "ambulanceId": null,
+      "ambulance": null,
+      "distanceKm": 2.56,
+      "etaMinutes": 5,
+      "couverture": {
+        "statut": "OUVERTE",
+        "tauxRemboursement": 0.8,
+        "filiere": "PRIVEE"
+      },
+      "numeroFeuille": "FS-2026-000508",
+      "actes": [
+        {
+          "lettreCle": "CS",
+          "coefficient": 1
+        }
+      ],
+      "medecinId": "M-05",
+      "valideePar": "Dr. Asma Dridi",
+      "matriculeMedecin": "MED-40912",
+      "commentaire": "Adaptation du traitement, consultation de contrôle programmée.",
+      "dureeClotureMinutes": 56
+    },
+    {
+      "reference": "INT-0010",
+      "correlationId": "d797900d-b4e6-a88c-37f3-0b26094de00b",
+      "patientId": "P-0004",
+      "decalageJours": -15,
+      "heure": "09:37",
+      "typeAlerte": "CHUTE",
+      "niveauAlerte": "CRITIQUE",
+      "valeur": "Accéléromètre",
+      "scoreNews2": 2,
+      "decision": "AMBULANCE",
+      "priorite": "P2",
+      "conduiteATenir": [
+        "Immobilisation, recherche de traumatisme crânien et de fracture"
+      ],
+      "ambulanceId": "AMB-02",
+      "ambulance": "NOUR 2",
+      "distanceKm": 7.08,
+      "etaMinutes": 11,
+      "couverture": {
+        "statut": "OUVERTE",
+        "tauxRemboursement": 1.0,
+        "filiere": "PUBLIQUE"
+      },
+      "numeroFeuille": "FS-2026-000509",
+      "actes": [
+        {
+          "lettreCle": "FU",
+          "coefficient": 1
+        },
+        {
+          "lettreCle": "K",
+          "coefficient": 20
+        }
+      ],
+      "medecinId": "M-02",
+      "valideePar": "Dr. Walid Ferchichi",
+      "matriculeMedecin": "MED-20577",
+      "commentaire": "Transfert en service pour exploration complémentaire.",
+      "dureeClotureMinutes": 120
+    },
+    {
+      "reference": "INT-0011",
+      "correlationId": "f6210952-fa94-95ca-e1f7-21def5bd3439",
+      "patientId": "P-0011",
+      "decalageJours": -13,
+      "heure": "20:48",
+      "typeAlerte": "TACHYCARDIE",
+      "niveauAlerte": "CRITIQUE",
+      "valeur": "FC 136 bpm",
+      "scoreNews2": 5,
+      "decision": "RDV_URGENCE",
+      "priorite": "P2",
+      "conduiteATenir": [
+        "ECG 12 dérivations, scope continu"
+      ],
+      "ambulanceId": null,
+      "ambulance": null,
+      "distanceKm": 1.04,
+      "etaMinutes": 3,
+      "couverture": {
+        "statut": "OUVERTE",
+        "tauxRemboursement": 0.8,
+        "filiere": "PRIVEE"
+      },
+      "numeroFeuille": "FS-2026-000510",
+      "actes": [
+        {
+          "lettreCle": "CS",
+          "coefficient": 1
+        }
+      ],
+      "medecinId": "M-03",
+      "valideePar": "Dr. Rym Saadaoui",
+      "matriculeMedecin": "MED-31108",
+      "commentaire": "Patient stabilisé à domicile, surveillance renforcée pendant 48 h.",
+      "dureeClotureMinutes": 157
+    },
+    {
+      "reference": "INT-0012",
+      "correlationId": "a682c1c3-30a4-0f85-f7a8-318bdbf18a0f",
+      "patientId": "P-0018",
+      "decalageJours": -12,
+      "heure": "21:05",
+      "typeAlerte": "HYPOTENSION",
+      "niveauAlerte": "CRITIQUE",
+      "valeur": "TA 84/52",
+      "scoreNews2": 7,
+      "decision": "AMBULANCE",
+      "priorite": "P1",
+      "conduiteATenir": [
+        "Deux voies veineuses, remplissage prudent"
+      ],
+      "ambulanceId": "AMB-04",
+      "ambulance": "NOUR 4",
+      "distanceKm": 7.04,
+      "etaMinutes": 11,
+      "couverture": {
+        "statut": "OUVERTE",
+        "tauxRemboursement": 0.5,
+        "filiere": "REMBOURSEMENT"
+      },
+      "numeroFeuille": "FS-2026-000511",
+      "actes": [
+        {
+          "lettreCle": "FU",
+          "coefficient": 1
+        },
+        {
+          "lettreCle": "K",
+          "coefficient": 20
+        }
+      ],
+      "medecinId": "M-05",
+      "valideePar": "Dr. Asma Dridi",
+      "matriculeMedecin": "MED-40912",
+      "commentaire": "Adaptation du traitement, consultation de contrôle programmée.",
+      "dureeClotureMinutes": 46
+    },
+    {
+      "reference": "INT-0013",
+      "correlationId": "01de9900-3460-a442-4774-948c10c52dcf",
+      "patientId": "P-0005",
+      "decalageJours": -10,
+      "heure": "15:48",
+      "typeAlerte": "DESATURATION",
+      "niveauAlerte": "CRITIQUE",
+      "valeur": "SpO2 86 %",
+      "scoreNews2": 8,
+      "decision": "AMBULANCE",
+      "priorite": "P1",
+      "conduiteATenir": [
+        "Oxygénothérapie, objectif SpO2 adapté au terrain"
+      ],
+      "ambulanceId": "AMB-01",
+      "ambulance": "NOUR 1",
+      "distanceKm": 1.93,
+      "etaMinutes": 5,
+      "couverture": {
+        "statut": "OUVERTE",
+        "tauxRemboursement": 0.8,
+        "filiere": "PRIVEE"
+      },
+      "numeroFeuille": "FS-2026-000512",
+      "actes": [
+        {
+          "lettreCle": "FU",
+          "coefficient": 1
+        },
+        {
+          "lettreCle": "K",
+          "coefficient": 20
+        }
+      ],
+      "medecinId": "M-01",
+      "valideePar": "Dr. Ines Chaabane",
+      "matriculeMedecin": "MED-20431",
+      "commentaire": "Patient stabilisé à domicile, surveillance renforcée pendant 48 h.",
+      "dureeClotureMinutes": 95
+    },
+    {
+      "reference": "INT-0014",
+      "correlationId": "ba4b0771-b361-51e4-e2b7-70ee1241750c",
+      "patientId": "P-0012",
+      "decalageJours": -9,
+      "heure": "11:48",
+      "typeAlerte": "DETRESSE_RESPIRATOIRE",
+      "niveauAlerte": "CRITIQUE",
+      "valeur": "FR 32/min",
+      "scoreNews2": 9,
+      "decision": "AMBULANCE",
+      "priorite": "P1",
+      "conduiteATenir": [
+        "Position demi-assise, oxygénothérapie, aérosols si bronchospasme"
+      ],
+      "ambulanceId": "AMB-02",
+      "ambulance": "NOUR 2",
+      "distanceKm": 7.0,
+      "etaMinutes": 11,
+      "couverture": {
+        "statut": "OUVERTE",
+        "tauxRemboursement": 0.5,
+        "filiere": "REMBOURSEMENT"
+      },
+      "numeroFeuille": "FS-2026-000513",
+      "actes": [
+        {
+          "lettreCle": "FU",
+          "coefficient": 1
+        },
+        {
+          "lettreCle": "K",
+          "coefficient": 20
+        }
+      ],
+      "medecinId": "M-04",
+      "valideePar": "Dr. Bilel Mejri",
+      "matriculeMedecin": "MED-31264",
+      "commentaire": "Transfert en service pour exploration complémentaire.",
+      "dureeClotureMinutes": 109
+    },
+    {
+      "reference": "INT-0015",
+      "correlationId": "8aaaf212-0da0-06fb-d1f9-7a657ec9cb84",
+      "patientId": "P-0019",
+      "decalageJours": -7,
+      "heure": "17:12",
+      "typeAlerte": "TACHYCARDIE",
+      "niveauAlerte": "CRITIQUE",
+      "valeur": "FC 142 bpm",
+      "scoreNews2": 6,
+      "decision": "RDV_URGENCE",
+      "priorite": "P2",
+      "conduiteATenir": [
+        "ECG 12 dérivations, scope continu"
+      ],
+      "ambulanceId": null,
+      "ambulance": null,
+      "distanceKm": 4.42,
+      "etaMinutes": 8,
+      "couverture": {
+        "statut": "OUVERTE",
+        "tauxRemboursement": 1.0,
+        "filiere": "PUBLIQUE"
+      },
+      "numeroFeuille": "FS-2026-000514",
+      "actes": [
+        {
+          "lettreCle": "CS",
+          "coefficient": 1
+        }
+      ],
+      "medecinId": "M-05",
+      "valideePar": "Dr. Asma Dridi",
+      "matriculeMedecin": "MED-40912",
+      "commentaire": "Transfert en service pour exploration complémentaire.",
+      "dureeClotureMinutes": 85
+    },
+    {
+      "reference": "INT-0016",
+      "correlationId": "69db8679-03df-9b62-080c-b1623e068813",
+      "patientId": "P-0006",
+      "decalageJours": -5,
+      "heure": "18:48",
+      "typeAlerte": "CHUTE",
+      "niveauAlerte": "CRITIQUE",
+      "valeur": "Accéléromètre",
+      "scoreNews2": 2,
+      "decision": "AMBULANCE",
+      "priorite": "P2",
+      "conduiteATenir": [
+        "Immobilisation, recherche de traumatisme crânien et de fracture"
+      ],
+      "ambulanceId": "AMB-04",
+      "ambulance": "NOUR 4",
+      "distanceKm": 3.91,
+      "etaMinutes": 7,
+      "couverture": {
+        "statut": "OUVERTE",
+        "tauxRemboursement": 0.5,
+        "filiere": "REMBOURSEMENT"
+      },
+      "numeroFeuille": "FS-2026-000515",
+      "actes": [
+        {
+          "lettreCle": "FU",
+          "coefficient": 1
+        },
+        {
+          "lettreCle": "K",
+          "coefficient": 20
+        }
+      ],
+      "medecinId": "M-02",
+      "valideePar": "Dr. Walid Ferchichi",
+      "matriculeMedecin": "MED-20577",
+      "commentaire": "Patient stabilisé à domicile, surveillance renforcée pendant 48 h.",
+      "dureeClotureMinutes": 91
+    },
+    {
+      "reference": "INT-0017",
+      "correlationId": "2a228326-3ca4-8c30-2bec-31942db03c59",
+      "patientId": "P-0013",
+      "decalageJours": -4,
+      "heure": "12:48",
+      "typeAlerte": "TACHYCARDIE",
+      "niveauAlerte": "CRITIQUE",
+      "valeur": "FC 136 bpm",
+      "scoreNews2": 5,
+      "decision": "RDV_URGENCE",
+      "priorite": "P2",
+      "conduiteATenir": [
+        "ECG 12 dérivations, scope continu"
+      ],
+      "ambulanceId": null,
+      "ambulance": null,
+      "distanceKm": 5.32,
+      "etaMinutes": 9,
+      "couverture": {
+        "statut": "OUVERTE",
+        "tauxRemboursement": 1.0,
+        "filiere": "PUBLIQUE"
+      },
+      "numeroFeuille": "FS-2026-000516",
+      "actes": [
+        {
+          "lettreCle": "CS",
+          "coefficient": 1
+        }
+      ],
+      "medecinId": "M-03",
+      "valideePar": "Dr. Rym Saadaoui",
+      "matriculeMedecin": "MED-31108",
+      "commentaire": "Adaptation du traitement, consultation de contrôle programmée.",
+      "dureeClotureMinutes": 86
+    },
+    {
+      "reference": "INT-0018",
+      "correlationId": "77d605e8-2b3e-12cb-a7d3-f9b9a5697c07",
+      "patientId": "P-0020",
+      "decalageJours": -2,
+      "heure": "08:05",
+      "typeAlerte": "HYPOTENSION",
+      "niveauAlerte": "CRITIQUE",
+      "valeur": "TA 84/52",
+      "scoreNews2": 7,
+      "decision": "AMBULANCE",
+      "priorite": "P1",
+      "conduiteATenir": [
+        "Deux voies veineuses, remplissage prudent"
+      ],
+      "ambulanceId": "AMB-02",
+      "ambulance": "NOUR 2",
+      "distanceKm": 2.67,
+      "etaMinutes": 6,
+      "couverture": {
+        "statut": "OUVERTE",
+        "tauxRemboursement": 0.8,
+        "filiere": "PRIVEE"
+      },
+      "numeroFeuille": "FS-2026-000517",
+      "actes": [
+        {
+          "lettreCle": "FU",
+          "coefficient": 1
+        },
+        {
+          "lettreCle": "K",
+          "coefficient": 20
+        }
+      ],
+      "medecinId": "M-05",
+      "valideePar": "Dr. Asma Dridi",
+      "matriculeMedecin": "MED-40912",
+      "commentaire": "Adaptation du traitement, consultation de contrôle programmée.",
+      "dureeClotureMinutes": 44
     }
   ],
   "creneaux": {

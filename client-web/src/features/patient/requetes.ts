@@ -29,3 +29,16 @@ export const useCreneaux = (medecinId: string | null, date?: string) =>
     queryFn: () => requete<Page<Creneau>>(`/api/creneaux?medecinId=${medecinId}${date ? `&date=${date}` : ""}&taille=100`),
     enabled: !!medecinId,
   })
+
+/** Rendez-vous d'un médecin ou d'un patient (personnel soignant). */
+export const useRendezVousFiltres = (filtre: { medecinId?: string | null; patientId?: string; aVenir?: boolean }) => {
+  const p = new URLSearchParams({ taille: "100" })
+  if (filtre.medecinId) p.set("medecinId", filtre.medecinId)
+  if (filtre.patientId) p.set("patientId", filtre.patientId)
+  if (filtre.aVenir) p.set("aVenir", "true")
+  return useQuery({
+    queryKey: ["rendez-vous", "filtres", filtre],
+    queryFn: () => requete<Page<RendezVous>>(`/api/rendez-vous?${p}`).then((x) => x.contenu),
+    enabled: !!(filtre.medecinId || filtre.patientId),
+  })
+}

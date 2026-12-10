@@ -7,16 +7,17 @@ Usage : python seed/generer_seed.py
 """
 import json
 import random
+import uuid
 from datetime import date, timedelta
 from pathlib import Path
 
 random.seed(2026)  # sortie déterministe
 
 HOPITAL = {
-    "nom": "Hôpital Universitaire Nour (fictif)",
+    "nom": "Hôpital Universitaire Nour",
     "code": "HUN-TUN",
     "ville": "Tunis",
-    "adresse": "Boulevard du 9 Avril, Tunis (adresse fictive)",
+    "adresse": "Boulevard du 9 Avril 1938, Tunis",
     "gps": {"lat": 36.8065, "lng": 10.1815},
 }
 
@@ -168,23 +169,108 @@ def main():
         {"patientId": "P-0015", "service": "GERIATRIE", "entree": "2026-07-21", "sortie": "2026-07-30", "motif": "Chute avec traumatisme"},
     ]
 
-    # Comptes de démonstration (créés dans Keycloak ; mots de passe dans .env)
+    # Comptes d'accès (créés dans Keycloak ; mot de passe commun dans .env)
     comptes = [
-        {"identifiant": "dr.chaabane", "role": "MEDECIN", "nom": "Dr. Ines Chaabane", "medecinId": "M-01"},
-        {"identifiant": "dr.saadaoui", "role": "MEDECIN", "nom": "Dr. Rym Saadaoui", "medecinId": "M-03"},
-        {"identifiant": "admin.facturation", "role": "ADMIN", "nom": "Sonia Belaid (facturation)"},
-        {"identifiant": "ambulancier.nour1", "role": "AMBULANCIER", "nom": "Dr. Karim Haddad (NOUR 1)", "ambulanceId": "AMB-01"},
-    ] + [{"identifiant": p["id"].lower(), "role": "PATIENT", "nom": p["nom"], "patientId": p["id"]} for p in patients[:5]]
+        {"identifiant": "dr.chaabane", "role": "MEDECIN", "nom": "Dr. Ines Chaabane", "fonction": "Cardiologue", "medecinId": "M-01"},
+        {"identifiant": "dr.saadaoui", "role": "MEDECIN", "nom": "Dr. Rym Saadaoui", "fonction": "Pneumologue", "medecinId": "M-03"},
+        {"identifiant": "admin.facturation", "role": "ADMIN", "nom": "Sonia Belaid", "fonction": "Responsable administrative et facturation"},
+        {"identifiant": "ambulancier.nour1", "role": "AMBULANCIER", "nom": "Dr. Karim Haddad", "fonction": "Chef d'équipage — NOUR 1", "ambulanceId": "AMB-01"},
+    ] + [{"identifiant": p["id"].lower(), "role": "PATIENT", "nom": p["nom"], "fonction": "Patient", "patientId": p["id"]} for p in patients[:5]]
+
+    # ------------------------------------------------------------------ historique d'activité (dates relatives)
+    # Les dates sont des décalages (« il y a N jours à HH:MM ») : chaque service les convertit au moment du peuplement,
+    # l'historique reste donc récent quel que soit le jour de création des bases.
+    medecins_par_service = {s_["code"]: [m for m in MEDECINS if m["service"] == s_["code"]] for s_ in SERVICES}
+    motifs_suivi = {
+        "CARDIOLOGIE": ["Contrôle tensionnel", "Échographie cardiaque", "Renouvellement du traitement", "Bilan après hospitalisation", "Holter ECG — résultats"],
+        "PNEUMOLOGIE": ["Exploration fonctionnelle respiratoire", "Contrôle de l'oxygénothérapie", "Renouvellement du traitement inhalé", "Bilan annuel BPCO", "Suivi après exacerbation"],
+        "GERIATRIE": ["Évaluation gériatrique standardisée", "Bilan de chute", "Adaptation du traitement", "Consultation mémoire", "Suivi nutritionnel"],
+    }
+    heures = ["08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "14:00", "14:30", "15:00", "15:30"]
+    rendez_vous = []
+    for p in patients:
+        traitant = p["medecinTraitantId"]
+        autres = [m["id"] for m in medecins_par_service[p["service"]]]
+        for k in range(random.randint(2, 4)):          # passés, honorés ou annulés
+            rendez_vous.append({"patientId": p["id"], "medecinId": traitant if k % 2 == 0 else random.choice(autres),
+                                "decalageJours": -random.randint(6, 150), "heure": random.choice(heures),
+                                "statut": "ANNULE" if random.random() < 0.18 else "HONORE",
+                                "motif": random.choice(motifs_suivi[p["service"]])})
+        for k in range(random.randint(0, 2)):          # à venir (sur les créneaux libres)
+            rendez_vous.append({"patientId": p["id"], "medecinId": traitant, "decalageJours": random.randint(1, 12),
+                                "heure": None, "statut": "CONFIRME", "motif": random.choice(motifs_suivi[p["service"]])})
+
+    anciens_traitements = {
+        "CARDIOLOGIE": [("Amoxicilline", "1 g", "3 fois par jour pendant 7 jours"), ("Pantoprazole", "40 mg", "1 cp le matin pendant 1 mois")],
+        "PNEUMOLOGIE": [("Prednisolone", "40 mg", "1 fois par jour pendant 5 jours"), ("Amoxicilline/Acide clavulanique", "1 g", "matin et soir pendant 7 jours")],
+        "GERIATRIE": [("Paracétamol", "1 g", "jusqu'à 3 fois par jour pendant 5 jours"), ("Vitamine D3", "100 000 UI", "1 ampoule unique")],
+    }
+    ordonnances_historique = []
+    for p in patients:
+        for (med, dose, poso) in random.sample(anciens_traitements[p["service"]], k=random.randint(1, 2)):
+            ordonnances_historique.append({"patientId": p["id"], "decalageJours": -random.randint(40, 260),
+                                           "medicament": med, "dosage": dose, "posologie": poso})
+
+    # Interventions d'urgence passées : cohérentes entre les services (fiche, mission ou rendez-vous, feuille de soins)
+    profils_alerte = [
+        ("DESATURATION", "CRITIQUE", "SpO2 86 %", 8, "AMBULANCE", ["Oxygénothérapie, objectif SpO2 adapté au terrain"]),
+        ("DETRESSE_RESPIRATOIRE", "CRITIQUE", "FR 32/min", 9, "AMBULANCE", ["Position demi-assise, oxygénothérapie, aérosols si bronchospasme"]),
+        ("TACHYCARDIE", "CRITIQUE", "FC 142 bpm", 6, "RDV_URGENCE", ["ECG 12 dérivations, scope continu"]),
+        ("CHUTE", "CRITIQUE", "Accéléromètre", 2, "AMBULANCE", ["Immobilisation, recherche de traumatisme crânien et de fracture"]),
+        ("TACHYCARDIE", "CRITIQUE", "FC 136 bpm", 5, "RDV_URGENCE", ["ECG 12 dérivations, scope continu"]),
+        ("HYPOTENSION", "CRITIQUE", "TA 84/52", 7, "AMBULANCE", ["Deux voies veineuses, remplissage prudent"]),
+    ]
+    commentaires = [
+        "Patient stabilisé à domicile, surveillance renforcée pendant 48 h.",
+        "Hospitalisation de courte durée pour surveillance.",
+        "Adaptation du traitement, consultation de contrôle programmée.",
+        "Bilan rassurant, retour à domicile.",
+        "Transfert en service pour exploration complémentaire.",
+    ]
+    taux = lambda p: 1.0 if p["cnam"]["ald"] else 0.5 if p["cnam"]["filiere"] == "REMBOURSEMENT" else 0.8
+    interventions = []
+    candidats = [p for p in patients if p["service"] in ("PNEUMOLOGIE", "CARDIOLOGIE", "GERIATRIE")]
+    for i in range(18):
+        p = candidats[(i * 7) % len(candidats)]
+        type_, niveau, valeur, score, decision, conduite = profils_alerte[i % len(profils_alerte)]
+        if p["service"] == "GERIATRIE" and i % 3 == 0:
+            type_, niveau, valeur, score, decision, conduite = profils_alerte[3]
+        amb = AMBULANCES[i % len(AMBULANCES)]
+        distance = round(random.uniform(0.8, 7.5), 2)
+        couverture_ok = p["cnam"]["dateFinValidite"] > "2026-12-31"
+        med = next(m for m in MEDECINS if m["id"] == p["medecinTraitantId"])
+        interventions.append({
+            "reference": f"INT-{i + 1:04d}",
+            "correlationId": str(uuid.UUID(int=random.getrandbits(128))),
+            "patientId": p["id"],
+            "decalageJours": -(29 - (i * 29) // 18),
+            "heure": f"{random.randint(6, 22):02d}:{random.choice(['05', '12', '24', '37', '48', '53'])}",
+            "typeAlerte": type_, "niveauAlerte": niveau, "valeur": valeur, "scoreNews2": score, "decision": decision,
+            "priorite": "P1" if score >= 7 else "P2",
+            "conduiteATenir": conduite,
+            "ambulanceId": amb["id"] if decision == "AMBULANCE" else None,
+            "ambulance": amb["indicatif"] if decision == "AMBULANCE" else None,
+            "distanceKm": distance, "etaMinutes": max(3, round(2 + distance / 45 * 60)),
+            "couverture": {"statut": "OUVERTE", "tauxRemboursement": taux(p), "filiere": p["cnam"]["filiere"]} if couverture_ok
+                          else {"statut": "A_REGULARISER", "motif": "Droits CNAM expirés"},
+            "numeroFeuille": f"FS-2026-{500 + i:06d}" if couverture_ok else None,
+            "actes": [{"lettreCle": "FU", "coefficient": 1}, {"lettreCle": "K", "coefficient": 20}] if decision == "AMBULANCE" else [{"lettreCle": "CS", "coefficient": 1}],
+            "medecinId": med["id"], "valideePar": med["nom"], "matriculeMedecin": med["matricule"],
+            "commentaire": random.choice(commentaires),
+            "dureeClotureMinutes": random.randint(35, 160),
+        })
 
     donnees = {
         "_avertissement": "Données entièrement fictives, générées par seed/generer_seed.py. Aucune donnée de santé réelle.",
         "hopital": HOPITAL, "services": SERVICES, "medecins": MEDECINS, "ambulances": AMBULANCES,
         "patients": patients, "actesCertifies": actes, "sejours": sejours, "comptes": comptes,
+        "rendezVous": rendez_vous, "ordonnancesHistorique": ordonnances_historique, "interventions": interventions,
         "creneaux": {"jours": 14, "heures": ["08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "14:00", "14:30", "15:00", "15:30"], "dureeMinutes": 30},
     }
     sortie = Path(__file__).with_name("donnees-demo.json")
     sortie.write_text(json.dumps(donnees, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"{sortie} : {len(patients)} patients, {len(MEDECINS)} médecins, {len(SERVICES)} services, {len(actes)} actes")
+    print(f"{sortie} : {len(patients)} patients, {len(MEDECINS)} médecins, {len(SERVICES)} services, {len(actes)} actes, "
+          f"{len(rendez_vous)} rendez-vous, {len(interventions)} interventions")
 
 
 if __name__ == "__main__":

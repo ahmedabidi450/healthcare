@@ -49,6 +49,7 @@ function profil(identifiant, roles, nomJeton) {
   return {
     identifiant,
     nom: compte?.nom ?? nomJeton ?? identifiant,
+    fonction: compte?.fonction ?? null,
     role,
     patientId: compte?.patientId ?? null,
     medecinId: compte?.medecinId ?? null,

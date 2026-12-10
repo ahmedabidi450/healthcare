@@ -18,7 +18,8 @@ import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { useUtilisateur } from "@/features/auth/auth"
 import { usePatient } from "@/features/patient/requetes"
-import { ApiError, messageErreur, requete } from "@/lib/api"
+import { ApiError, requete } from "@/lib/api"
+import { notifierErreur } from "@/lib/notifier"
 import { age, date } from "@/lib/format"
 import type { PatientRest } from "@/lib/types"
 
@@ -67,7 +68,7 @@ export function PageProfil() {
       if (e instanceof ApiError && e.details) {
         for (const d of e.details) form.setError(d.champ as keyof Valeurs, { message: d.message })
       }
-      toast.error("Enregistrement impossible", { description: messageErreur(e) })
+      notifierErreur(e, "Enregistrement impossible")
     },
   })
 
