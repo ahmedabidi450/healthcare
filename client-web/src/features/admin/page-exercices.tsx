@@ -33,7 +33,7 @@ interface Capteur { capteurId: string; patientId: string; scenarioEnCours: strin
 export function PageExercices() {
   const client = useQueryClient()
   const { workflows } = useLive()
-  const [patientId, setPatientId] = useState("P-0008")
+  const [patientId, setPatientId] = useState("134751389")
   const [scenario, setScenario] = useState("DETRESSE_RESPIRATOIRE")
   const [dureeS, setDureeS] = useState("40")
   const patients = useQuery({ queryKey: ["patients-rest"], queryFn: () => requete<Page<PatientRest>>("/api/patients?taille=100").then((p) => p.contenu), staleTime: 60_000 })

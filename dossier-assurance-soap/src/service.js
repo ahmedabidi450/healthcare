@@ -33,7 +33,7 @@ const liste = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
 
 async function assureOuFaute(id, client = pool) {
   const ident = texte(id);
-  if (!/^P-\d{4}$/.test(ident)) throw requeteInvalide('identifiantPatient', 'Identifiant patient au format P-0001 attendu');
+  if (!/^\d{9}$/.test(ident)) throw requeteInvalide('identifiantPatient', 'IPP à 9 chiffres attendu');
   const { rows } = await client.query('SELECT * FROM assure WHERE patient_id = $1', [ident]);
   if (!rows.length) throw patientInconnu(ident);
   return rows[0];

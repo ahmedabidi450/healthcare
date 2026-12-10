@@ -1,14 +1,16 @@
 import { Link } from "react-router"
-import { ArrowRightIcon, CalendarClockIcon, CalendarPlusIcon, CalendarXIcon, FileHeartIcon, MapPinIcon, PhoneIcon, PillIcon, StethoscopeIcon, UserRoundIcon } from "lucide-react"
+import { ArrowRightIcon, CalendarClockIcon, CalendarPlusIcon, CalendarXIcon, FileHeartIcon, HeartHandshakeIcon, MapPinIcon, PhoneIcon, PillIcon, UserRoundIcon } from "lucide-react"
 import { EtatChargement, EtatErreur, EtatVide } from "@/components/etats"
-import { PageHeader } from "@/components/page-header"
+import { BanniereAccueil } from "@/components/banniere-accueil"
+import { IMAGES, photoMedecin } from "@/lib/images"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { LIBELLE_SERVICE } from "@/components/statut"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useUtilisateur } from "@/features/auth/auth"
 import { useOrdonnances, usePatient, useRendezVous } from "@/features/patient/requetes"
-import { date, heure, jour } from "@/lib/format"
+import { date, heure, initiales, jour } from "@/lib/format"
 
 const fJour = new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Tunis", day: "numeric" })
 const fMois = new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Tunis", month: "short" })
@@ -32,10 +34,15 @@ export function PageAccueilPatient() {
 
   return (
     <>
-      <PageHeader
+      <BanniereAccueil
         titre={`${salutation()} ${u.nom.split(" ")[0]}`}
-        description={prochain ? `Votre prochain rendez-vous est ${jour(prochain.debut)} à ${heure(prochain.debut)}.` : "Retrouvez vos rendez-vous, vos traitements et vos informations personnelles."}
-        actions={<Button asChild><Link to="/patient/rendez-vous/nouveau"><CalendarPlusIcon data-icon="inline-start" />Prendre rendez-vous</Link></Button>}
+        image={IMAGES.bannierePatient}
+        icone={HeartHandshakeIcon}
+        sousTitre={prochain ? `Votre prochain rendez-vous est ${jour(prochain.debut)} à ${heure(prochain.debut)}.` : "Retrouvez vos rendez-vous, vos traitements et vos informations personnelles."}
+        actions={<>
+          <Button asChild className="bg-white text-[#0b5566] shadow-sm hover:bg-white/90"><Link to="/patient/rendez-vous/nouveau"><CalendarPlusIcon data-icon="inline-start" />Prendre rendez-vous</Link></Button>
+          <Button asChild variant="outline" className="border-white/40 bg-white/10 text-white hover:bg-white/20 hover:text-white"><Link to="/patient/ordonnances"><FileHeartIcon data-icon="inline-start" />Mes ordonnances</Link></Button>
+        </>}
       />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
@@ -80,7 +87,17 @@ export function PageAccueilPatient() {
           <CardContent className="flex flex-col gap-4">
             {patient.isPending ? <EtatChargement lignes={3} hauteur="h-10" /> : patient.isError ? <EtatErreur erreur={patient.error} reessayer={() => void patient.refetch()} compact /> : (
               <>
-                <Ligne icone={StethoscopeIcon} libelle="Médecin traitant" valeur={patient.data.medecinTraitant?.nom ?? "—"} detail={LIBELLE_SERVICE[patient.data.service]} />
+                <div className="flex items-center gap-3">
+                  <Avatar className="size-12 rounded-xl ring-2 ring-secondary">
+                    <AvatarImage src={photoMedecin(patient.data.medecinTraitant?.id)} alt="" className="object-cover" />
+                    <AvatarFallback className="rounded-xl bg-linear-to-br from-[#22c3d6] to-[#0e7490] text-sm font-semibold text-white">{initiales(patient.data.medecinTraitant?.nom ?? "?")}</AvatarFallback>
+                  </Avatar>
+                  <div className="flex min-w-0 flex-col">
+                    <span className="text-xs text-muted-foreground">Médecin traitant</span>
+                    <span className="font-semibold">{patient.data.medecinTraitant?.nom ?? "—"}</span>
+                    <span className="text-sm text-muted-foreground">{LIBELLE_SERVICE[patient.data.service]}</span>
+                  </div>
+                </div>
                 <Ligne icone={PhoneIcon} libelle="Personne à prévenir" valeur={patient.data.contactUrgence.nom} detail={patient.data.contactUrgence.telephone} />
                 <Ligne icone={MapPinIcon} libelle="Adresse d'intervention" valeur={patient.data.adresse} />
                 <Button variant="outline" size="sm" asChild className="self-start"><Link to="/patient/profil"><UserRoundIcon data-icon="inline-start" />Mettre à jour mes coordonnées</Link></Button>

@@ -36,28 +36,28 @@ describe('API REST portail patient', { skip: !disponible && 'PostgreSQL indispon
   });
 
   test('profil : lecture, mise à jour validée, accès refusé à un autre patient', async () => {
-    const lu = await appel('GET', '/api/patients/P-0002', { role: 'PATIENT', patientId: 'P-0002' });
+    const lu = await appel('GET', '/api/patients/222724007', { role: 'PATIENT', patientId: '222724007' });
     assert.equal(lu.status, 200);
     assert.match(lu.corps.dateNaissance, /^\d{4}-\d{2}-\d{2}$/);
 
-    const invalide = await appel('PUT', '/api/patients/P-0002', { role: 'PATIENT', patientId: 'P-0002', corps: { telephone: '123' } });
+    const invalide = await appel('PUT', '/api/patients/222724007', { role: 'PATIENT', patientId: '222724007', corps: { telephone: '123' } });
     assert.equal(invalide.status, 400);
     assert.ok(invalide.corps.erreur.details.some((d) => d.champ === 'telephone'));
 
-    const maj = await appel('PUT', '/api/patients/P-0002', {
-      role: 'PATIENT', patientId: 'P-0002',
+    const maj = await appel('PUT', '/api/patients/222724007', {
+      role: 'PATIENT', patientId: '222724007',
       corps: { telephone: '+216 55 000 111', email: 'nouvel.email@exemple.tn', adresse: 'Rue de test 12, Tunis', contactUrgence: { nom: 'Contact Test', telephone: '+216 22 333 444' } },
     });
     assert.equal(maj.status, 200);
     assert.equal(maj.corps.email, 'nouvel.email@exemple.tn');
 
-    assert.equal((await appel('GET', '/api/patients/P-0003', { role: 'PATIENT', patientId: 'P-0002' })).status, 403);
-    assert.equal((await appel('GET', '/api/patients', { role: 'PATIENT', patientId: 'P-0002' })).status, 403);
-    assert.equal((await appel('GET', '/api/patients/P-9999')).status, 404);
+    assert.equal((await appel('GET', '/api/patients/143061904', { role: 'PATIENT', patientId: '222724007' })).status, 403);
+    assert.equal((await appel('GET', '/api/patients', { role: 'PATIENT', patientId: '222724007' })).status, 403);
+    assert.equal((await appel('GET', '/api/patients/999999999')).status, 404);
   });
 
   test('ordonnances paginées', async () => {
-    const r = await appel('GET', '/api/patients/P-0001/ordonnances?taille=1');
+    const r = await appel('GET', '/api/patients/172386110/ordonnances?taille=1');
     assert.equal(r.status, 200);
     assert.equal(r.corps.contenu.length, 1);
     assert.ok(r.corps.totalElements >= 2);
@@ -68,49 +68,49 @@ describe('API REST portail patient', { skip: !disponible && 'PostgreSQL indispon
     assert.equal(libres.contenu.length, 2);
     const [c1, c2] = libres.contenu;
 
-    const cree = await appel('POST', '/api/rendez-vous', { role: 'PATIENT', patientId: 'P-0004', corps: { medecinId: 'M-03', debut: c1.debut, motif: 'Test' } });
+    const cree = await appel('POST', '/api/rendez-vous', { role: 'PATIENT', patientId: '193399801', corps: { medecinId: 'M-03', debut: c1.debut, motif: 'Test' } });
     assert.equal(cree.status, 201);
     assert.equal(cree.location, `/api/rendez-vous/${cree.corps.id}`);
-    assert.equal(cree.corps.patientId, 'P-0004');
+    assert.equal(cree.corps.patientId, '193399801');
 
-    const doublon = await appel('POST', '/api/rendez-vous', { role: 'PATIENT', patientId: 'P-0005', corps: { medecinId: 'M-03', debut: c1.debut } });
+    const doublon = await appel('POST', '/api/rendez-vous', { role: 'PATIENT', patientId: '243737698', corps: { medecinId: 'M-03', debut: c1.debut } });
     assert.equal(doublon.status, 409);
     assert.equal(doublon.corps.erreur.code, 'CRENEAU_PRIS');
 
-    const horsPlage = await appel('POST', '/api/rendez-vous', { role: 'PATIENT', patientId: 'P-0004', corps: { medecinId: 'M-03', debut: '2030-01-01T03:17:00Z' } });
+    const horsPlage = await appel('POST', '/api/rendez-vous', { role: 'PATIENT', patientId: '193399801', corps: { medecinId: 'M-03', debut: '2030-01-01T03:17:00Z' } });
     assert.equal(horsPlage.status, 400);
 
     // un autre patient ne voit pas ce rendez-vous
-    assert.equal((await appel('GET', `/api/rendez-vous/${cree.corps.id}`, { role: 'PATIENT', patientId: 'P-0005' })).status, 404);
+    assert.equal((await appel('GET', `/api/rendez-vous/${cree.corps.id}`, { role: 'PATIENT', patientId: '243737698' })).status, 404);
 
-    const modifie = await appel('PUT', `/api/rendez-vous/${cree.corps.id}`, { role: 'PATIENT', patientId: 'P-0004', corps: { debut: c2.debut } });
+    const modifie = await appel('PUT', `/api/rendez-vous/${cree.corps.id}`, { role: 'PATIENT', patientId: '193399801', corps: { debut: c2.debut } });
     assert.equal(modifie.status, 200);
     assert.equal(new Date(modifie.corps.debut).toISOString(), new Date(c2.debut).toISOString());
 
-    assert.equal((await appel('DELETE', `/api/rendez-vous/${cree.corps.id}`, { role: 'PATIENT', patientId: 'P-0004' })).status, 204);
-    assert.equal((await appel('DELETE', `/api/rendez-vous/${cree.corps.id}`, { role: 'PATIENT', patientId: 'P-0004' })).status, 409);
+    assert.equal((await appel('DELETE', `/api/rendez-vous/${cree.corps.id}`, { role: 'PATIENT', patientId: '193399801' })).status, 204);
+    assert.equal((await appel('DELETE', `/api/rendez-vous/${cree.corps.id}`, { role: 'PATIENT', patientId: '193399801' })).status, 409);
 
     // le créneau libéré est de nouveau réservable
-    const reprise = await appel('POST', '/api/rendez-vous', { corps: { patientId: 'P-0005', medecinId: 'M-03', debut: c2.debut } });
+    const reprise = await appel('POST', '/api/rendez-vous', { corps: { patientId: '243737698', medecinId: 'M-03', debut: c2.debut } });
     assert.equal(reprise.status, 201);
   });
 
   test('rendez-vous d\'urgence réservé par l\'orchestrateur', async () => {
-    const r = await appel('POST', '/api/rendez-vous/urgence', { corps: { patientId: 'P-0010', motif: 'DESATURATION', scoreNews2: 6, correlationId: 'test-corr-1' } });
+    const r = await appel('POST', '/api/rendez-vous/urgence', { corps: { patientId: '235427183', motif: 'DESATURATION', scoreNews2: 6, correlationId: 'test-corr-1' } });
     assert.equal(r.status, 201);
     assert.equal(r.corps.urgence, true);
     assert.equal(r.corps.correlationId, 'test-corr-1');
     assert.ok(new Date(r.corps.debut) - Date.now() < 49 * 3600e3);
-    assert.equal((await appel('POST', '/api/rendez-vous/urgence', { role: 'PATIENT', patientId: 'P-0010', corps: { patientId: 'P-0010', motif: 'x' } })).status, 403);
+    assert.equal((await appel('POST', '/api/rendez-vous/urgence', { role: 'PATIENT', patientId: '235427183', corps: { patientId: '235427183', motif: 'x' } })).status, 403);
   });
 
   test('missions ambulance : engagement, idempotence, transitions, libération', async () => {
-    const m = await appel('POST', '/api/ambulances/missions', { corps: { patientId: 'P-0012', motif: 'CHUTE', priorite: 'P1', correlationId: 'test-corr-2' } });
+    const m = await appel('POST', '/api/ambulances/missions', { corps: { patientId: '206102977', motif: 'CHUTE', priorite: 'P1', correlationId: 'test-corr-2' } });
     assert.equal(m.status, 201);
     assert.equal(m.corps.statut, 'ENGAGEE');
     assert.ok(m.corps.etaMinutes >= 3);
 
-    const encore = await appel('POST', '/api/ambulances/missions', { corps: { patientId: 'P-0012', motif: 'CHUTE' } });
+    const encore = await appel('POST', '/api/ambulances/missions', { corps: { patientId: '206102977', motif: 'CHUTE' } });
     assert.equal(encore.status, 200);
     assert.equal(encore.corps.id, m.corps.id);
 
@@ -124,6 +124,6 @@ describe('API REST portail patient', { skip: !disponible && 'PostgreSQL indispon
     assert.equal(fin.corps.journal.length, 5);
     const flotte = await appel('GET', '/api/ambulances', { role: 'MEDECIN' });
     assert.equal(flotte.corps.find((a) => a.id === m.corps.ambulanceId).statut, 'DISPONIBLE');
-    assert.equal((await appel('GET', '/api/ambulances', { role: 'PATIENT', patientId: 'P-0001' })).status, 403);
+    assert.equal((await appel('GET', '/api/ambulances', { role: 'PATIENT', patientId: '172386110' })).status, 403);
   });
 });

@@ -43,7 +43,7 @@ export function TableauPatients({ q, limite, recherche = false, filtres }: { q: 
       lignes={lignes}
       cle={(p) => p.id}
       parPage={limite ?? 12}
-      recherche={recherche ? (p) => `${p.nom} ${p.id} ${p.pathologies.join(" ")} ${p.service.nom}` : undefined}
+      recherche={recherche ? (p) => `${p.nom} ${p.pathologies.join(" ")} ${p.service.nom}` : undefined}
       placeholderRecherche="Rechercher un patient, une pathologie…"
       filtres={filtres}
       surLigne={(p) => naviguer(`/medecin/patients/${p.id}`)}

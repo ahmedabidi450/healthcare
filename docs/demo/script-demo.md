@@ -22,7 +22,7 @@ L'interface est celle d'un produit en exploitation : elle parle soins, pas proto
 | 3:15 | Admin → **Continuité de service** : « Mettre hors ligne » la caisse d'assurance (CNAM) | Injection de panne sur le service SOAP, disjoncteur visible dans les journaux. |
 | 3:25 | Exercices : Rafika Ammar, « Chute » | La prise en charge continue en **mode dégradé** : ambulance envoyée, couverture « à régulariser ». L'urgence passe avant la facturation. |
 | 4:00 | Clôturer l'intervention pendant la panne, puis remettre la CNAM en ligne | L'émission de la feuille attend dans « Opérations en attente de synchronisation », puis part automatiquement (ou « Synchroniser maintenant »). |
-| 4:30 | Admin → **Assurance CNAM** : vérifier les droits de Monia Boukadida (P-0007, droits échus au 30 juin) | Message métier « droits expirés » ; côté SoapUI, la faute nommée **DroitsExpiresFault** déclarée dans le WSDL. |
+| 4:30 | Admin → **Assurance CNAM** : vérifier les droits de Monia Boukadida (214413492, droits échus au 30 juin) | Message métier « droits expirés » ; côté SoapUI, la faute nommée **DroitsExpiresFault** déclarée dans le WSDL. |
 | 4:45 | MailHog (http://localhost:8025) | E-mail envoyé au médecin traitant et au proche. Conclusion. |
 
 **Questions probables**

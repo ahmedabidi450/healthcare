@@ -64,7 +64,7 @@ et chaque ligne de journal JSON.
 | `GET /api/orchestration/resilience` · `PUT /resilience/pannes/{service}` · `POST /resilience/rejeu` | résilience |
 | `GET` / `POST /api/demo/scenarios` `{ patientId, scenario, dureeSecondes }` | scénarios de démonstration (admin) → gRPC `DeclencherScenario` |
 | `GET /flux/alertes` | SSE : `instantane`, `alerte`, `workflow`, `urgence`, `resilience` |
-| `GET /flux/constantes?patientId=P-0001` | SSE : `mesure` (constantes en direct) |
+| `GET /flux/constantes?patientId=172386110` | SSE : `mesure` (constantes en direct) |
 
 ## Pourquoi SSE ? (point de soutenance)
 

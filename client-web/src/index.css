@@ -5,7 +5,7 @@
 
 /*
  * SahaLink — système de design
- * Palette clinique froide : navy (navigation), bleu médical (actions), sarcelle (télémétrie, état stable),
+ * Palette médicale : sarcelle profonde (navigation), sarcelle (actions), cyan (télémétrie), vert santé (stable),
  * ambre (ALERTE) et rouge réservé au CRITIQUE. Typographie Atkinson Hyperlegible Next (lisibilité).
  */
 
@@ -54,6 +54,8 @@
   --color-stable-soft: var(--stable-soft);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -65,49 +67,53 @@
 }
 
 :root {
-  --background: #f5f7fa;
-  --foreground: #13203a;
+  /* Palette « clinique » : sarcelle médicale (actions), cyan (télémétrie), vert santé (stable),
+     ambre (alerte) et rouge strictement réservé au critique. */
+  --background: #f1f7f8;
+  --foreground: #0f2f36;
   --card: #ffffff;
-  --card-foreground: #13203a;
+  --card-foreground: #0f2f36;
   --popover: #ffffff;
-  --popover-foreground: #13203a;
-  --primary: #1d5bd6;
+  --popover-foreground: #0f2f36;
+  --primary: #0e7490;
   --primary-foreground: #ffffff;
-  --secondary: #ebf1fc;
-  --secondary-foreground: #143f99;
-  --muted: #eef2f6;
-  --muted-foreground: #56657c;
-  --accent: #e4f3f1;
-  --accent-foreground: #0a6a5f;
+  --secondary: #e0f3f6;
+  --secondary-foreground: #0b5566;
+  --muted: #eaf2f4;
+  --muted-foreground: #4b636c;
+  --accent: #dcf5ea;
+  --accent-foreground: #0f6b46;
   --destructive: #d92d3a;
-  --border: #dfe5ee;
-  --input: #cbd5e1;
-  --ring: #1d5bd6;
+  --border: #d4e5e9;
+  --input: #bcd3d9;
+  --ring: #0891b2;
 
   --critique: #c8202e;
   --critique-soft: #fdecee;
   --alerte: #9a5b00;
   --alerte-soft: #fff3dc;
-  --stable: #0a7f72;
-  --stable-soft: #e4f3f1;
-  --info: #1d5bd6;
-  --info-soft: #ebf1fc;
+  --stable: #15803d;
+  --stable-soft: #e3f7e9;
+  --info: #0369a1;
+  --info-soft: #e0f0fb;
+  --violet: #6d4fd8;
+  --violet-soft: #efeafd;
 
-  --chart-1: #1d5bd6;
-  --chart-2: #0e9384;
-  --chart-3: #c27a0e;
-  --chart-4: #56657c;
-  --chart-5: #d92d3a;
-  --radius: 0.625rem;
+  --chart-1: #0891b2;
+  --chart-2: #16a34a;
+  --chart-3: #f59e0b;
+  --chart-4: #6d4fd8;
+  --chart-5: #e11d48;
+  --radius: 0.75rem;
 
-  --sidebar: #0c1b33;
-  --sidebar-foreground: #c3cee0;
-  --sidebar-primary: #ffffff;
-  --sidebar-primary-foreground: #0c1b33;
-  --sidebar-accent: #17294a;
+  --sidebar: #0a4553;
+  --sidebar-foreground: #c6e3e8;
+  --sidebar-primary: #22c3d6;
+  --sidebar-primary-foreground: #06323c;
+  --sidebar-accent: rgb(255 255 255 / 0.11);
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #1d3156;
-  --sidebar-ring: #7aa7ff;
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-ring: #67e8f9;
 }
 
 @layer base {
@@ -116,6 +122,9 @@
   }
   html {
     @apply font-sans;
+    /* Les listes en direct se réordonnent chaque seconde : l'ancrage de défilement du navigateur
+       suivrait l'élément déplacé et ferait sauter la page. */
+    overflow-anchor: none;
     font-feature-settings: "kern";
     -webkit-font-smoothing: antialiased;
   }
@@ -163,4 +172,31 @@
 }
 .apparition {
   animation: apparition 220ms ease-out both;
+}
+
+/* Navigation : dégradé sarcelle profond, icône active en cyan. */
+[data-slot="sidebar-inner"] {
+  background-image: linear-gradient(185deg, #0c5262 0%, #0a4553 45%, #07343f 100%);
+}
+[data-slot="sidebar-menu-button"][data-active="true"] {
+  box-shadow: inset 3px 0 0 #22c3d6;
+}
+[data-slot="sidebar-menu-button"][data-active="true"] > svg {
+  color: #67e8f9;
+}
+
+/* Motif discret (croix médicales) pour les visuels de repli et les bannières. */
+.motif-medical {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M19 14h6v5h5v6h-5v5h-6v-5h-5v-6h5z' fill='%23ffffff' fill-opacity='0.13'/%3E%3C/svg%3E");
+}
+
+/* Bannière d'accueil : dégradé médical et tracé d'ECG. */
+.banniere-medicale {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='120' viewBox='0 0 600 120'%3E%3Cpath d='M0 70h140l14-30 18 60 20-80 16 50h90l12-20 14 20h276' fill='none' stroke='%23ffffff' stroke-opacity='0.16' stroke-width='3'/%3E%3C/svg%3E"),
+    linear-gradient(120deg, #0b5d70 0%, #0e7490 38%, #0891b2 70%, #14b8a6 100%);
+  background-repeat: repeat-x, no-repeat;
+  background-position: left 60%, center;
+  background-size: 600px 120px, cover;
 }

@@ -26,7 +26,7 @@ Service 1 de SahaLink : système « legacy » institutionnel interfacé avec la 
 - Lettres-clés : C 45 DT, CS 60 DT, K 3 DT, B 0,35 DT, Z 2,5 DT, AMI 5 DT, FU 150 DT.
 - Taux : **ALD / APCI 100 %**, filières publique et privée **80 %**, système de remboursement **50 %**.
 - Hors ALD, la part CNAM est plafonnée par le plafond annuel restant.
-- Droits expirés (`dateFinValidite` passée, ex. P-0007 et P-0016) → `DroitsExpiresFault` ; l'orchestrateur poursuit
+- Droits expirés (`dateFinValidite` passée, ex. 214413492 et 147454565) → `DroitsExpiresFault` ; l'orchestrateur poursuit
   alors l'urgence avec la mention « couverture à régulariser ».
 
 ## Sécurité

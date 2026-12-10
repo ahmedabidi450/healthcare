@@ -130,12 +130,12 @@
       "requiredActions": []
     },
     {
-      "username": "p-0001",
+      "username": "najet.belkhiria",
       "enabled": true,
       "emailVerified": true,
       "firstName": "Najet",
       "lastName": "Belkhiria",
-      "email": "p-0001@hopital-nour.exemple.tn",
+      "email": "najet.belkhiria@hopital-nour.exemple.tn",
       "credentials": [
         {
           "type": "password",
@@ -149,12 +149,12 @@
       "requiredActions": []
     },
     {
-      "username": "p-0002",
+      "username": "slim.ouertani",
       "enabled": true,
       "emailVerified": true,
       "firstName": "Slim",
       "lastName": "Ouertani",
-      "email": "p-0002@hopital-nour.exemple.tn",
+      "email": "slim.ouertani@hopital-nour.exemple.tn",
       "credentials": [
         {
           "type": "password",
@@ -168,12 +168,12 @@
       "requiredActions": []
     },
     {
-      "username": "p-0003",
+      "username": "saloua.mabrouk",
       "enabled": true,
       "emailVerified": true,
       "firstName": "Saloua",
       "lastName": "Mabrouk",
-      "email": "p-0003@hopital-nour.exemple.tn",
+      "email": "saloua.mabrouk@hopital-nour.exemple.tn",
       "credentials": [
         {
           "type": "password",
@@ -187,12 +187,12 @@
       "requiredActions": []
     },
     {
-      "username": "p-0004",
+      "username": "hatem.zitouni",
       "enabled": true,
       "emailVerified": true,
       "firstName": "Hatem",
       "lastName": "Zitouni",
-      "email": "p-0004@hopital-nour.exemple.tn",
+      "email": "hatem.zitouni@hopital-nour.exemple.tn",
       "credentials": [
         {
           "type": "password",
@@ -206,12 +206,12 @@
       "requiredActions": []
     },
     {
-      "username": "p-0005",
+      "username": "hayet.guesmi",
       "enabled": true,
       "emailVerified": true,
       "firstName": "Hayet",
       "lastName": "Guesmi",
-      "email": "p-0005@hopital-nour.exemple.tn",
+      "email": "hayet.guesmi@hopital-nour.exemple.tn",
       "credentials": [
         {
           "type": "password",

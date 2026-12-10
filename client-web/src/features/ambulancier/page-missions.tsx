@@ -2,7 +2,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { AmbulanceIcon, MapPinIcon } from "lucide-react"
 import { toast } from "sonner"
 import { EtatChargement, EtatErreur, EtatVide } from "@/components/etats"
-import { PageHeader, TitreSection } from "@/components/page-header"
+import { TitreSection } from "@/components/page-header"
+import { BanniereAccueil } from "@/components/banniere-accueil"
+import { IMAGES } from "@/lib/images"
 import { BadgeMission, LIBELLE_MISSION, libelleAlerte } from "@/components/statut"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -40,9 +42,11 @@ export function PageMissions() {
 
   return (
     <>
-      <PageHeader
+      <BanniereAccueil
         titre="Mes missions"
-        description={moi ? `${moi.indicatif} · ${moi.type} · base ${moi.base}. Mettez à jour votre statut à chaque étape : la régulation et l'équipe médicale le voient en direct.` : "Missions de votre équipage."}
+        image={IMAGES.banniereAmbulancier}
+        icone={AmbulanceIcon}
+        sousTitre={moi ? `${moi.indicatif} · ${moi.type} · base ${moi.base}. Mettez à jour votre statut à chaque étape : la régulation et l'équipe médicale le voient en direct.` : "Missions de votre équipage."}
       />
       {actives.isPending ? <EtatChargement lignes={2} hauteur="h-40" /> : actives.isError ? <EtatErreur erreur={actives.error} reessayer={() => void actives.refetch()} />
         : !actives.data.contenu.length ? (

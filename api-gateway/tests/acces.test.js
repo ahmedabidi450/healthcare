@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { controlerAcces, estPublic } from '../src/acces.js';
 
-const patient = { role: 'PATIENT', patientId: 'P-0001' };
+const patient = { role: 'PATIENT', patientId: '172386110' };
 const medecin = { role: 'MEDECIN', medecinId: 'M-01' };
 const admin = { role: 'ADMIN' };
 const ambulancier = { role: 'AMBULANCIER', ambulanceId: 'AMB-01' };
@@ -18,13 +18,13 @@ test('routes publiques : contrats, documentation, WSDL, santé', () => {
 });
 
 test('un patient n\'accède qu\'à son dossier et à ses rendez-vous', () => {
-  assert.equal(controlerAcces(patient, 'GET', '/api/patients/P-0001'), null);
-  assert.equal(controlerAcces(patient, 'PUT', '/api/patients/P-0001'), null);
-  assert.equal(controlerAcces(patient, 'GET', '/api/patients/P-0001/ordonnances'), null);
+  assert.equal(controlerAcces(patient, 'GET', '/api/patients/172386110'), null);
+  assert.equal(controlerAcces(patient, 'PUT', '/api/patients/172386110'), null);
+  assert.equal(controlerAcces(patient, 'GET', '/api/patients/172386110/ordonnances'), null);
   assert.equal(controlerAcces(patient, 'POST', '/api/rendez-vous'), null);
   assert.equal(controlerAcces(patient, 'GET', '/api/creneaux'), null);
-  assert.ok(controlerAcces(patient, 'GET', '/api/patients/P-0002'));
-  assert.ok(controlerAcces(patient, 'GET', '/api/patients/P-00012'));   // pas de préfixe trompeur
+  assert.ok(controlerAcces(patient, 'GET', '/api/patients/222724007'));
+  assert.ok(controlerAcces(patient, 'GET', '/api/patients/1723861100'));   // pas de préfixe trompeur
   assert.ok(controlerAcces(patient, 'POST', '/graphql'));
   assert.ok(controlerAcces(patient, 'POST', '/soap/dossier'));
   assert.ok(controlerAcces(patient, 'GET', '/flux/alertes'));
@@ -38,7 +38,7 @@ test('l\'ambulancier voit les missions et le flux d\'alertes, pas les dossiers',
   assert.equal(controlerAcces(ambulancier, 'GET', '/flux/constantes'), null);
   assert.equal(controlerAcces(ambulancier, 'GET', '/api/orchestration/workflows'), null);
   assert.ok(controlerAcces(ambulancier, 'POST', '/api/orchestration/workflows'));
-  assert.ok(controlerAcces(ambulancier, 'GET', '/api/patients/P-0001'));
+  assert.ok(controlerAcces(ambulancier, 'GET', '/api/patients/172386110'));
   assert.ok(controlerAcces(ambulancier, 'POST', '/soap/dossier'));
 });
 

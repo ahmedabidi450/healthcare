@@ -74,7 +74,7 @@ enum Origine {
 message Vide {}
 
 message PatientId {
-  string patient_id = 1;   // format P-0001
+  string patient_id = 1;   // IPP : identifiant permanent du patient, 9 chiffres
   int32 limite = 2;        // nombre de mesures souhaitées (défaut 30, max 300)
 }
 

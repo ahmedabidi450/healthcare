@@ -12,7 +12,7 @@ Client web unique de la plateforme. **Il n'appelle que l'API Gateway** (`VITE_AP
 
 | Rôle (compte de démo) | Navigation | Services utilisés via la Gateway |
 |---|---|---|
-| Patient (`p-0001`) | Accueil, mes rendez-vous (modifier / annuler), prendre rendez-vous, ordonnances, profil | REST |
+| Patient (`najet.belkhiria`) | Accueil, mes rendez-vous (modifier / annuler), prendre rendez-vous, ordonnances, profil | REST |
 | Médecin (`dr.chaabane`, `dr.saadaoui`) | Vue d'ensemble, patients (filtres service / pathologie / risque), dossier consolidé avec constantes en direct, surveillance, interventions (validation et clôture) | GraphQL, SSE, REST (orchestrateur) |
 | Équipe ambulance (`ambulancier.nour1`) | Mes missions (avancement du statut), surveillance | REST, SSE |
 | Administration (`admin.facturation`) | État de la plateforme, assurance CNAM (droits, feuilles de soins, historique, comparaison), scénarios de démo, pannes et résilience | SOAP (vraies enveloppes XML), REST, orchestrateur |

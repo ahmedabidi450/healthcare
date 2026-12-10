@@ -118,14 +118,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/patients/P-0001",
+              "raw": "{{baseUrl}}/api/patients/172386110",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "patients",
-                "P-0001"
+                "172386110"
               ]
             },
             "description": "",
@@ -151,7 +151,7 @@
       "name": "1. REST — portail patient (rôle PATIENT)",
       "item": [
         {
-          "name": "Connexion patient p-0001",
+          "name": "Connexion patient najet.belkhiria",
           "request": {
             "method": "POST",
             "header": [],
@@ -172,7 +172,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"identifiant\": \"p-0001\",\n  \"motDePasse\": \"{{motDePasse}}\"\n}",
+              "raw": "{\n  \"identifiant\": \"najet.belkhiria\",\n  \"motDePasse\": \"{{motDePasse}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -189,7 +189,7 @@
                   "pm.test('Connexion réussie', () => pm.response.to.have.status(200));",
                   "const d = pm.response.json();",
                   "pm.collectionVariables.set('jeton', d.jeton);",
-                  "pm.test('Rôle attendu', () => pm.expect(d.utilisateur.identifiant).to.eql('p-0001'));"
+                  "pm.test('Rôle attendu', () => pm.expect(d.utilisateur.identifiant).to.eql('najet.belkhiria'));"
                 ]
               }
             }
@@ -201,14 +201,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/patients/P-0001",
+              "raw": "{{baseUrl}}/api/patients/172386110",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "patients",
-                "P-0001"
+                "172386110"
               ]
             },
             "description": ""
@@ -231,14 +231,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/patients/P-0002",
+              "raw": "{{baseUrl}}/api/patients/222724007",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "patients",
-                "P-0002"
+                "222724007"
               ]
             },
             "description": ""
@@ -261,14 +261,14 @@
             "method": "PUT",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/patients/P-0001",
+              "raw": "{{baseUrl}}/api/patients/172386110",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "patients",
-                "P-0001"
+                "172386110"
               ]
             },
             "description": "",
@@ -300,14 +300,14 @@
             "method": "PUT",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/patients/P-0001",
+              "raw": "{{baseUrl}}/api/patients/172386110",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "patients",
-                "P-0001"
+                "172386110"
               ]
             },
             "description": "",
@@ -339,14 +339,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/patients/P-0001/ordonnances?page=0&taille=5",
+              "raw": "{{baseUrl}}/api/patients/172386110/ordonnances?page=0&taille=5",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "patients",
-                "P-0001",
+                "172386110",
                 "ordonnances"
               ],
               "query": [
@@ -691,7 +691,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"patientId\": \"P-0004\",\n  \"motif\": \"TACHYCARDIE\",\n  \"scoreNews2\": 6,\n  \"correlationId\": \"postman\"\n}",
+              "raw": "{\n  \"patientId\": \"193399801\",\n  \"motif\": \"TACHYCARDIE\",\n  \"scoreNews2\": 6,\n  \"correlationId\": \"postman\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -730,7 +730,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"patientId\": \"P-0005\",\n  \"motif\": \"CHUTE\",\n  \"priorite\": \"P2\"\n}",
+              "raw": "{\n  \"patientId\": \"243737698\",\n  \"motif\": \"CHUTE\",\n  \"priorite\": \"P2\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -869,14 +869,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/patients/P-0001",
+              "raw": "{{baseUrl}}/api/patients/172386110",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "patients",
-                "P-0001"
+                "172386110"
               ]
             },
             "description": ""
@@ -960,7 +960,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"query\": \"query ($id: ID!) { patient(id: $id) {\\n  nom age service { nom } pathologies niveauRisque scoreNews2\\n  traitements { medicament dosage } derniereConstante { frequenceCardiaque spo2 }\\n  alertesRecentes(limite: 3) { niveau type valeur } historiqueSoins(limite: 3) { date type libelle } } }\",\n  \"variables\": {\n    \"id\": \"P-0008\"\n  }\n}",
+              "raw": "{\n  \"query\": \"query ($id: ID!) { patient(id: $id) {\\n  nom age service { nom } pathologies niveauRisque scoreNews2\\n  traitements { medicament dosage } derniereConstante { frequenceCardiaque spo2 }\\n  alertesRecentes(limite: 3) { niveau type valeur } historiqueSoins(limite: 3) { date type libelle } } }\",\n  \"variables\": {\n    \"id\": \"134751389\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1035,7 +1035,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"query\": \"{ historiqueSoins(patientId: \\\"P-0001\\\", depuis: \\\"2026-01-01\\\", limite: 5) { date type libelle medecin } }\",\n  \"variables\": {}\n}",
+              "raw": "{\n  \"query\": \"{ historiqueSoins(patientId: \\\"172386110\\\", depuis: \\\"2026-01-01\\\", limite: 5) { date type libelle medecin } }\",\n  \"variables\": {}\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1109,7 +1109,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"query\": \"mutation ($i: ConstantesInput!) { enregistrerConstantes(input: $i) { scoreNews2 niveau source } }\",\n  \"variables\": {\n    \"i\": {\n      \"patientId\": \"P-0019\",\n      \"frequenceCardiaque\": 118,\n      \"spo2\": 93,\n      \"frequenceRespiratoire\": 23,\n      \"tensionSystolique\": 105,\n      \"tensionDiastolique\": 70,\n      \"temperature\": 38.4\n    }\n  }\n}",
+              "raw": "{\n  \"query\": \"mutation ($i: ConstantesInput!) { enregistrerConstantes(input: $i) { scoreNews2 niveau source } }\",\n  \"variables\": {\n    \"i\": {\n      \"patientId\": \"168468256\",\n      \"frequenceCardiaque\": 118,\n      \"spo2\": 93,\n      \"frequenceRespiratoire\": 23,\n      \"tensionSystolique\": 105,\n      \"tensionDiastolique\": 70,\n      \"temperature\": 38.4\n    }\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1277,7 +1277,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:da=\"http://sahalink.tn/dossier-assurance/v1\">\n  <soap:Body>\n    <da:consulterDossierRequest>\n      <da:identifiantPatient>P-0002</da:identifiantPatient>\n    </da:consulterDossierRequest>\n  </soap:Body>\n</soap:Envelope>",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:da=\"http://sahalink.tn/dossier-assurance/v1\">\n  <soap:Body>\n    <da:consulterDossierRequest>\n      <da:identifiantPatient>222724007</da:identifiantPatient>\n    </da:consulterDossierRequest>\n  </soap:Body>\n</soap:Envelope>",
               "options": {
                 "raw": {
                   "language": "xml"
@@ -1320,7 +1320,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:da=\"http://sahalink.tn/dossier-assurance/v1\">\n  <soap:Body>\n    <da:verifierDroitsCNAMRequest>\n      <da:identifiantPatient>P-0002</da:identifiantPatient>\n      <da:codeVignetteCNAM>CNAM-00-0000-0000</da:codeVignetteCNAM>\n      <da:codeActe>CS</da:codeActe>\n    </da:verifierDroitsCNAMRequest>\n  </soap:Body>\n</soap:Envelope>",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:da=\"http://sahalink.tn/dossier-assurance/v1\">\n  <soap:Body>\n    <da:verifierDroitsCNAMRequest>\n      <da:identifiantPatient>222724007</da:identifiantPatient>\n      <da:codeVignetteCNAM>CNAM-00-0000-0000</da:codeVignetteCNAM>\n      <da:codeActe>CS</da:codeActe>\n    </da:verifierDroitsCNAMRequest>\n  </soap:Body>\n</soap:Envelope>",
               "options": {
                 "raw": {
                   "language": "xml"
@@ -1341,7 +1341,7 @@
           ]
         },
         {
-          "name": "verifierDroitsCNAM : DroitsExpiresFault (P-0007)",
+          "name": "verifierDroitsCNAM : DroitsExpiresFault (214413492)",
           "request": {
             "method": "POST",
             "header": [
@@ -1363,7 +1363,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:da=\"http://sahalink.tn/dossier-assurance/v1\">\n  <soap:Body>\n    <da:verifierDroitsCNAMRequest>\n      <da:identifiantPatient>P-0007</da:identifiantPatient>\n      <da:codeVignetteCNAM>x</da:codeVignetteCNAM>\n      <da:codeActe>C</da:codeActe>\n    </da:verifierDroitsCNAMRequest>\n  </soap:Body>\n</soap:Envelope>",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:da=\"http://sahalink.tn/dossier-assurance/v1\">\n  <soap:Body>\n    <da:verifierDroitsCNAMRequest>\n      <da:identifiantPatient>214413492</da:identifiantPatient>\n      <da:codeVignetteCNAM>x</da:codeVignetteCNAM>\n      <da:codeActe>C</da:codeActe>\n    </da:verifierDroitsCNAMRequest>\n  </soap:Body>\n</soap:Envelope>",
               "options": {
                 "raw": {
                   "language": "xml"
@@ -1407,7 +1407,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:da=\"http://sahalink.tn/dossier-assurance/v1\">\n  <soap:Body>\n    <da:consulterDossierRequest>\n      <da:identifiantPatient>P-9999</da:identifiantPatient>\n    </da:consulterDossierRequest>\n  </soap:Body>\n</soap:Envelope>",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:da=\"http://sahalink.tn/dossier-assurance/v1\">\n  <soap:Body>\n    <da:consulterDossierRequest>\n      <da:identifiantPatient>999999999</da:identifiantPatient>\n    </da:consulterDossierRequest>\n  </soap:Body>\n</soap:Envelope>",
               "options": {
                 "raw": {
                   "language": "xml"
@@ -1451,7 +1451,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:da=\"http://sahalink.tn/dossier-assurance/v1\">\n  <soap:Body>\n    <da:emettreFeuilleDeSoinsRequest>\n      <da:identifiantPatient>P-0003</da:identifiantPatient>\n      <da:matriculeMedecin>MED-20431</da:matriculeMedecin>\n      <da:actes><da:acte><da:lettreCle>CS</da:lettreCle><da:coefficient>1</da:coefficient></da:acte></da:actes>\n      <da:dateSoins>2026-12-10</da:dateSoins>\n    </da:emettreFeuilleDeSoinsRequest>\n  </soap:Body>\n</soap:Envelope>",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:da=\"http://sahalink.tn/dossier-assurance/v1\">\n  <soap:Body>\n    <da:emettreFeuilleDeSoinsRequest>\n      <da:identifiantPatient>143061904</da:identifiantPatient>\n      <da:matriculeMedecin>MED-20431</da:matriculeMedecin>\n      <da:actes><da:acte><da:lettreCle>CS</da:lettreCle><da:coefficient>1</da:coefficient></da:acte></da:actes>\n      <da:dateSoins>2026-12-10</da:dateSoins>\n    </da:emettreFeuilleDeSoinsRequest>\n  </soap:Body>\n</soap:Envelope>",
               "options": {
                 "raw": {
                   "language": "xml"
@@ -1495,7 +1495,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:da=\"http://sahalink.tn/dossier-assurance/v1\">\n  <soap:Body>\n    <da:consulterHistoriqueRequest>\n      <da:identifiantPatient>P-0001</da:identifiantPatient>\n      <da:dateDebut>2026-01-01</da:dateDebut>\n      <da:dateFin>2026-12-31</da:dateFin>\n    </da:consulterHistoriqueRequest>\n  </soap:Body>\n</soap:Envelope>",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:da=\"http://sahalink.tn/dossier-assurance/v1\">\n  <soap:Body>\n    <da:consulterHistoriqueRequest>\n      <da:identifiantPatient>172386110</da:identifiantPatient>\n      <da:dateDebut>2026-01-01</da:dateDebut>\n      <da:dateFin>2026-12-31</da:dateFin>\n    </da:consulterHistoriqueRequest>\n  </soap:Body>\n</soap:Envelope>",
               "options": {
                 "raw": {
                   "language": "xml"
@@ -1596,7 +1596,7 @@
           ]
         },
         {
-          "name": "Lancer « détresse respiratoire » sur P-0008 : 202",
+          "name": "Lancer « détresse respiratoire » sur 134751389 : 202",
           "request": {
             "method": "POST",
             "header": [],
@@ -1614,7 +1614,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"patientId\": \"P-0008\",\n  \"scenario\": \"DETRESSE_RESPIRATOIRE\",\n  \"dureeSecondes\": 40\n}",
+              "raw": "{\n  \"patientId\": \"134751389\",\n  \"scenario\": \"DETRESSE_RESPIRATOIRE\",\n  \"dureeSecondes\": 40\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1640,7 +1640,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/orchestration/workflows?patientId=P-0008",
+              "raw": "{{baseUrl}}/api/orchestration/workflows?patientId=134751389",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1652,7 +1652,7 @@
               "query": [
                 {
                   "key": "patientId",
-                  "value": "P-0008"
+                  "value": "134751389"
                 }
               ]
             },

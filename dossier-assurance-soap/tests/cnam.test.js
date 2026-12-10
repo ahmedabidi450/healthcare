@@ -51,7 +51,7 @@ test('comparaison de deux prises en charge', () => {
 });
 
 test('signature HMAC : intègre et infalsifiable', () => {
-  const f = { numero: 'FS-2026-000900', patientId: 'P-0001', matriculeMedecin: 'MED-20431', dateSoins: '2026-12-10', montantTotal: 60, partCNAM: 60 };
+  const f = { numero: 'FS-2026-000900', patientId: '172386110', matriculeMedecin: 'MED-20431', dateSoins: '2026-12-10', montantTotal: 60, partCNAM: 60 };
   const s = signer('cle', f);
   assert.ok(signatureValide('cle', f, s));
   assert.ok(!signatureValide('cle', { ...f, montantTotal: 61 }, s));

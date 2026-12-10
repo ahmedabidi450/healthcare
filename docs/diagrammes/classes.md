@@ -7,7 +7,7 @@ classDiagram
   direction LR
 
   class Patient {
-    +String id  «P-0001»
+    +String id  «172386110»
     +String nom
     +Date dateNaissance
     +String sexe

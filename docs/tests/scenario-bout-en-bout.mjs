@@ -3,7 +3,7 @@
  * Test de bout en bout du workflow d'urgence, uniquement à travers l'API Gateway (aucune dépendance).
  *
  *   node docs/tests/scenario-bout-en-bout.mjs [url_gateway] [patient]
- *   ex. node docs/tests/scenario-bout-en-bout.mjs http://localhost:8080 P-0011
+ *   ex. node docs/tests/scenario-bout-en-bout.mjs http://localhost:8080 155765080
  *
  * 1. l'administration lance « détresse respiratoire » sur le capteur du patient (gRPC DeclencherScenario)
  * 2. on attend l'alerte CRITIQUE et le workflow automatique (gRPC -> triage -> SOAP -> REST -> GraphQL -> SSE)
@@ -11,7 +11,7 @@
  * 4. on vérifie la mission REST, la fiche GraphQL et l'historique SOAP
  */
 const GW = (process.argv[2] ?? 'http://localhost:8080').replace(/\/$/, '');
-const PATIENT = process.argv[3] ?? 'P-0011';
+const PATIENT = process.argv[3] ?? '155765080';
 const MDP = process.env.DEMO_PASSWORD ?? 'Demo2026!';
 
 let echecs = 0;

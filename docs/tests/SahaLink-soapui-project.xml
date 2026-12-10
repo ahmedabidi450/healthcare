@@ -9,7 +9,7 @@
     </con:endpoints>
     <con:operation id="verifierDroitsCNAM" isOneWay="false" action="http://sahalink.tn/dossier-assurance/v1/verifierDroitsCNAM" name="verifierDroitsCNAM" bindingOperationName="verifierDroitsCNAM" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional">
       <con:settings/>
-      <con:call name="Droits ouverts (P-0002, 80 %)">
+      <con:call name="Droits ouverts (222724007, 80 %)">
         <con:settings>
           <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con="http://eviware.com/soapui/config"&gt;
   &lt;con:entry key="Authorization" value="Bearer ${#Project#jeton}"/&gt;
@@ -21,7 +21,7 @@
    <soapenv:Header/>
    <soapenv:Body>
       <da:verifierDroitsCNAMRequest>
-         <da:identifiantPatient>P-0002</da:identifiantPatient>
+         <da:identifiantPatient>222724007</da:identifiantPatient>
          <da:codeVignetteCNAM>?</da:codeVignetteCNAM>
          <da:codeActe>CS</da:codeActe>
       </da:verifierDroitsCNAMRequest>
@@ -33,7 +33,7 @@
         <con:wsaConfig mustUnderstand="NONE" version="200508" action="http://sahalink.tn/dossier-assurance/v1/verifierDroitsCNAM"/>
         <con:wsrmConfig version="1.2"/>
       </con:call>
-      <con:call name="Faute DroitsExpiresFault (P-0007)">
+      <con:call name="Faute DroitsExpiresFault (214413492)">
         <con:settings>
           <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con="http://eviware.com/soapui/config"&gt;
   &lt;con:entry key="Authorization" value="Bearer ${#Project#jeton}"/&gt;
@@ -45,7 +45,7 @@
    <soapenv:Header/>
    <soapenv:Body>
       <da:verifierDroitsCNAMRequest>
-         <da:identifiantPatient>P-0007</da:identifiantPatient>
+         <da:identifiantPatient>214413492</da:identifiantPatient>
          <da:codeVignetteCNAM>x</da:codeVignetteCNAM>
          <da:codeActe>C</da:codeActe>
       </da:verifierDroitsCNAMRequest>
@@ -69,7 +69,7 @@
    <soapenv:Header/>
    <soapenv:Body>
       <da:verifierDroitsCNAMRequest>
-         <da:identifiantPatient>P-9999</da:identifiantPatient>
+         <da:identifiantPatient>999999999</da:identifiantPatient>
          <da:codeVignetteCNAM>x</da:codeVignetteCNAM>
          <da:codeActe>C</da:codeActe>
       </da:verifierDroitsCNAMRequest>
@@ -96,7 +96,7 @@
    <soapenv:Header/>
    <soapenv:Body>
       <da:emettreFeuilleDeSoinsRequest>
-         <da:identifiantPatient>P-0002</da:identifiantPatient>
+         <da:identifiantPatient>222724007</da:identifiantPatient>
          <da:matriculeMedecin>MED-20431</da:matriculeMedecin>
          <da:actes>
             <da:acte><da:lettreCle>CS</da:lettreCle><da:coefficient>1</da:coefficient></da:acte>
@@ -124,7 +124,7 @@
    <soapenv:Header/>
    <soapenv:Body>
       <da:emettreFeuilleDeSoinsRequest>
-         <da:identifiantPatient>P-0002</da:identifiantPatient>
+         <da:identifiantPatient>222724007</da:identifiantPatient>
          <da:matriculeMedecin>inconnu</da:matriculeMedecin>
          <da:actes><da:acte><da:lettreCle>C</da:lettreCle><da:coefficient>1</da:coefficient></da:acte></da:actes>
          <da:dateSoins>2026-12-10</da:dateSoins>
@@ -140,7 +140,7 @@
     </con:operation>
     <con:operation id="consulterHistorique" isOneWay="false" action="http://sahalink.tn/dossier-assurance/v1/consulterHistorique" name="consulterHistorique" bindingOperationName="consulterHistorique" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional">
       <con:settings/>
-      <con:call name="Historique 2026 (P-0001)">
+      <con:call name="Historique 2026 (172386110)">
         <con:settings>
           <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con="http://eviware.com/soapui/config"&gt;
   &lt;con:entry key="Authorization" value="Bearer ${#Project#jeton}"/&gt;
@@ -152,7 +152,7 @@
    <soapenv:Header/>
    <soapenv:Body>
       <da:consulterHistoriqueRequest>
-         <da:identifiantPatient>P-0001</da:identifiantPatient>
+         <da:identifiantPatient>172386110</da:identifiantPatient>
          <da:dateDebut>2026-01-01</da:dateDebut>
          <da:dateFin>2026-12-31</da:dateFin>
       </da:consulterHistoriqueRequest>
@@ -179,7 +179,7 @@
    <soapenv:Header/>
    <soapenv:Body>
       <da:comparerPrisesEnChargeRequest>
-         <da:identifiantPatient>P-0001</da:identifiantPatient>
+         <da:identifiantPatient>172386110</da:identifiantPatient>
          <da:idPriseEnCharge1>?</da:idPriseEnCharge1>
          <da:idPriseEnCharge2>?</da:idPriseEnCharge2>
       </da:comparerPrisesEnChargeRequest>
@@ -194,7 +194,7 @@
     </con:operation>
     <con:operation id="consulterDossier" isOneWay="false" action="http://sahalink.tn/dossier-assurance/v1/consulterDossier" name="consulterDossier" bindingOperationName="consulterDossier" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional">
       <con:settings/>
-      <con:call name="Dossier P-0002 (donne le code de vignette)">
+      <con:call name="Dossier 222724007 (donne le code de vignette)">
         <con:settings>
           <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con="http://eviware.com/soapui/config"&gt;
   &lt;con:entry key="Authorization" value="Bearer ${#Project#jeton}"/&gt;
@@ -206,7 +206,7 @@
    <soapenv:Header/>
    <soapenv:Body>
       <da:consulterDossierRequest>
-         <da:identifiantPatient>P-0002</da:identifiantPatient>
+         <da:identifiantPatient>222724007</da:identifiantPatient>
       </da:consulterDossierRequest>
    </soapenv:Body>
 </soapenv:Envelope>]]></con:request>

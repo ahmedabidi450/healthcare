@@ -10,8 +10,8 @@ Scénarios : STABLE, TACHYCARDIE, DETRESSE_RESPIRATOIRE, CHUTE (+ ARRET_CARDIAQU
 
 Exemples :
   python capteur_simule.py                                   # tous les patients, mode pilote
-  python capteur_simule.py --patients P-0001,P-0008 --scenario TACHYCARDIE
-  python capteur_simule.py --mode lot --patients P-0008 --scenario DETRESSE_RESPIRATOIRE --nombre 30
+  python capteur_simule.py --patients 172386110,134751389 --scenario TACHYCARDIE
+  python capteur_simule.py --mode lot --patients 134751389 --scenario DETRESSE_RESPIRATOIRE --nombre 30
 """
 import argparse
 import asyncio
@@ -154,7 +154,7 @@ async def principal():
 
     ap = argparse.ArgumentParser(description="Capteur IoT simulé (client gRPC)")
     ap.add_argument("--serveur", default=os.getenv("GRPC_SERVER", "localhost:50051"))
-    ap.add_argument("--patients", default=os.getenv("CAPTEUR_PATIENTS", ""), help="P-0001,P-0002 (vide = tous)")
+    ap.add_argument("--patients", default=os.getenv("CAPTEUR_PATIENTS", ""), help="172386110,222724007 (vide = tous)")
     ap.add_argument("--mode", choices=["pilote", "lot"], default="pilote")
     ap.add_argument("--scenario", choices=list(SCENARIOS), default=None)
     ap.add_argument("--duree", type=int, default=40, help="durée du scénario initial (s)")

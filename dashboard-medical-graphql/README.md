@@ -36,7 +36,7 @@ Les champs coûteux sont résolus à la demande et les appels gRPC sont mémoïs
 
 ```graphql
 query FichePatient {
-  patient(id: "P-0008") {
+  patient(id: "134751389") {
     nom age service { nom } pathologies niveauRisque scoreNews2
     traitements { medicament dosage frequence }
     dernieresConstantes(limite: 30) { horodatage frequenceCardiaque spo2 }

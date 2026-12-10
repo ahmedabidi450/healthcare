@@ -70,4 +70,4 @@ flowchart LR
 | Orchestrateur | mémoire | Workflow, étapes, file de rejeu |
 | Keycloak | interne | Utilisateurs, rôles |
 
-L'identifiant patient `P-0001…P-0020` est commun à tous les services ; chaque service peuple sa base depuis `seed/donnees-demo.json`.
+L'identifiant patient `172386110…218806153` est commun à tous les services ; chaque service peuple sa base depuis `seed/donnees-demo.json`.

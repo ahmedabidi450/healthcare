@@ -36,8 +36,8 @@ Service 4 de SahaLink, en **Python (grpcio, asyncio)**. Centrale de surveillance
 
 ```bash
 python capteur_simule.py                                          # tous les patients, flux bidirectionnel
-python capteur_simule.py --patients P-0008 --scenario DETRESSE_RESPIRATOIRE
-python capteur_simule.py --mode lot --patients P-0003 --scenario TACHYCARDIE --nombre 20
+python capteur_simule.py --patients 134751389 --scenario DETRESSE_RESPIRATOIRE
+python capteur_simule.py --mode lot --patients 143061904 --scenario TACHYCARDIE --nombre 20
 ```
 
 Scénarios : `STABLE`, `TACHYCARDIE`, `DETRESSE_RESPIRATOIRE`, `CHUTE`, `ARRET_CARDIAQUE`.

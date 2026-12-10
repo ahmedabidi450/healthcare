@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 const TEL = /^\+216 ?\d{2} ?\d{3} ?\d{3}$/;
 const telephone = z.string().trim().regex(TEL, 'Format attendu : +216 XX XXX XXX');
-const idPatient = z.string().regex(/^P-\d{4}$/, 'Identifiant patient au format P-0001');
+const idPatient = z.string().regex(/^\d{9}$/, 'IPP à 9 chiffres attendu');
 const idMedecin = z.string().regex(/^M-\d{2}$/, 'Identifiant médecin au format M-01');
 const dateHeure = z.string().refine((s) => !Number.isNaN(Date.parse(s)), 'Date-heure ISO 8601 attendue');
 
