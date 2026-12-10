@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 import { Link, Navigate, useNavigate } from "react-router"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { ArrowLeftIcon, CalendarCheckIcon, CircleAlertIcon, EyeIcon, EyeOffIcon, FileHeartIcon, ShieldCheckIcon } from "lucide-react"
+import { ArrowLeftIcon, CircleAlertIcon, EyeIcon, EyeOffIcon } from "lucide-react"
 import { toast } from "sonner"
 import { z } from "zod"
 import { Logo } from "@/components/layout/app-shell"
@@ -43,11 +43,6 @@ type Valeurs = z.input<typeof schema>
 /** Correspondance des champs renvoyés par le serveur vers ceux du formulaire. */
 const CHAMP: Record<string, keyof Valeurs> = { "contactUrgence.nom": "contactNom", "contactUrgence.telephone": "contactTelephone" }
 
-const ATOUTS_PATIENT = [
-  { icone: CalendarCheckIcon, titre: "Vos rendez-vous en ligne", texte: "Réservez, déplacez ou annulez une consultation à tout moment." },
-  { icone: FileHeartIcon, titre: "Vos ordonnances", texte: "Retrouvez vos traitements en cours et vos prescriptions passées." },
-  { icone: ShieldCheckIcon, titre: "Vos données protégées", texte: "Seuls vous et votre équipe de soins accédez à votre dossier." },
-]
 
 const identifiantPrevu = (prenom: string, nom: string) => {
   const n = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "")
@@ -95,12 +90,8 @@ export function PageInscription() {
   })
 
   return (
-    <div className="grid min-h-svh lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-      <PanneauAccueil
-        titre="Votre santé, suivie avec votre équipe de soins."
-        sousTitre="Créez votre espace patient de l'Hôpital Universitaire Nour en quelques minutes."
-        atouts={ATOUTS_PATIENT}
-      />
+    <div className="grid min-h-svh bg-card lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+      <PanneauAccueil />
 
       <section className="flex flex-col items-center px-4 py-8 sm:px-8">
         <div className="flex w-full max-w-2xl items-center justify-between gap-2">
@@ -242,7 +233,7 @@ export function PageInscription() {
               </FieldGroup>
             </FieldSet>
 
-            <Field orientation="horizontal" data-invalid={!!e.consentement} className="items-start rounded-lg border bg-card p-4">
+            <Field orientation="horizontal" data-invalid={!!e.consentement} className="items-start rounded-md border bg-[#f8fafc] p-4">
               <Controller control={form.control} name="consentement" render={({ field }) => (
                 <Checkbox id="consentement" checked={field.value} onCheckedChange={(v) => field.onChange(v === true)} aria-invalid={!!e.consentement} className="mt-0.5" />
               )} />

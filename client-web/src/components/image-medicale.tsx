@@ -3,8 +3,8 @@ import { HeartPulseIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 /**
- * Image d'illustration avec repli : tant que le fichier n'est pas déposé dans public/images,
- * un visuel médical (dégradé + pictogramme) occupe la place, sans casser la mise en page.
+ * Photographie avec repli : tant que le fichier n'est pas déposé dans public/images,
+ * une surface neutre avec un pictogramme occupe la place, sans casser la mise en page.
  */
 export function ImageMedicale({ src, alt, icone: Icone = HeartPulseIcon, className, children }: {
   src: string
@@ -15,10 +15,10 @@ export function ImageMedicale({ src, alt, icone: Icone = HeartPulseIcon, classNa
 }) {
   const [absente, setAbsente] = useState(false)
   return (
-    <div className={cn("relative overflow-hidden", className)}>
+    <div className={cn("relative overflow-hidden bg-secondary", className)}>
       {absente ? (
-        <div className="motif-medical absolute inset-0 flex items-center justify-center bg-linear-to-br from-[#22c3d6]/25 via-[#0e7490]/15 to-[#16a34a]/20" role="img" aria-label={alt}>
-          {Icone && <Icone className="size-1/3 max-h-28 max-w-28 text-white/70 drop-shadow-sm" aria-hidden />}
+        <div className="absolute inset-0 flex items-center justify-center" role="img" aria-label={alt}>
+          {Icone && <Icone className="size-10 text-primary/40" aria-hidden />}
         </div>
       ) : (
         <img src={src} alt={alt} decoding="async" onError={() => setAbsente(true)} className="absolute inset-0 size-full object-cover" />

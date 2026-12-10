@@ -1,11 +1,10 @@
 import { useState } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import { AmbulanceIcon, ArrowRightIcon, Building2Icon, CalendarCheckIcon, CheckCircle2Icon, CircleAlertIcon, ReceiptTextIcon, SirenIcon } from "lucide-react"
+import { AmbulanceIcon, ArrowRightIcon, CalendarCheckIcon, CheckCircle2Icon, CircleAlertIcon, ReceiptTextIcon, SirenIcon } from "lucide-react"
 import { EtatChargement, EtatErreur } from "@/components/etats"
 import { BandeauIndicateurs, CadreGraphique } from "@/components/indicateurs"
 import { BanniereAccueil } from "@/components/banniere-accueil"
-import { IMAGES } from "@/lib/images"
 import { BadgeFiche, LIBELLE_DECISION, libelleAlerte } from "@/components/statut"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -50,11 +49,9 @@ export function PageTableauAdmin() {
       <BanniereAccueil
         titre="Tableau de bord de l'établissement"
         sousTitre={<><span className="capitalize">{fDateLongue.format(new Date())}</span> · Hôpital Universitaire Nour</>}
-        image={IMAGES.banniereAdmin}
-        icone={Building2Icon}
         actions={<>
-          <Button asChild className="bg-white text-[#0b5566] shadow-sm hover:bg-white/90"><Link to="/interventions"><SirenIcon data-icon="inline-start" />Interventions</Link></Button>
-          <Button asChild variant="outline" className="border-white/40 bg-white/10 text-white hover:bg-white/20 hover:text-white"><Link to="/admin/facturation"><ReceiptTextIcon data-icon="inline-start" />Assurance CNAM</Link></Button>
+          <Button asChild><Link to="/interventions"><SirenIcon data-icon="inline-start" />Interventions</Link></Button>
+          <Button asChild variant="outline"><Link to="/admin/facturation"><ReceiptTextIcon data-icon="inline-start" />Assurance CNAM</Link></Button>
         </>}
       />
       <BandeauIndicateurs

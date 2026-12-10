@@ -80,14 +80,32 @@ export const NAVIGATION: Record<Role, GroupeNav[]> = {
   ],
 }
 
-/** Titre de la section courante (barre supérieure). */
-export function titreSection(role: Role, chemin: string) {
+const ESPACE: Record<Role, { libelle: string; vers: string }> = {
+  PATIENT: { libelle: "Espace patient", vers: "/patient" },
+  MEDECIN: { libelle: "Espace médecin", vers: "/medecin" },
+  ADMIN: { libelle: "Administration", vers: "/admin" },
+  AMBULANCIER: { libelle: "Équipage", vers: "/ambulancier" },
+}
+
+/** Pages de détail, accessibles depuis une liste mais absentes du menu. */
+const DETAILS: { prefixe: string; libelle: string }[] = [
+  { prefixe: "/medecin/patients/", libelle: "Dossier patient" },
+  { prefixe: "/interventions/", libelle: "Détail de l'intervention" },
+]
+
+export interface Miette { libelle: string; vers?: string }
+
+/** Fil d'Ariane : espace > rubrique > page (> détail). */
+export function filAriane(role: Role, chemin: string): Miette[] {
+  const espace = ESPACE[role]
   const liens = NAVIGATION[role].flatMap((g) => g.liens)
-  const exact = liens.find((l) => l.vers === chemin)
-  if (exact) return exact.libelle
-  const parent = liens.filter((l) => !l.exact && chemin.startsWith(`${l.vers}/`)).sort((a, b) => b.vers.length - a.vers.length)[0]
-  if (parent) return parent.libelle
-  if (chemin.startsWith("/medecin/patients")) return "Dossier patient"
-  if (chemin.startsWith("/interventions/")) return "Intervention"
-  return ""
+  const miettes: Miette[] = [{ libelle: espace.libelle, vers: espace.vers }]
+  const page = liens.find((l) => l.vers === chemin)
+    ?? liens.filter((l) => !l.exact && chemin.startsWith(`${l.vers}/`)).sort((a, b) => b.vers.length - a.vers.length)[0]
+  if (page && page.vers !== espace.vers) miettes.push({ libelle: page.libelle, vers: page.vers })
+  const detail = DETAILS.find((d) => chemin.startsWith(d.prefixe) && chemin.length > d.prefixe.length)
+  if (detail && !(page && page.vers === chemin)) miettes.push({ libelle: detail.libelle })
+  else if (page?.vers === espace.vers && chemin === espace.vers) miettes.push({ libelle: page.libelle })
+  delete miettes[miettes.length - 1].vers
+  return miettes
 }

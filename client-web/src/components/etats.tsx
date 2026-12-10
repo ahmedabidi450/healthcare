@@ -19,7 +19,7 @@ export function EtatChargement({ lignes = 4, hauteur = "h-12" }: { lignes?: numb
 
 export function EtatVide({ icone: Icone, titre, description, action, compact = false }: { icone: ComponentType; titre: string; description: string; action?: ReactNode; compact?: boolean }) {
   return (
-    <Empty className={cn("border border-dashed bg-card/50", compact && "py-6")}>
+    <Empty className={cn("rounded-md border border-dashed bg-[#f8fafc] p-6 md:p-8", compact && "gap-3 p-4 md:p-5")}>
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <Icone />

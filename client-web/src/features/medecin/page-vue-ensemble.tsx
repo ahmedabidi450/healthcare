@@ -1,10 +1,9 @@
 import { Link } from "react-router"
-import { ArrowRightIcon, BellRingIcon, CalendarDaysIcon, ClipboardCheckIcon, HeartPulseIcon, ShieldAlertIcon, SirenIcon, StethoscopeIcon, UsersRoundIcon } from "lucide-react"
+import { ArrowRightIcon, BellRingIcon, CalendarDaysIcon, ClipboardCheckIcon, HeartPulseIcon, ShieldAlertIcon, SirenIcon, UsersRoundIcon } from "lucide-react"
 import { EtatChargement, EtatErreur, EtatVide } from "@/components/etats"
 import { BandeauIndicateurs } from "@/components/indicateurs"
 import { ProgressionIntervention } from "@/components/journal-intervention"
 import { BanniereAccueil } from "@/components/banniere-accueil"
-import { IMAGES } from "@/lib/images"
 import { BadgeNiveau, LIBELLE_DECISION, libelleAlerte } from "@/components/statut"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -34,13 +33,11 @@ export function PageVueEnsemble() {
   return (
     <>
       <BanniereAccueil
-        titre={`Bonjour ${u.nom.replace(/^Dr\.\s*/, "Dr ")}`}
-        sousTitre={<><span className="capitalize">{fDateLongue.format(new Date())}</span>{aujourdhui.length ? ` · ${aujourdhui.length} consultation${aujourdhui.length > 1 ? "s" : ""} aujourd'hui` : " · aucune consultation aujourd'hui"}{enAttente.length ? ` · ${enAttente.length} alerte${enAttente.length > 1 ? "s" : ""} à traiter` : ""}</>}
-        image={IMAGES.banniereMedecin}
-        icone={StethoscopeIcon}
+        titre="Tableau de bord"
+        sousTitre={<>{u.nom.replace(/^Dr\.\s*/, "Dr ")}{u.fonction ? `, ${u.fonction.toLowerCase()}` : ""} · <span className="capitalize">{fDateLongue.format(new Date())}</span>{aujourdhui.length ? ` · ${aujourdhui.length} consultation${aujourdhui.length > 1 ? "s" : ""} aujourd'hui` : " · aucune consultation aujourd'hui"}{enAttente.length ? ` · ${enAttente.length} alerte${enAttente.length > 1 ? "s" : ""} à traiter` : ""}</>}
         actions={<>
-          <Button asChild className="bg-white text-[#0b5566] shadow-sm hover:bg-white/90"><Link to="/surveillance"><HeartPulseIcon data-icon="inline-start" />Surveillance en direct</Link></Button>
-          <Button asChild variant="outline" className="border-white/40 bg-white/10 text-white hover:bg-white/20 hover:text-white"><Link to="/medecin/agenda"><CalendarDaysIcon data-icon="inline-start" />Mon agenda</Link></Button>
+          <Button asChild><Link to="/surveillance"><HeartPulseIcon data-icon="inline-start" />Surveillance en direct</Link></Button>
+          <Button asChild variant="outline"><Link to="/medecin/agenda"><CalendarDaysIcon data-icon="inline-start" />Mon agenda</Link></Button>
         </>}
       />
 
