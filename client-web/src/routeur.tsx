@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate, Outlet } from "react-router"
 import { MapPinOffIcon } from "lucide-react"
 import { EtatVide } from "@/components/etats"
+import { ErreurApplication } from "@/components/erreur-application"
 import { AppShell } from "@/components/layout/app-shell"
 import { Button } from "@/components/ui/button"
 import { RedirectionAccueil, RequireAuth } from "@/features/auth/garde"
@@ -27,6 +28,7 @@ function Racine() {
 export const routeur = createBrowserRouter([
   {
     element: <Racine />,
+    errorElement: <ErreurApplication />,
     children: [
       { path: "/connexion", element: <PageConnexion /> },
       { path: "/inscription", lazy: () => import("@/features/auth/page-inscription").then((m) => ({ Component: m.PageInscription })) },
