@@ -61,3 +61,12 @@ test('pagination bornée', () => {
   assert.deepEqual(pagination({ page: '-3', taille: 'x' }), { page: 0, taille: 20, offset: 0 });
   assert.deepEqual(pageDe([1, 2], 41, { page: 0, taille: 20 }), { contenu: [1, 2], page: 0, taille: 20, totalElements: 41, totalPages: 3 });
 });
+
+test('simulation des missions : délais accélérés, bornés à 8 s minimum', async () => {
+  process.env.SIMULATION_ACCELERATION = '10';
+  const { delaiEtape } = await import('../src/simulation.js');
+  assert.equal(delaiEtape('ENGAGEE', 6), 36);        // 6 min de trajet -> 36 s
+  assert.equal(delaiEtape('ARRIVEE_HOPITAL', 0), 30);
+  assert.equal(delaiEtape('ENGAGEE', 0), 8);
+  assert.equal(delaiEtape('CLOTUREE', 5), Infinity);
+});

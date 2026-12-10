@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SahaLink — projet SoapUI du service SOAP « Dossier patient et assurance CNAM » (données fictives). -->
+<con:soapui-project id="sahalink-dossier-assurance" activeEnvironment="Default" name="SahaLink — Dossier &amp; assurance CNAM" resourceRoot="" soapui-version="5.7.2" abortOnError="false" runType="SEQUENTIAL" xmlns:con="http://eviware.com/soapui/config">
+  <con:settings/>
+  <con:interface xsi:type="con:WsdlInterface" id="DossierAssuranceBinding" wsaVersion="NONE" name="DossierAssuranceBinding" type="wsdl" bindingName="{http://sahalink.tn/dossier-assurance/v1}DossierAssuranceBinding" soapVersion="1_1" anonymous="optional" definition="http://localhost:8080/soap/dossier?wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <con:settings/>
+    <con:endpoints>
+      <con:endpoint>http://localhost:8080/soap/dossier</con:endpoint>
+    </con:endpoints>
+    <con:operation id="verifierDroitsCNAM" isOneWay="false" action="http://sahalink.tn/dossier-assurance/v1/verifierDroitsCNAM" name="verifierDroitsCNAM" bindingOperationName="verifierDroitsCNAM" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional">
+      <con:settings/>
+      <con:call name="Droits ouverts (P-0002, 80 %)">
+        <con:settings>
+          <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con="http://eviware.com/soapui/config"&gt;
+  &lt;con:entry key="Authorization" value="Bearer ${#Project#jeton}"/&gt;
+&lt;/xml-fragment&gt;</con:setting>
+        </con:settings>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/soap/dossier</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:da="http://sahalink.tn/dossier-assurance/v1">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <da:verifierDroitsCNAMRequest>
+         <da:identifiantPatient>P-0002</da:identifiantPatient>
+         <da:codeVignetteCNAM>?</da:codeVignetteCNAM>
+         <da:codeActe>CS</da:codeActe>
+      </da:verifierDroitsCNAMRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:credentials><con:authType>No Authorization</con:authType></con:credentials>
+        <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+        <con:jmsPropertyConfig/>
+        <con:wsaConfig mustUnderstand="NONE" version="200508" action="http://sahalink.tn/dossier-assurance/v1/verifierDroitsCNAM"/>
+        <con:wsrmConfig version="1.2"/>
+      </con:call>
+      <con:call name="Faute DroitsExpiresFault (P-0007)">
+        <con:settings>
+          <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con="http://eviware.com/soapui/config"&gt;
+  &lt;con:entry key="Authorization" value="Bearer ${#Project#jeton}"/&gt;
+&lt;/xml-fragment&gt;</con:setting>
+        </con:settings>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/soap/dossier</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:da="http://sahalink.tn/dossier-assurance/v1">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <da:verifierDroitsCNAMRequest>
+         <da:identifiantPatient>P-0007</da:identifiantPatient>
+         <da:codeVignetteCNAM>x</da:codeVignetteCNAM>
+         <da:codeActe>C</da:codeActe>
+      </da:verifierDroitsCNAMRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:credentials><con:authType>No Authorization</con:authType></con:credentials>
+        <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+        <con:jmsPropertyConfig/>
+        <con:wsaConfig mustUnderstand="NONE" version="200508" action="http://sahalink.tn/dossier-assurance/v1/verifierDroitsCNAM"/>
+        <con:wsrmConfig version="1.2"/>
+      </con:call>
+      <con:call name="Faute PatientInconnuFault">
+        <con:settings>
+          <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con="http://eviware.com/soapui/config"&gt;
+  &lt;con:entry key="Authorization" value="Bearer ${#Project#jeton}"/&gt;
+&lt;/xml-fragment&gt;</con:setting>
+        </con:settings>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/soap/dossier</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:da="http://sahalink.tn/dossier-assurance/v1">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <da:verifierDroitsCNAMRequest>
+         <da:identifiantPatient>P-9999</da:identifiantPatient>
+         <da:codeVignetteCNAM>x</da:codeVignetteCNAM>
+         <da:codeActe>C</da:codeActe>
+      </da:verifierDroitsCNAMRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:credentials><con:authType>No Authorization</con:authType></con:credentials>
+        <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+        <con:jmsPropertyConfig/>
+        <con:wsaConfig mustUnderstand="NONE" version="200508" action="http://sahalink.tn/dossier-assurance/v1/verifierDroitsCNAM"/>
+        <con:wsrmConfig version="1.2"/>
+      </con:call>
+    </con:operation>
+    <con:operation id="emettreFeuilleDeSoins" isOneWay="false" action="http://sahalink.tn/dossier-assurance/v1/emettreFeuilleDeSoins" name="emettreFeuilleDeSoins" bindingOperationName="emettreFeuilleDeSoins" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional">
+      <con:settings/>
+      <con:call name="Feuille CS + K 20">
+        <con:settings>
+          <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con="http://eviware.com/soapui/config"&gt;
+  &lt;con:entry key="Authorization" value="Bearer ${#Project#jeton}"/&gt;
+&lt;/xml-fragment&gt;</con:setting>
+        </con:settings>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/soap/dossier</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:da="http://sahalink.tn/dossier-assurance/v1">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <da:emettreFeuilleDeSoinsRequest>
+         <da:identifiantPatient>P-0002</da:identifiantPatient>
+         <da:matriculeMedecin>MED-20431</da:matriculeMedecin>
+         <da:actes>
+            <da:acte><da:lettreCle>CS</da:lettreCle><da:coefficient>1</da:coefficient></da:acte>
+            <da:acte><da:lettreCle>K</da:lettreCle><da:coefficient>20</da:coefficient></da:acte>
+         </da:actes>
+         <da:dateSoins>2026-12-10</da:dateSoins>
+      </da:emettreFeuilleDeSoinsRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:credentials><con:authType>No Authorization</con:authType></con:credentials>
+        <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+        <con:jmsPropertyConfig/>
+        <con:wsaConfig mustUnderstand="NONE" version="200508" action="http://sahalink.tn/dossier-assurance/v1/emettreFeuilleDeSoins"/>
+        <con:wsrmConfig version="1.2"/>
+      </con:call>
+      <con:call name="Faute RequeteInvalideFault (matricule)">
+        <con:settings>
+          <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con="http://eviware.com/soapui/config"&gt;
+  &lt;con:entry key="Authorization" value="Bearer ${#Project#jeton}"/&gt;
+&lt;/xml-fragment&gt;</con:setting>
+        </con:settings>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/soap/dossier</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:da="http://sahalink.tn/dossier-assurance/v1">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <da:emettreFeuilleDeSoinsRequest>
+         <da:identifiantPatient>P-0002</da:identifiantPatient>
+         <da:matriculeMedecin>inconnu</da:matriculeMedecin>
+         <da:actes><da:acte><da:lettreCle>C</da:lettreCle><da:coefficient>1</da:coefficient></da:acte></da:actes>
+         <da:dateSoins>2026-12-10</da:dateSoins>
+      </da:emettreFeuilleDeSoinsRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:credentials><con:authType>No Authorization</con:authType></con:credentials>
+        <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+        <con:jmsPropertyConfig/>
+        <con:wsaConfig mustUnderstand="NONE" version="200508" action="http://sahalink.tn/dossier-assurance/v1/emettreFeuilleDeSoins"/>
+        <con:wsrmConfig version="1.2"/>
+      </con:call>
+    </con:operation>
+    <con:operation id="consulterHistorique" isOneWay="false" action="http://sahalink.tn/dossier-assurance/v1/consulterHistorique" name="consulterHistorique" bindingOperationName="consulterHistorique" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional">
+      <con:settings/>
+      <con:call name="Historique 2026 (P-0001)">
+        <con:settings>
+          <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con="http://eviware.com/soapui/config"&gt;
+  &lt;con:entry key="Authorization" value="Bearer ${#Project#jeton}"/&gt;
+&lt;/xml-fragment&gt;</con:setting>
+        </con:settings>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/soap/dossier</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:da="http://sahalink.tn/dossier-assurance/v1">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <da:consulterHistoriqueRequest>
+         <da:identifiantPatient>P-0001</da:identifiantPatient>
+         <da:dateDebut>2026-01-01</da:dateDebut>
+         <da:dateFin>2026-12-31</da:dateFin>
+      </da:consulterHistoriqueRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:credentials><con:authType>No Authorization</con:authType></con:credentials>
+        <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+        <con:jmsPropertyConfig/>
+        <con:wsaConfig mustUnderstand="NONE" version="200508" action="http://sahalink.tn/dossier-assurance/v1/consulterHistorique"/>
+        <con:wsrmConfig version="1.2"/>
+      </con:call>
+    </con:operation>
+    <con:operation id="comparerPrisesEnCharge" isOneWay="false" action="http://sahalink.tn/dossier-assurance/v1/comparerPrisesEnCharge" name="comparerPrisesEnCharge" bindingOperationName="comparerPrisesEnCharge" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional">
+      <con:settings/>
+      <con:call name="Comparer deux feuilles (renseigner les numéros)">
+        <con:settings>
+          <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con="http://eviware.com/soapui/config"&gt;
+  &lt;con:entry key="Authorization" value="Bearer ${#Project#jeton}"/&gt;
+&lt;/xml-fragment&gt;</con:setting>
+        </con:settings>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/soap/dossier</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:da="http://sahalink.tn/dossier-assurance/v1">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <da:comparerPrisesEnChargeRequest>
+         <da:identifiantPatient>P-0001</da:identifiantPatient>
+         <da:idPriseEnCharge1>?</da:idPriseEnCharge1>
+         <da:idPriseEnCharge2>?</da:idPriseEnCharge2>
+      </da:comparerPrisesEnChargeRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:credentials><con:authType>No Authorization</con:authType></con:credentials>
+        <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+        <con:jmsPropertyConfig/>
+        <con:wsaConfig mustUnderstand="NONE" version="200508" action="http://sahalink.tn/dossier-assurance/v1/comparerPrisesEnCharge"/>
+        <con:wsrmConfig version="1.2"/>
+      </con:call>
+    </con:operation>
+    <con:operation id="consulterDossier" isOneWay="false" action="http://sahalink.tn/dossier-assurance/v1/consulterDossier" name="consulterDossier" bindingOperationName="consulterDossier" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional">
+      <con:settings/>
+      <con:call name="Dossier P-0002 (donne le code de vignette)">
+        <con:settings>
+          <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con="http://eviware.com/soapui/config"&gt;
+  &lt;con:entry key="Authorization" value="Bearer ${#Project#jeton}"/&gt;
+&lt;/xml-fragment&gt;</con:setting>
+        </con:settings>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/soap/dossier</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:da="http://sahalink.tn/dossier-assurance/v1">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <da:consulterDossierRequest>
+         <da:identifiantPatient>P-0002</da:identifiantPatient>
+      </da:consulterDossierRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:credentials><con:authType>No Authorization</con:authType></con:credentials>
+        <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+        <con:jmsPropertyConfig/>
+        <con:wsaConfig mustUnderstand="NONE" version="200508" action="http://sahalink.tn/dossier-assurance/v1/consulterDossier"/>
+        <con:wsrmConfig version="1.2"/>
+      </con:call>
+    </con:operation>
+    <con:operation id="verifierFeuilleDeSoins" isOneWay="false" action="http://sahalink.tn/dossier-assurance/v1/verifierFeuilleDeSoins" name="verifierFeuilleDeSoins" bindingOperationName="verifierFeuilleDeSoins" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional">
+      <con:settings/>
+      <con:call name="Vérifier une signature (renseigner)">
+        <con:settings>
+          <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con="http://eviware.com/soapui/config"&gt;
+  &lt;con:entry key="Authorization" value="Bearer ${#Project#jeton}"/&gt;
+&lt;/xml-fragment&gt;</con:setting>
+        </con:settings>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/soap/dossier</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:da="http://sahalink.tn/dossier-assurance/v1">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <da:verifierFeuilleDeSoinsRequest>
+         <da:numeroFeuille>?</da:numeroFeuille>
+         <da:signature>?</da:signature>
+      </da:verifierFeuilleDeSoinsRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:credentials><con:authType>No Authorization</con:authType></con:credentials>
+        <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+        <con:jmsPropertyConfig/>
+        <con:wsaConfig mustUnderstand="NONE" version="200508" action="http://sahalink.tn/dossier-assurance/v1/verifierFeuilleDeSoins"/>
+        <con:wsrmConfig version="1.2"/>
+      </con:call>
+    </con:operation>
+  </con:interface>
+  <con:properties>
+    <con:property>
+      <con:name>jeton</con:name>
+      <con:value>coller ici le jeton renvoyé par POST /api/auth/login (admin.facturation)</con:value>
+    </con:property>
+  </con:properties>
+  <con:wssContainer/>
+  <con:oAuth2ProfileContainer/>
+  <con:oAuth1ProfileContainer/>
+</con:soapui-project>

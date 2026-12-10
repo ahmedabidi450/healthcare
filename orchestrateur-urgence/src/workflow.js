@@ -214,6 +214,10 @@ export class Orchestrateur {
         wf.rendezVous = { id: rdv.id, debut: rdv.debut, medecin: rdv.medecin };
         return { detail: `Consultation d'urgence le ${formatTunis(rdv.debut)} avec ${rdv.medecin} (${rdv.id})` };
       } catch (err) {
+        if (err.code === 'AUCUNE_AMBULANCE') {
+          return { statut: 'AVERTISSEMENT', detail: 'Aucune ambulance de l\'hôpital disponible : transfert de l\'appel au SAMU (190)' };
+        }
+        if (err.metier) return { statut: 'AVERTISSEMENT', detail: `Demande refusée par le portail : ${err.message}` };
         return { statut: 'DEGRADE', detail: `Portail indisponible (${err.message}) : régulation manuelle requise, appeler le SAMU (190)` };
       }
     });

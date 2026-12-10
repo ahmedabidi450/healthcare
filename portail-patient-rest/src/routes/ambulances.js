@@ -110,13 +110,18 @@ routeur.patch('/ambulances/missions/:id/statut', personnelEtAmbulanciers, async 
     if (!transitionMissionValide(m.statut, e.statut)) {
       throw new ErreurApi(409, 'TRANSITION_INVALIDE', `Passage de ${m.statut} à ${e.statut} impossible`);
     }
-    await c.query('UPDATE mission SET statut = $2 WHERE id = $1', [m.id, e.statut]);
-    await c.query('INSERT INTO mission_journal (mission_id, statut, commentaire) VALUES ($1,$2,$3)', [m.id, e.statut, e.commentaire || null]);
-    // Position de l'ambulance : domicile du patient, puis hôpital ; libérée à la clôture
-    if (e.statut === 'SUR_PLACE') await c.query('UPDATE ambulance SET lat = $2, lng = $3 WHERE id = $1', [m.ambulance_id, m.dest_lat, m.dest_lng]);
-    if (e.statut === 'ARRIVEE_HOPITAL') await c.query('UPDATE ambulance SET lat = $2, lng = $3 WHERE id = $1', [m.ambulance_id, HOPITAL.gps.lat, HOPITAL.gps.lng]);
-    if (e.statut === 'CLOTUREE') await c.query("UPDATE ambulance SET statut = 'DISPONIBLE' WHERE id = $1", [m.ambulance_id]);
+    await changerStatutMission(c, m, e.statut, e.commentaire);
   });
   journal.info('mission mise à jour', { id: req.params.id, statut: e.statut });
   res.json(versMission(await missionOu404(req.params.id)));
 });
+
+/** Applique un changement de statut (journal, position de l'ambulance, libération à la clôture). */
+export async function changerStatutMission(c, m, statut, commentaire) {
+  await c.query('UPDATE mission SET statut = $2 WHERE id = $1', [m.id, statut]);
+  await c.query('INSERT INTO mission_journal (mission_id, statut, commentaire) VALUES ($1,$2,$3)', [m.id, statut, commentaire || null]);
+  // Position de l'ambulance : domicile du patient, puis hôpital ; libérée à la clôture
+  if (statut === 'SUR_PLACE') await c.query('UPDATE ambulance SET lat = $2, lng = $3 WHERE id = $1', [m.ambulance_id, m.dest_lat, m.dest_lng]);
+  if (statut === 'ARRIVEE_HOPITAL') await c.query('UPDATE ambulance SET lat = $2, lng = $3 WHERE id = $1', [m.ambulance_id, HOPITAL.gps.lat, HOPITAL.gps.lng]);
+  if (statut === 'CLOTUREE') await c.query("UPDATE ambulance SET statut = 'DISPONIBLE' WHERE id = $1", [m.ambulance_id]);
+}

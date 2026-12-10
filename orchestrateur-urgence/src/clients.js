@@ -64,6 +64,8 @@ async function http(url, { methode = 'GET', corps, correlationId }) {
     signal: AbortSignal.timeout(CONFIG.timeoutMs),
   });
   const reponse = r.status === 204 ? null : await r.json().catch(() => null);
+  // 503 AUCUNE_AMBULANCE : le service a répondu, c'est une situation métier (pas une panne)
+  if (r.status === 503 && reponse?.erreur?.code === 'AUCUNE_AMBULANCE') throw new ErreurMetier(reponse.erreur.message, { status: 503, code: 'AUCUNE_AMBULANCE' });
   if (r.status >= 500) throw new Error(`HTTP ${r.status} ${reponse?.erreur?.message ?? ''}`.trim());
   if (!r.ok) throw new ErreurMetier(reponse?.erreur?.message ?? `HTTP ${r.status}`, { status: r.status, reponse });
   return { status: r.status, reponse, requete: { methode, url: url.replace(CONFIG.restUrl, ''), corps } };
