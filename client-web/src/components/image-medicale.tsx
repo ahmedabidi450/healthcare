@@ -21,7 +21,7 @@ export function ImageMedicale({ src, alt, icone: Icone = HeartPulseIcon, classNa
           {Icone && <Icone className="size-1/3 max-h-28 max-w-28 text-white/70 drop-shadow-sm" aria-hidden />}
         </div>
       ) : (
-        <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setAbsente(true)} className="absolute inset-0 size-full object-cover" />
+        <img src={src} alt={alt} decoding="async" onError={() => setAbsente(true)} className="absolute inset-0 size-full object-cover" />
       )}
       {children}
     </div>

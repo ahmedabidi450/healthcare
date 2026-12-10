@@ -63,7 +63,7 @@ export function PageConnexion() {
     <div className="grid min-h-svh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       <section className="relative isolate hidden flex-col justify-between overflow-hidden bg-sidebar p-12 text-white lg:flex">
         <ImageMedicale src={IMAGES.connexion} alt="" icone={null} className="absolute inset-0 -z-20" />
-        <div className="absolute inset-0 -z-10 bg-linear-to-br from-[#073640]/95 via-[#0a4553]/85 to-[#0e7490]/70" aria-hidden />
+        <div className="absolute inset-0 -z-10 bg-linear-to-br from-[#073640]/92 via-[#0a4553]/72 to-[#0e7490]/40" aria-hidden />
         <div className="flex items-center gap-3">
           <Logo className="size-9" />
           <div className="flex flex-col leading-tight">
