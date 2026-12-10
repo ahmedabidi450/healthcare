@@ -130,6 +130,7 @@ class Centrale(pb_grpc.TelemetrieServiceServicer):
     async def SAbonnerAlertes(self, request, context):
         q: asyncio.Queue = asyncio.Queue(maxsize=500)
         self.abonnes_alertes[id(q)] = (q, request)
+        await context.send_initial_metadata(())  # l'abonné sait immédiatement que le flux est établi
         log.info("Abonné aux alertes : %s (niveau min %s)", request.abonne or "anonyme", pb.NiveauAlerte.Name(request.niveau_minimum or INFO))
         try:
             while True:
@@ -149,6 +150,7 @@ class Centrale(pb_grpc.TelemetrieServiceServicer):
     async def SurveillerConstantes(self, request, context):
         q: asyncio.Queue = asyncio.Queue(maxsize=1000)
         self.abonnes_mesures[id(q)] = (q, request)
+        await context.send_initial_metadata(())
         log.info("Surveillance des constantes : %s", request.abonne or "anonyme")
         try:
             while True:
@@ -230,7 +232,7 @@ async def servir():
     noms = (pb.DESCRIPTOR.services_by_name["TelemetrieService"].full_name, health_pb2.DESCRIPTOR.services_by_name["Health"].full_name, reflection.SERVICE_NAME)
     reflection.enable_server_reflection(noms, serveur)
 
-    serveur.add_insecure_port(f"0.0.0.0:{PORT}")
+    serveur.add_insecure_port(f"[::]:{PORT}")  # IPv4 et IPv6
     await serveur.start()
     await sante.set("", health_pb2.HealthCheckResponse.SERVING)
     await sante.set(noms[0], health_pb2.HealthCheckResponse.SERVING)

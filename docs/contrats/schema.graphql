@@ -294,7 +294,8 @@ input DetailsStatutInput {
   valideePar: String
   numeroFeuilleSoins: String
   commentaire: String
-  etape: EtapeInput
+  "Étapes à ajouter à la timeline de la fiche"
+  etapes: [EtapeInput!]
 }
 
 # ============================================================== opérations

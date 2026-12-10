@@ -62,9 +62,9 @@ describe('service GraphQL tableau de bord', { skip: !disponible && 'service Grap
     assert.equal(c.creerFicheIntervention.statut, 'OUVERTE');
     const id = c.creerFicheIntervention.id;
 
-    const { data: m } = await gql('mutation ($id: ID!) { mettreAJourStatutFiche(id: $id, statut: CLOTUREE, details: { valideePar: "Dr. Test", numeroFeuilleSoins: "FS-2026-000999", etape: { etape: "Clôture", protocole: "SOAP", statut: "SUCCES", horodatage: "2026-12-10T10:00:00Z" } }) { statut valideePar timeline { etape } } }', { id });
+    const { data: m } = await gql('mutation ($id: ID!) { mettreAJourStatutFiche(id: $id, statut: CLOTUREE, details: { valideePar: "Dr. Test", numeroFeuilleSoins: "FS-2026-000999", etapes: [{ etape: "Feuille de soins", protocole: "SOAP", statut: "SUCCES", horodatage: "2026-12-10T10:00:00Z" }, { etape: "Clôture", protocole: "GraphQL", statut: "SUCCES", horodatage: "2026-12-10T10:00:01Z" }] }) { statut valideePar timeline { etape } } }', { id });
     assert.equal(m.mettreAJourStatutFiche.statut, 'CLOTUREE');
-    assert.equal(m.mettreAJourStatutFiche.timeline.length, 2);
+    assert.equal(m.mettreAJourStatutFiche.timeline.length, 3);
 
     const { errors: e2 } = await gql('mutation ($id: ID!) { mettreAJourStatutFiche(id: $id, statut: EN_COURS) { id } }', { id });
     assert.equal(e2[0].extensions.code, 'BAD_USER_INPUT');

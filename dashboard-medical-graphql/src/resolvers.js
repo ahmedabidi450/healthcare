@@ -139,7 +139,7 @@ export const resolvers = {
       if (details?.valideePar) f.valideePar = details.valideePar;
       if (details?.numeroFeuilleSoins) f.numeroFeuilleSoins = details.numeroFeuilleSoins;
       if (details?.commentaire) f.commentaire = details.commentaire;
-      if (details?.etape) f.timeline.push(details.etape);
+      if (details?.etapes?.length) f.timeline.push(...details.etapes);
       await f.save();
       if (statut === 'CLOTUREE') {
         // L'intervention rejoint l'historique de soins du patient
