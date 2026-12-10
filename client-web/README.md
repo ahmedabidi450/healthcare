@@ -9,7 +9,7 @@ Client web unique de la plateforme. **Il n'appelle que l'API Gateway** (`VITE_AP
 | Configuration | `VITE_API_URL` (défaut `http://localhost:8080`), intégrée au build |
 
 ## Modules et rôles
-
+s
 | Rôle (compte de démo) | Navigation | Services utilisés via la Gateway |
 |---|---|---|
 | Patient (`najet.belkhiria`) | Accueil, mes rendez-vous (modifier / annuler), prendre rendez-vous, ordonnances, profil | REST |

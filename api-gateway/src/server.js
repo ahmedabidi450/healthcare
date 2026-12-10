@@ -17,6 +17,7 @@ import { createProxyMiddleware } from 'http-proxy-middleware';
 import client from 'prom-client';
 import { controlerAcces, estPublic } from './acces.js';
 import { comptesDemo, connecter, deconnecter, ErreurAuth, MODE, rafraichir, urlKeycloak, verifierJeton } from './auth.js';
+import { inscrire } from './inscription.js';
 
 const ici = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8080);
@@ -75,7 +76,7 @@ app.use((req, res, next) => {
   next();
 });
 
-const repondreErreur = (res, status, code, message) => res.status(status).json({ erreur: { code, message, correlationId: res.getHeader('X-Correlation-Id') } });
+const repondreErreur = (res, status, code, message, details) => res.status(status).json({ erreur: { code, message, details, correlationId: res.getHeader('X-Correlation-Id') } });
 
 // ------------------------------------------------------------------ authentification
 const tentatives = new Map();
@@ -89,9 +90,12 @@ function limiterConnexions(req, res, next) {
 }
 
 const auth = express.Router();
-auth.use(express.json({ limit: '5kb' }));
+auth.use(express.json({ limit: '10kb' }));
 auth.post('/login', limiterConnexions, async (req, res) => {
   try { res.json(await connecter(req.body?.identifiant, req.body?.motDePasse)); } catch (e) { erreurAuth(res, e); }
+});
+auth.post('/inscription', limiterConnexions, async (req, res) => {
+  try { res.status(201).json(await inscrire(req.body, req.get('x-correlation-id'), journal)); } catch (e) { erreurAuth(res, e); }
 });
 auth.post('/rafraichir', async (req, res) => {
   try { res.json(await rafraichir(req.body?.jetonRafraichissement)); } catch (e) { erreurAuth(res, e); }
@@ -106,7 +110,7 @@ auth.get('/moi', authentifier, (req, res) => res.json(req.utilisateur));
 app.use('/api/auth', auth);
 
 function erreurAuth(res, e) {
-  if (e instanceof ErreurAuth) return repondreErreur(res, e.status, e.code, e.message);
+  if (e instanceof ErreurAuth) return repondreErreur(res, e.status, e.code, e.message, e.details);
   journal('error', 'erreur d\'authentification', { erreur: e.message });
   repondreErreur(res, 500, 'ERREUR_INTERNE', 'Erreur interne de la Gateway');
 }

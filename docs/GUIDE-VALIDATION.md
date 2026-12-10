@@ -274,6 +274,20 @@ C'est le **chef d'orchestre** : il consomme les quatre contrats. Quand une alert
 
 ---
 
+## 8 bis. Inscription d'un patient (`POST /api/auth/inscription`)
+
+Un patient peut créer son espace depuis la page de connexion (« Créer mon espace patient »). La Gateway
+orchestre une **transaction répartie avec compensation (saga)** :
+1. **REST** `POST /api/patients` : le portail patient ouvre le dossier et attribue un **IPP** (9 chiffres) ;
+2. **Keycloak** (API d'administration, compte de service `sahalink-gateway` limité à la gestion des
+   utilisateurs) : création du compte `prenom.nom` avec le rôle PATIENT ; **en cas d'échec, le dossier
+   est supprimé** (`DELETE /api/patients/{ipp}`, réservé aux services internes) ;
+3. la session est ouverte immédiatement.
+
+Contrôles : validation champ par champ (400 avec le détail), e-mail déjà utilisé (409), homonymes
+(`amira.benyoussef2`), mot de passe d'au moins 8 caractères avec lettre et chiffre, consentement obligatoire.
+À la connexion suivante, la Gateway retrouve l'IPP du compte auprès du portail patient (`GET /api/patients?compte=`).
+
 ## 9. Données
 
 - Patients identifiés par un **IPP** (identifiant permanent du patient, 9 chiffres), comme dans un vrai

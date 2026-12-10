@@ -94,8 +94,8 @@ export function PageAccueilPatient() {
                   </Avatar>
                   <div className="flex min-w-0 flex-col">
                     <span className="text-xs text-muted-foreground">Médecin traitant</span>
-                    <span className="font-semibold">{patient.data.medecinTraitant?.nom ?? "—"}</span>
-                    <span className="text-sm text-muted-foreground">{LIBELLE_SERVICE[patient.data.service]}</span>
+                    <span className="font-semibold">{patient.data.medecinTraitant?.nom ?? "À désigner"}</span>
+                    <span className="text-sm text-muted-foreground">{LIBELLE_SERVICE[patient.data.service]}{patient.data.medecinTraitant ? "" : " · lors de votre première consultation"}</span>
                   </div>
                 </div>
                 <Ligne icone={PhoneIcon} libelle="Personne à prévenir" valeur={patient.data.contactUrgence.nom} detail={patient.data.contactUrgence.telephone} />

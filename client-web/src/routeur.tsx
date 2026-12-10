@@ -29,6 +29,7 @@ export const routeur = createBrowserRouter([
     element: <Racine />,
     children: [
       { path: "/connexion", element: <PageConnexion /> },
+      { path: "/inscription", lazy: () => import("@/features/auth/page-inscription").then((m) => ({ Component: m.PageInscription })) },
       { path: "/", element: <RedirectionAccueil /> },
       {
         element: <RequireAuth />,

@@ -34,9 +34,25 @@ paths:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Taille'
         - { name: recherche, in: query, schema: { type: string }, description: Nom ou identifiant }
+        - { name: compte, in: query, schema: { type: string }, description: Identifiant de connexion du patient (résolution compte -> dossier, usage interne de la Gateway) }
       responses:
         '200': { description: Page de patients, content: { application/json: { schema: { $ref: '#/components/schemas/PagePatients' } } } }
         '403': { $ref: '#/components/responses/Interdit' }
+    post:
+      tags: [Patients]
+      summary: Ouvrir un dossier patient (inscription en ligne via la Gateway, ou administration)
+      description: Attribue un IPP (9 chiffres). Appelé par la Gateway lors de POST /api/auth/inscription.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/NouveauPatientInput' } } }
+      responses:
+        '201':
+          description: Dossier créé
+          headers: { Location: { schema: { type: string }, description: URL du dossier } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/Patient' } } }
+        '400': { $ref: '#/components/responses/Invalide' }
+        '403': { $ref: '#/components/responses/Interdit' }
+        '409': { $ref: '#/components/responses/Conflit' }
 
   /api/patients/{id}:
     parameters: [ { $ref: '#/components/parameters/PatientId' } ]
@@ -56,6 +72,14 @@ paths:
       responses:
         '200': { description: Profil mis à jour, content: { application/json: { schema: { $ref: '#/components/schemas/Patient' } } } }
         '400': { $ref: '#/components/responses/Invalide' }
+        '403': { $ref: '#/components/responses/Interdit' }
+        '404': { $ref: '#/components/responses/Introuvable' }
+    delete:
+      tags: [Patients]
+      summary: Annuler une inscription inachevée (compensation, services internes uniquement)
+      description: Supprime un dossier ouvert en ligne sans rendez-vous, ordonnance ni mission.
+      responses:
+        '204': { description: Dossier supprimé }
         '403': { $ref: '#/components/responses/Interdit' }
         '404': { $ref: '#/components/responses/Introuvable' }
 
@@ -292,6 +316,18 @@ components:
         contactUrgence: { $ref: '#/components/schemas/ContactUrgence' }
         misAJourLe: { type: string, format: date-time }
 
+    NouveauPatientInput:
+      allOf:
+        - $ref: '#/components/schemas/CoordonneesInput'
+        - type: object
+          required: [prenom, nomFamille, dateNaissance, sexe, service, compte]
+          properties:
+            prenom: { type: string, minLength: 2, example: Amira }
+            nomFamille: { type: string, minLength: 2, example: Ben Youssef }
+            dateNaissance: { type: string, format: date, example: '1979-04-12' }
+            sexe: { type: string, enum: [F, M] }
+            service: { type: string, enum: [CARDIOLOGIE, PNEUMOLOGIE, GERIATRIE] }
+            compte: { type: string, pattern: '^[a-z0-9.-]{3,60}$', example: amira.benyoussef }
     CoordonneesInput:
       type: object
       required: [telephone, email, adresse, contactUrgence]

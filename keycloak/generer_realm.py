@@ -4,6 +4,7 @@ Génère keycloak/realm-sahalink.json à partir des comptes de démonstration du
 - 4 rôles de realm : PATIENT, MEDECIN, ADMIN, AMBULANCIER
 - client public « sahalink-web » (Direct Access Grant : la Gateway échange identifiant/mot de passe contre un jeton,
   ce qui permet une page de connexion intégrée au client web)
+- client confidentiel « sahalink-gateway » (compte de service) : la Gateway crée les comptes des patients inscrits en ligne
 - le mot de passe des comptes est lu par Keycloak dans la variable d'environnement DEMO_PASSWORD à l'import
 
 Usage : python keycloak/generer_realm.py
@@ -35,7 +36,7 @@ def utilisateur(c):
 
 realm = {
     "realm": "sahalink",
-    "displayName": "SahaLink — Hôpital Universitaire Nour (fictif)",
+    "displayName": "SahaLink — Hôpital Universitaire Nour",
     "enabled": True,
     "sslRequired": "none",
     "registrationAllowed": False,
@@ -61,8 +62,27 @@ realm = {
         "protocol": "openid-connect",
         "fullScopeAllowed": True,
         "attributes": {"access.token.lifespan": "3600"},
+    }, {
+        # Compte de service de la Gateway : crée les comptes des patients qui s'inscrivent en ligne.
+        # Droits limités à la gestion des utilisateurs du realm (moindre privilège).
+        "clientId": "sahalink-gateway",
+        "name": "SahaLink — Gateway (inscription des patients)",
+        "enabled": True,
+        "publicClient": False,
+        "clientAuthenticatorType": "client-secret",
+        "secret": "${KEYCLOAK_GATEWAY_SECRET}",
+        "standardFlowEnabled": False,
+        "implicitFlowEnabled": False,
+        "directAccessGrantsEnabled": False,
+        "serviceAccountsEnabled": True,
+        "protocol": "openid-connect",
     }],
-    "users": [utilisateur(c) for c in seed["comptes"]],
+    "users": [utilisateur(c) for c in seed["comptes"]] + [{
+        "username": "service-account-sahalink-gateway",
+        "enabled": True,
+        "serviceAccountClientId": "sahalink-gateway",
+        "clientRoles": {"realm-management": ["manage-users", "view-users", "view-realm"]},
+    }],
 }
 
 sortie = RACINE / "keycloak" / "realm-sahalink.json"

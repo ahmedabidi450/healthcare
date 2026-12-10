@@ -1,8 +1,9 @@
+import crypto from 'node:crypto';
 import { Router } from 'express';
 import { requete } from '../db.js';
 import { pageDe, pagination } from '../domaine.js';
-import { exigerRole, introuvable, valider, verifierProprietaire } from '../http.js';
-import { coordonnees, filtreCreneaux } from '../schemas.js';
+import { ErreurApi, exigerRole, identite, introuvable, valider, verifierProprietaire } from '../http.js';
+import { coordonnees, filtreCreneaux, nouveauPatient } from '../schemas.js';
 
 export const routeur = Router();
 
@@ -36,6 +37,11 @@ async function patientOu404(id) {
 
 // ---------------------------------------------------------------- patients
 routeur.get('/patients', exigerRole('MEDECIN', 'ADMIN'), async (req, res) => {
+  // Résolution compte de connexion -> dossier (utilisée par la Gateway pour les comptes créés en ligne)
+  if (req.query.compte) {
+    const { rows } = await requete(`${SELECT_PATIENT} WHERE p.compte = $1`, [String(req.query.compte).toLowerCase()]);
+    return res.json(pageDe(rows.map(versPatient), rows.length, pagination({})));
+  }
   const pg = pagination(req.query);
   const q = req.query.recherche ? `%${String(req.query.recherche).trim()}%` : null;
   const filtre = q ? 'WHERE p.nom ILIKE $1 OR p.id ILIKE $1' : '';
@@ -45,6 +51,44 @@ routeur.get('/patients', exigerRole('MEDECIN', 'ADMIN'), async (req, res) => {
     requete(`SELECT count(*)::int AS n FROM patient p ${filtre}`, params),
   ]);
   res.json(pageDe(rows.map(versPatient), n, pg));
+});
+
+/** IPP : année d'ouverture du dossier (2 chiffres) + 7 chiffres aléatoires. */
+const nouvelIpp = () => `${String(new Date().getFullYear()).slice(2)}${crypto.randomInt(1_000_000, 10_000_000)}`;
+const COORD_HOPITAL = { lat: 36.8065, lng: 10.1815 };
+
+// Création d'un dossier patient lors de l'inscription en ligne (appel de la Gateway) ou par l'administration
+routeur.post('/patients', exigerRole('ADMIN'), async (req, res) => {
+  const p = valider(nouveauPatient, req.body);
+  const { rows: doublons } = await requete('SELECT compte, lower(email) AS email FROM patient WHERE compte = $1 OR lower(email) = lower($2)', [p.compte, p.email]);
+  if (doublons.some((d) => d.email === p.email.toLowerCase())) throw new ErreurApi(409, 'EMAIL_DEJA_UTILISE', 'Un dossier existe déjà avec cette adresse e-mail');
+  if (doublons.length) throw new ErreurApi(409, 'COMPTE_DEJA_UTILISE', 'Cet identifiant de connexion est déjà attribué');
+  for (let essai = 0; essai < 5; essai++) {
+    const id = nouvelIpp();
+    const r = await requete(
+      `INSERT INTO patient (id, nom, date_naissance, sexe, service, medecin_traitant_id, telephone, email, adresse, lat, lng, contact_nom, contact_telephone, compte)
+       VALUES ($1,$2,$3,$4,$5,NULL,$6,$7,$8,$9,$10,$11,$12,$13) ON CONFLICT (id) DO NOTHING`,
+      [id, `${p.prenom} ${p.nomFamille}`, p.dateNaissance, p.sexe, p.service, p.telephone, p.email, p.adresse,
+        COORD_HOPITAL.lat, COORD_HOPITAL.lng, p.contactUrgence.nom, p.contactUrgence.telephone, p.compte],
+    );
+    if (r.rowCount) {
+      res.status(201).location(`/api/patients/${id}`).json(versPatient(await patientOu404(id)));
+      return;
+    }
+  }
+  throw new ErreurApi(503, 'IPP_INDISPONIBLE', 'Attribution du numéro de dossier impossible, réessayez');
+});
+
+// Annulation d'une inscription inachevée (compensation par la Gateway si le compte n'a pas pu être créé)
+routeur.delete('/patients/:id', async (req, res) => {
+  if (identite(req).role !== 'SERVICE') throw new ErreurApi(403, 'ACCES_REFUSE', 'Suppression réservée aux services internes');
+  const { rowCount } = await requete(
+    `DELETE FROM patient p WHERE p.id = $1 AND p.compte IS NOT NULL
+       AND NOT EXISTS (SELECT 1 FROM rendez_vous r WHERE r.patient_id = p.id)
+       AND NOT EXISTS (SELECT 1 FROM ordonnance o WHERE o.patient_id = p.id)
+       AND NOT EXISTS (SELECT 1 FROM mission m WHERE m.patient_id = p.id)`, [req.params.id]);
+  if (!rowCount) throw introuvable('Patient', req.params.id);
+  res.status(204).end();
 });
 
 routeur.get('/patients/:id', async (req, res) => {

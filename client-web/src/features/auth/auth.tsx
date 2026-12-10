@@ -7,9 +7,27 @@ import type { Role, Utilisateur } from "@/lib/types"
 interface ContexteAuth {
   utilisateur: Utilisateur | null
   connecter: (identifiant: string, motDePasse: string) => Promise<Utilisateur>
+  inscrire: (donnees: DonneesInscription) => Promise<{ utilisateur: Utilisateur; identifiant: string }>
   deconnecter: () => Promise<void>
   sessionExpiree: boolean
 }
+
+/** Données saisies lors de la création d'un espace patient. */
+export interface DonneesInscription {
+  prenom: string
+  nomFamille: string
+  dateNaissance: string
+  sexe: "F" | "M"
+  service: "CARDIOLOGIE" | "PNEUMOLOGIE" | "GERIATRIE"
+  telephone: string
+  email: string
+  adresse: string
+  contactUrgence: { nom: string; telephone: string }
+  motDePasse: string
+  consentement: boolean
+}
+
+interface ReponseSession { jeton: string; jetonRafraichissement: string; expireDans: number; utilisateur: Utilisateur }
 
 const Contexte = createContext<ContexteAuth | null>(null)
 
@@ -26,16 +44,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
   }, [client])
 
-  const connecter = useCallback(async (identifiant: string, motDePasse: string) => {
-    const d = await requete<{ jeton: string; jetonRafraichissement: string; expireDans: number; utilisateur: Utilisateur }>(
-      "/api/auth/login", { methode: "POST", corps: { identifiant, motDePasse } },
-    )
+  const ouvrirSession = useCallback((d: ReponseSession) => {
     const s: Session = { jeton: d.jeton, jetonRafraichissement: d.jetonRafraichissement, expireA: Date.now() + d.expireDans * 1000, utilisateur: d.utilisateur }
     ecrireSession(s)
     setSessionExpiree(false)
     setSession(s)
     return d.utilisateur
   }, [])
+
+  const connecter = useCallback(async (identifiant: string, motDePasse: string) => {
+    return ouvrirSession(await requete<ReponseSession>("/api/auth/login", { methode: "POST", corps: { identifiant, motDePasse } }))
+  }, [ouvrirSession])
+
+  const inscrire = useCallback(async (donnees: DonneesInscription) => {
+    const d = await requete<ReponseSession & { identifiant: string }>("/api/auth/inscription", { methode: "POST", corps: donnees })
+    return { utilisateur: ouvrirSession(d), identifiant: d.identifiant }
+  }, [ouvrirSession])
 
   const deconnecter = useCallback(async () => {
     const s = lireSession()
@@ -45,7 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (s) await requete("/api/auth/deconnexion", { methode: "POST", corps: { jetonRafraichissement: s.jetonRafraichissement } }).catch(() => {})
   }, [client])
 
-  const valeur = useMemo(() => ({ utilisateur: session?.utilisateur ?? null, connecter, deconnecter, sessionExpiree }), [session, connecter, deconnecter, sessionExpiree])
+  const valeur = useMemo(() => ({ utilisateur: session?.utilisateur ?? null, connecter, inscrire, deconnecter, sessionExpiree }), [session, connecter, inscrire, deconnecter, sessionExpiree])
   return <Contexte value={valeur}>{children}</Contexte>
 }
 

@@ -35,23 +35,43 @@ const sel = crypto.randomBytes(16);
 const empreinteDemo = crypto.scryptSync(MDP_DEMO, sel, 32);
 
 export class ErreurAuth extends Error {
-  constructor(status, code, message) {
+  constructor(status, code, message, details) {
     super(message);
-    Object.assign(this, { status, code });
+    Object.assign(this, { status, code, details });
   }
 }
 
+/** Comptes créés en ligne en mode local (sans Keycloak) : conservés en mémoire. */
+export const COMPTES_LOCAUX = new Map();
+const REST_URL = process.env.REST_URL || 'http://localhost:8082';
+const dossiers = new Map(); // compte -> { patientId, nom, expire }
+
+/** Dossier patient rattaché à un compte créé en ligne (le portail patient tient le registre des patients). */
+async function dossierDuCompte(identifiant) {
+  const c = dossiers.get(identifiant);
+  if (c && c.expire > Date.now()) return c;
+  const r = await fetch(`${REST_URL}/api/patients?compte=${encodeURIComponent(identifiant)}`, { signal: AbortSignal.timeout(3000) })
+    .catch(() => { throw new ErreurAuth(503, 'SERVICE_INDISPONIBLE', 'Dossier patient momentanément inaccessible'); });
+  const p = r.ok ? (await r.json()).contenu?.[0] : null;
+  const d = { patientId: p?.id ?? null, nom: p?.nom ?? null, expire: Date.now() + (p ? 10 * 60_000 : 5000) };
+  dossiers.set(identifiant, d);
+  return d;
+}
+
 /** Profil applicatif exposé au client et transmis aux services (en-têtes X-*). */
-function profil(identifiant, roles, nomJeton) {
-  const compte = COMPTES.get(identifiant);
+async function profil(identifiant, roles, nomJeton) {
+  const compte = COMPTES.get(identifiant) ?? COMPTES_LOCAUX.get(identifiant);
   const role = ROLES.find((r) => roles.includes(r));
   if (!role) throw new ErreurAuth(403, 'AUCUN_ROLE', 'Ce compte n\'a aucun rôle SahaLink');
+  // Patient inscrit en ligne : son dossier (IPP) est retrouvé auprès du portail patient
+  const dossier = role === 'PATIENT' && !compte?.patientId ? await dossierDuCompte(identifiant) : null;
+  if (dossier && !dossier.patientId) throw new ErreurAuth(403, 'DOSSIER_INTROUVABLE', 'Aucun dossier patient n\'est rattaché à ce compte');
   return {
     identifiant,
-    nom: compte?.nom ?? nomJeton ?? identifiant,
-    fonction: compte?.fonction ?? null,
+    nom: compte?.nom ?? dossier?.nom ?? nomJeton ?? identifiant,
+    fonction: compte?.fonction ?? (role === 'PATIENT' ? 'Patient' : null),
     role,
-    patientId: compte?.patientId ?? null,
+    patientId: compte?.patientId ?? dossier?.patientId ?? null,
     medecinId: compte?.medecinId ?? null,
     ambulanceId: compte?.ambulanceId ?? null,
   };
@@ -92,10 +112,11 @@ export async function connecter(identifiant, motDePasse) {
     return sessionKeycloak(r.corps);
   }
   // Mode local : temps constant pour ne pas révéler l'existence d'un compte
-  const empreinte = crypto.scryptSync(String(motDePasse), sel, 32);
-  if (!COMPTES.has(id) || !crypto.timingSafeEqual(empreinte, empreinteDemo)) throw new ErreurAuth(401, 'IDENTIFIANTS_INVALIDES', 'Identifiant ou mot de passe incorrect');
-  const c = COMPTES.get(id);
-  return jetonLocal(profil(id, [c.role]));
+  const local = COMPTES_LOCAUX.get(id);
+  const empreinte = crypto.scryptSync(String(motDePasse), local?.sel ?? sel, 32);
+  if ((!COMPTES.has(id) && !local) || !crypto.timingSafeEqual(empreinte, local?.empreinte ?? empreinteDemo)) throw new ErreurAuth(401, 'IDENTIFIANTS_INVALIDES', 'Identifiant ou mot de passe incorrect');
+  const c = COMPTES.get(id) ?? local;
+  return jetonLocal(await profil(id, [c.role]));
 }
 
 export async function rafraichir(jetonRafraichissement) {
@@ -108,8 +129,8 @@ export async function rafraichir(jetonRafraichissement) {
   try {
     const { payload } = await jwtVerify(jetonRafraichissement, SECRET_LOCAL, { issuer: 'sahalink-gateway' });
     if (payload.typ !== 'refresh') throw new Error();
-    const c = COMPTES.get(payload.sub);
-    return jetonLocal(profil(payload.sub, [c.role]));
+    const c = COMPTES.get(payload.sub) ?? COMPTES_LOCAUX.get(payload.sub);
+    return jetonLocal(await profil(payload.sub, [c.role]));
   } catch {
     throw new ErreurAuth(401, 'SESSION_EXPIREE', 'Session expirée, reconnectez-vous');
   }
@@ -129,7 +150,7 @@ export async function verifierJeton(jeton) {
       ? await jwtVerify(jeton, jwks, { issuer: EMETTEUR })
       : await jwtVerify(jeton, SECRET_LOCAL, { issuer: 'sahalink-gateway' });
     if (payload.typ === 'refresh') throw new Error('jeton de rafraîchissement');
-    return profil(payload.preferred_username ?? payload.sub, payload.realm_access?.roles ?? [], payload.name ?? payload.nom);
+    return await profil(payload.preferred_username ?? payload.sub, payload.realm_access?.roles ?? [], payload.name ?? payload.nom);
   } catch (e) {
     if (e instanceof ErreurAuth) throw e;
     if (e.code === 'ERR_JWKS_TIMEOUT' || e instanceof TypeError || /fetch failed|ECONNREFUSED/i.test(e.message)) {
@@ -140,4 +161,5 @@ export async function verifierJeton(jeton) {
 }
 
 export const comptesDemo = () => seed.comptes.map(({ identifiant, role, nom }) => ({ identifiant, role, nom }));
+export const configKeycloak = { url: KC_URL, realm: REALM, oidc: OIDC };
 export const urlKeycloak = () => (MODE === 'keycloak' ? `${KC_URL}/realms/${REALM}` : null);

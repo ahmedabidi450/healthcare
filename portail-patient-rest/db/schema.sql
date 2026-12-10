@@ -22,8 +22,13 @@ CREATE TABLE IF NOT EXISTS patient (
   lng                 DOUBLE PRECISION NOT NULL,
   contact_nom         TEXT NOT NULL,
   contact_telephone   TEXT NOT NULL,
+  compte              TEXT UNIQUE,            -- identifiant de connexion du patient (espace patient), s'il en a un
+  cree_le             TIMESTAMPTZ NOT NULL DEFAULT now(),
   mis_a_jour_le       TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+ALTER TABLE patient ADD COLUMN IF NOT EXISTS compte TEXT UNIQUE;
+ALTER TABLE patient ADD COLUMN IF NOT EXISTS cree_le TIMESTAMPTZ NOT NULL DEFAULT now();
+CREATE UNIQUE INDEX IF NOT EXISTS patient_email ON patient (lower(email));
 
 CREATE TABLE IF NOT EXISTS ordonnance (
   id            TEXT PRIMARY KEY,

@@ -69,10 +69,11 @@ async function peupler(seed) {
     const medecins = Object.fromEntries(seed.medecins.map((m) => [m.id, m]));
     for (const p of seed.patients) {
       await c.query(
-        `INSERT INTO patient (id, nom, date_naissance, sexe, service, medecin_traitant_id, telephone, email, adresse, lat, lng, contact_nom, contact_telephone)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+        `INSERT INTO patient (id, nom, date_naissance, sexe, service, medecin_traitant_id, telephone, email, adresse, lat, lng, contact_nom, contact_telephone, compte)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
         [p.id, p.nom, p.dateNaissance, p.sexe, p.service, p.medecinTraitantId, p.telephone, p.email, p.adresse,
-          p.gps.lat, p.gps.lng, p.contactUrgence.nom, p.contactUrgence.telephone],
+          p.gps.lat, p.gps.lng, p.contactUrgence.nom, p.contactUrgence.telephone,
+          seed.comptes.find((x) => x.patientId === p.id)?.identifiant ?? null],
       );
       // Ordonnances : traitements en cours + une ancienne prescription terminée
       let n = 0;

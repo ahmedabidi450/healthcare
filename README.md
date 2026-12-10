@@ -39,6 +39,8 @@ L'interface est présentée comme un produit en exploitation : aucun libellé te
 | Identifiant | Rôle | Espace |
 |---|---|---|
 | `najet.belkhiria` … `hayet.guesmi` | PATIENT | Rendez-vous, ordonnances, profil |
+
+Un patient peut aussi **créer son espace** depuis la page de connexion (« Créer mon espace patient ») : dossier ouvert avec un IPP, compte Keycloak créé, session ouverte.
 | `dr.chaabane`, `dr.saadaoui` | MEDECIN | Patients, dossier consolidé, surveillance, interventions |
 | `admin.facturation` | ADMIN | Assurance CNAM, scénarios de démo, pannes, état de la plateforme |
 | `ambulancier.nour1` | AMBULANCIER | Missions de l'équipage NOUR 1 |

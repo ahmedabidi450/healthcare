@@ -72,6 +72,7 @@ services:
       KC_HTTP_ENABLED: "true"
       JAVA_OPTS_KC_HEAP: "-Xms256m -Xmx512m"
       DEMO_PASSWORD: ${DEMO_PASSWORD:-Demo2026!}     # lu par le realm importé (mot de passe des comptes de démo)
+      KEYCLOAK_GATEWAY_SECRET: ${KEYCLOAK_GATEWAY_SECRET:-gateway-inscription-2026}  # secret du compte de service de la Gateway
     volumes: ["./keycloak/realm-sahalink.json:/opt/keycloak/data/import/realm-sahalink.json:ro"]
     healthcheck:
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
@@ -206,6 +207,7 @@ services:
       KEYCLOAK_URL: http://keycloak:8080
       KEYCLOAK_REALM: ${KEYCLOAK_REALM:-sahalink}
       KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID:-sahalink-web}
+      KEYCLOAK_GATEWAY_SECRET: ${KEYCLOAK_GATEWAY_SECRET:-gateway-inscription-2026}
       JWT_SECRET: ${JWT_SECRET:-change-me-local-jwt-secret-2026}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-Demo2026!}
       CORS_ORIGINS: http://localhost:${CLIENT_WEB_PORT:-4200},http://127.0.0.1:${CLIENT_WEB_PORT:-4200},http://localhost:5173

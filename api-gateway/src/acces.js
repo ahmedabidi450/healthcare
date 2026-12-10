@@ -3,7 +3,7 @@
  * Renvoie null si l'accès est autorisé, sinon le motif du refus.
  */
 const PUBLIC = [
-  /^\/health$/, /^\/api\/gateway\/(sante|routes)$/, /^\/api\/auth\/(login|rafraichir|deconnexion|comptes-demo|config)$/,
+  /^\/health$/, /^\/api\/gateway\/(sante|routes)$/, /^\/api\/auth\/(login|inscription|rafraichir|deconnexion|comptes-demo|config)$/,
   /^\/docs(\/|$)/, /^\/openapi\.(json|yaml)$/, /^\/schema\.graphql$/, /^\/contrats(\/|$)/, /^\/soap\/dossier-assurance\.xsd$/,
 ];
 

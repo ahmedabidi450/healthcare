@@ -1,6 +1,6 @@
 {
   "realm": "sahalink",
-  "displayName": "SahaLink — Hôpital Universitaire Nour (fictif)",
+  "displayName": "SahaLink — Hôpital Universitaire Nour",
   "enabled": true,
   "sslRequired": "none",
   "registrationAllowed": false,
@@ -50,6 +50,19 @@
       "attributes": {
         "access.token.lifespan": "3600"
       }
+    },
+    {
+      "clientId": "sahalink-gateway",
+      "name": "SahaLink — Gateway (inscription des patients)",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${KEYCLOAK_GATEWAY_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect"
     }
   ],
   "users": [
@@ -223,6 +236,18 @@
         "PATIENT"
       ],
       "requiredActions": []
+    },
+    {
+      "username": "service-account-sahalink-gateway",
+      "enabled": true,
+      "serviceAccountClientId": "sahalink-gateway",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-users",
+          "view-realm"
+        ]
+      }
     }
   ]
 }

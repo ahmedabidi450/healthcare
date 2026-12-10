@@ -17,6 +17,17 @@ export const coordonnees = z.object({
   }),
 });
 
+/** Inscription d'un patient depuis l'espace patient (appelée par la Gateway). */
+export const nouveauPatient = z.object({
+  prenom: z.string().trim().min(2, '2 caractères minimum').max(40),
+  nomFamille: z.string().trim().min(2, '2 caractères minimum').max(40),
+  dateNaissance: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date au format AAAA-MM-JJ')
+    .refine((d) => { const t = Date.parse(d); return t < Date.now() && t > Date.parse('1900-01-01'); }, 'Date de naissance invalide'),
+  sexe: z.enum(['F', 'M']),
+  service: z.enum(['CARDIOLOGIE', 'PNEUMOLOGIE', 'GERIATRIE']),
+  compte: z.string().regex(/^[a-z0-9.-]{3,60}$/, 'Identifiant de connexion invalide'),
+}).merge(coordonnees);
+
 export const nouveauRendezVous = z.object({
   patientId: idPatient.optional(),
   medecinId: idMedecin,

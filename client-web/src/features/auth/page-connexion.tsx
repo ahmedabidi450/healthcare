@@ -1,9 +1,9 @@
 import { useState } from "react"
 import { useForm } from "react-hook-form"
-import { Navigate, useLocation, useNavigate } from "react-router"
+import { Link, Navigate, useLocation, useNavigate } from "react-router"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
-import { ActivityIcon, CircleAlertIcon, EyeIcon, EyeOffIcon, LockKeyholeIcon, ReceiptTextIcon, SirenIcon } from "lucide-react"
+import { ActivityIcon, CircleAlertIcon, EyeIcon, EyeOffIcon, LockKeyholeIcon, ReceiptTextIcon, SirenIcon, UserPlusIcon } from "lucide-react"
 import { z } from "zod"
 import { ImageMedicale } from "@/components/image-medicale"
 import { IMAGES } from "@/lib/images"
@@ -36,6 +36,47 @@ const ATOUTS = [
   { icone: ReceiptTextIcon, titre: "Facturation intégrée", texte: "Droits CNAM et feuilles de soins certifiées, sans ressaisie." },
 ]
 
+/** Panneau de présentation (grand écran) partagé par la connexion et l'inscription. */
+export function PanneauAccueil({
+  titre = "Du domicile du patient à l'équipe de soins, en temps réel.",
+  sousTitre = "La plateforme de télésurveillance et de coordination des soins de l'Hôpital Universitaire Nour.",
+  atouts = ATOUTS,
+}: { titre?: string; sousTitre?: string; atouts?: { icone: typeof ActivityIcon; titre: string; texte: string }[] }) {
+  return (
+  <section className="relative isolate hidden flex-col justify-between overflow-hidden bg-sidebar p-12 text-white lg:flex">
+    <ImageMedicale src={IMAGES.connexion} alt="" icone={null} className="absolute inset-0 -z-20" />
+    <div className="absolute inset-0 -z-10 bg-linear-to-br from-[#073640]/92 via-[#0a4553]/72 to-[#0e7490]/40" aria-hidden />
+    <div className="flex items-center gap-3">
+      <Logo className="size-9" />
+      <div className="flex flex-col leading-tight">
+        <span className="text-xl font-bold tracking-tight">SahaLink</span>
+        <span className="text-xs text-sidebar-foreground/75">Hôpital Universitaire Nour</span>
+      </div>
+    </div>
+    <div className="flex max-w-md flex-col gap-10">
+      <div className="flex flex-col gap-4">
+        <h1 className="text-[2.6rem] leading-[1.08] font-bold tracking-tight">{titre}</h1>
+        <p className="text-lg text-sidebar-foreground">{sousTitre}</p>
+      </div>
+      <ul className="flex flex-col gap-5">
+        {atouts.map((a) => (
+          <li key={a.titre} className="flex gap-4">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[#67e8f9] ring-1 ring-white/15 backdrop-blur-sm"><a.icone className="size-5" aria-hidden /></span>
+            <span className="flex flex-col">
+              <span className="font-semibold">{a.titre}</span>
+              <span className="text-sm text-sidebar-foreground/85">{a.texte}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <svg viewBox="0 0 600 70" className="w-full text-[#22c3d6]/40" aria-hidden>
+      <path d="M0 44 H150 l12-28 18 46 14-36 10 18 H330 l12-28 18 46 14-36 10 18 H600" fill="none" stroke="currentColor" strokeWidth="2" />
+    </svg>
+  </section>
+  )
+}
+
 export function PageConnexion() {
   const { utilisateur, connecter, sessionExpiree } = useAuth()
   const naviguer = useNavigate()
@@ -61,37 +102,7 @@ export function PageConnexion() {
 
   return (
     <div className="grid min-h-svh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-      <section className="relative isolate hidden flex-col justify-between overflow-hidden bg-sidebar p-12 text-white lg:flex">
-        <ImageMedicale src={IMAGES.connexion} alt="" icone={null} className="absolute inset-0 -z-20" />
-        <div className="absolute inset-0 -z-10 bg-linear-to-br from-[#073640]/92 via-[#0a4553]/72 to-[#0e7490]/40" aria-hidden />
-        <div className="flex items-center gap-3">
-          <Logo className="size-9" />
-          <div className="flex flex-col leading-tight">
-            <span className="text-xl font-bold tracking-tight">SahaLink</span>
-            <span className="text-xs text-sidebar-foreground/75">Hôpital Universitaire Nour</span>
-          </div>
-        </div>
-        <div className="flex max-w-md flex-col gap-10">
-          <div className="flex flex-col gap-4">
-            <h1 className="text-[2.6rem] leading-[1.08] font-bold tracking-tight">Du domicile du patient à l'équipe de soins, en temps réel.</h1>
-            <p className="text-lg text-sidebar-foreground">La plateforme de télésurveillance et de coordination des soins de l'Hôpital Universitaire Nour.</p>
-          </div>
-          <ul className="flex flex-col gap-5">
-            {ATOUTS.map((a) => (
-              <li key={a.titre} className="flex gap-4">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[#67e8f9] ring-1 ring-white/15 backdrop-blur-sm"><a.icone className="size-5" aria-hidden /></span>
-                <span className="flex flex-col">
-                  <span className="font-semibold">{a.titre}</span>
-                  <span className="text-sm text-sidebar-foreground/85">{a.texte}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <svg viewBox="0 0 600 70" className="w-full text-[#22c3d6]/40" aria-hidden>
-          <path d="M0 44 H150 l12-28 18 46 14-36 10 18 H330 l12-28 18 46 14-36 10 18 H600" fill="none" stroke="currentColor" strokeWidth="2" />
-        </svg>
-      </section>
+      <PanneauAccueil />
 
       <section className="flex flex-col items-center justify-between px-4 py-8 sm:px-8">
         <div className="flex items-center gap-2 self-start lg:hidden">
@@ -146,6 +157,11 @@ export function PageConnexion() {
             </Button>
           </form>
 
+          <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed bg-card/60 px-4 py-4 text-center">
+            <p className="text-sm text-muted-foreground">Vous êtes patient de l'Hôpital Universitaire Nour et n'avez pas encore d'espace en ligne ?</p>
+            <Button variant="outline" asChild className="w-full"><Link to="/inscription"><UserPlusIcon data-icon="inline-start" />Créer mon espace patient</Link></Button>
+          </div>
+
           {ACCES_RAPIDE && comptes.data && (
             <div className="flex flex-col gap-3 border-t pt-6">
               <p className="text-sm font-semibold">Accès rapide</p>
@@ -172,7 +188,7 @@ export function PageConnexion() {
   )
 }
 
-function AideConnexion({ libelle }: { libelle: string }) {
+export function AideConnexion({ libelle }: { libelle: string }) {
   return (
     <Popover>
       <PopoverTrigger asChild>
