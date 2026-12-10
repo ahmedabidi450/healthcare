@@ -1,10 +1,8 @@
-"""
-SahaLink — Service 3 : Tableau de bord médical & consolidation de santé (GraphQL, Apollo Server).
-
-Une seule requête peut ramener le profil du patient, ses dernières constantes (gRPC DernieresMesures),
-ses alertes récentes (flux gRPC SAbonnerAlertes), son traitement en cours et son historique de soins (MongoDB).
-Toutes les données sont fictives.
-"""
+# SahaLink — Service 3 : Tableau de bord médical & consolidation de santé (GraphQL, Apollo Server).
+#
+# Une seule requête peut ramener le profil du patient, ses dernières constantes (gRPC DernieresMesures),
+# ses alertes récentes (flux gRPC SAbonnerAlertes), son traitement en cours et son historique de soins (MongoDB).
+# Toutes les données sont fictives.
 
 # ============================================================== énumérations
 
@@ -320,6 +318,8 @@ type Mutation {
   creerFicheIntervention(input: FicheInput!): FicheIntervention!
   mettreAJourStatutFiche(id: ID!, statut: StatutFiche!, details: DetailsStatutInput): FicheIntervention!
   enregistrerConstantes(input: ConstantesInput!): ConstanteVitale!
+  "Acquittement d'une alerte par un soignant (relayé au service gRPC AcquitterAlerte)"
+  acquitterAlerte(id: ID!): Alerte!
 }
 
 type Subscription {
